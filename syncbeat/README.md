@@ -19,6 +19,8 @@ start and no port to forward.
 - Start a room → share the six-character code or invite link.
 - Join a room → paste the code, invite link, or scan the QR.
 - Optional room PIN for private listening.
+- The room is deleted from the relay the moment the last listener leaves, and
+  its code is released.
 - Preferences → Room server can point at a self-hosted public relay. Loopback
   and private-network addresses are ignored because they cannot be reached from
   another network.
