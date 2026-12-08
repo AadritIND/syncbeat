@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+syncbeat/node_modules/
+
+# builds
+syncbeat/dist/
+syncbeat/dist-new/
+syncbeat/out/
+syncbeat/release/
+
+# binaries and generated update feeds (published as GitHub Release assets)
+website/downloads/*.exe
+website/downloads/*.blockmap
+website/downloads/*.yml
+website/downloads/*.yaml
+
+# local tooling
+.vercel/
+.wrangler/
+.freebuff/
+.cloud-attachments/
+syncbeat/backend/.wrangler/
+downloads-worker/.wrangler/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# environment
+.env
+.env.*
+!.env.example

@@ -1,0 +1,14 @@
+{
+  "name": "syncbeat-rooms-backend",
+  "private": true,
+  "version": "2.1.4",
+  "description": "syncBeat room sync backend for Cloudflare Workers + Durable Objects",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

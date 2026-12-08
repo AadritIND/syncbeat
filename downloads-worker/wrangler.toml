@@ -1,0 +1,7 @@
+name = "syncbeat-downloads"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[observability]
+enabled = true

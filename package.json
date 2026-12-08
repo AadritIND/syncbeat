@@ -1,0 +1,17 @@
+{
+  "name": "syncbeat",
+  "productName": "syncBeat",
+  "version": "2.1.4",
+  "description": "Listen together, perfectly in sync.",
+  "author": "syncBeat",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "downloads:deploy": "npx --yes wrangler deploy --config downloads-worker/wrangler.toml",
+    "downloads:dev": "npx --yes wrangler dev --config downloads-worker/wrangler.toml"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}

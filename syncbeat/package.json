@@ -1,0 +1,81 @@
+{
+  "name": "syncbeat",
+  "productName": "syncBeat",
+  "version": "2.1.4",
+  "description": "Listen together, perfectly in sync.",
+  "author": "syncBeat",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "icons": "node scripts/make-icons.mjs",
+    "dist": "electron-builder --win portable nsis",
+    "dist:portable": "electron-builder --win portable",
+    "backend:dev": "npx wrangler dev --config backend/wrangler.toml",
+    "backend:deploy": "npx wrangler deploy --config backend/wrangler.toml",
+    "backend:smoke": "node backend/scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^38.2.0",
+    "electron-builder": "^26.0.12",
+    "sharp": "^0.34.3"
+  },
+  "build": {
+    "appId": "com.syncbeat.app",
+    "productName": "syncBeat",
+    "copyright": "syncBeat",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://syncbeat-downloads.aadritchandravanci23.workers.dev"
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "syncBeat-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "syncBeat-${version}-portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "syncBeat",
+      "artifactName": "syncBeat-Setup-${version}.exe",
+      "uninstallDisplayName": "syncBeat"
+    }
+  }
+}

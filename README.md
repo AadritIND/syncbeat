@@ -1,0 +1,170 @@
+# syncBeat
+
+Listen together, perfectly in sync. syncBeat is a Windows desktop app that turns
+a song into a room: one person hosts, everyone else joins with a six-character
+code (or a link, or a QR), and every player locks to the same second.
+
+This repository holds four things:
+
+| Folder              | What it is                                                        |
+| ------------------- | ----------------------------------------------------------------- |
+| `syncbeat/`         | The Electron desktop app (renderer + main process)                |
+| `syncbeat/backend/` | The hosted room relay: Cloudflare Workers + Durable Objects       |
+| `downloads-worker/` | Cloudflare Worker that accelerates installer downloads            |
+| `website/`          | The marketing and download site (static HTML/CSS/JS, no build)    |
+
+Audio never passes through the relay. The app streams YouTube audio locally and
+the relay only keeps room state: current track, play/pause position, queue,
+members, and the optional PIN gate. When the last listener leaves, the room is
+deleted from the relay immediately and its code is released.
+
+- **App downloads:** https://syncbeatt.vercel.app/#download
+- **GitHub:** https://github.com/AadritIND/syncbeat
+- **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
+- **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
+
+## Requirements
+
+- **Node.js 20 or newer** and npm (Electron 38 and electron-builder 26; developed on Node 24).
+- **Windows 10 or 11 x64** to run the packaged builds. Development works on any
+  platform Electron supports, but only Windows x64 is packaged and tested.
+
+## Desktop app
+
+```bash
+cd syncbeat
+npm install
+npm start          # run from source
+```
+
+Build the installers (output goes to `syncbeat/dist/`):
+
+```bash
+npm run dist            # portable + NSIS installer
+npm run dist:portable   # portable only
+npm run icons           # regenerate assets/icon.ico from the source mark
+```
+
+The artifacts are:
+
+- `syncBeat-Setup-2.1.4.exe` — NSIS installer, start menu entry, desktop
+  shortcut, uninstaller.
+- `syncBeat-2.1.4-portable.exe` — a single executable, no installation.
+
+### Updates
+
+Packaged builds check a static feed eight seconds after launch and every six
+hours after that: `https://syncbeat-downloads.aadritchandravanci23.workers.dev/latest.yml`.
+When the feed announces a newer `version` than the running app, a popup appears
+with the release version. **Download update** fetches the installer in the
+background and then offers **Restart & update** (installs silently, keeping
+preferences). Portable builds cannot replace themselves, so their popup opens
+the download page instead.
+
+The feed address lives in `package.json` under `build.publish`. It can be
+overridden at runtime with `SYNCBEAT_UPDATE_URL` (handy for testing against a
+local server), and `SYNCBEAT_FAKE_UPDATE=2.1.5` shows the popup without
+publishing anything.
+
+The download Worker serves `latest.yml`, the installer it names, and that
+installer's `.blockmap` from the matching GitHub Release.
+
+App source layout:
+
+- `electron/` — main process, preload bridge, room WebSocket client, YouTube
+  resolution helpers, config.
+- `src/` — renderer: `app.js`, views, player, store, components, styles.
+- `scripts/` — icon generation.
+
+The current builds are **not code-signed**, so Windows SmartScreen shows an
+unknown-publisher warning. Verify the SHA-256 published on the download page
+before running if you want to be sure of the file's integrity.
+
+## Rooms backend
+
+Rooms live in syncBeat Cloud, so a code works between any two internet
+connections — no LAN server to start, no port to forward.
+
+```bash
+cd syncbeat/backend
+npx wrangler dev       # local relay
+npx wrangler deploy    # production (requires wrangler login)
+```
+
+The production endpoint is
+`https://syncbeat-rooms.aadritchandravanci23.workers.dev`. The app's Preferences
+let a user point at a different public relay. Full API reference, WebSocket
+message protocol and deployment notes are in
+[`syncbeat/backend/README.md`](syncbeat/backend/README.md).
+
+## Download Worker
+
+`downloads-worker/` fronts the GitHub Release assets with Cloudflare's edge. It
+caches versioned installers, supports resumable byte-range downloads and always
+serves the newest `latest.yml`. No R2 bucket or other binding is required.
+
+```bash
+npm run downloads:dev      # local worker
+npm run downloads:deploy   # production Worker
+```
+
+The Worker is deployed at
+`https://syncbeat-downloads.aadritchandravanci23.workers.dev`. Installer links on
+the site point directly at this Worker.
+
+## Website
+
+`website/` is plain HTML, CSS and JavaScript with no framework and no build
+step. Fonts and images are served locally from `website/assets/`. It is deployed
+to Vercel at **https://syncbeatt.vercel.app/**.
+
+```bash
+node website/server.mjs           # http://127.0.0.1:4173
+PORT=8080 node website/server.mjs # different port
+```
+
+`website/server.mjs` is a small static file server with byte-range support, so
+large local downloads resume and stream correctly.
+
+Site structure:
+
+- `index.html` — landing page: hero, feature sections, app screenshots, specs,
+  download, FAQ.
+- `terms.html`, `privacy.html` — legal pages, styled by `css/legal.css`.
+- `css/core.css` — design tokens, layout primitives, nav, footer.
+- `css/home.css` — section-by-section landing page styles.
+- `js/main.js` — loader, navigation, scroll progress, reveal on scroll, counters,
+  copy-to-clipboard, FAQ, legal table of contents.
+- `js/home.js` — hero interaction, showcase steps, live demos, download states.
+- `assets/shots/` — real screenshots captured from the running app.
+
+### Publishing a new build
+
+1. Bump `version` in `syncbeat/package.json` (and `syncbeat/package-lock.json`),
+   then build from `syncbeat/` with `npm run dist`.
+2. Create a GitHub Release tagged `v<version>` at
+   https://github.com/AadritIND/syncbeat/releases and attach:
+   `syncBeat-Setup-<version>.exe`, `syncBeat-<version>-portable.exe`,
+   `syncBeat-Setup-<version>.exe.blockmap` and `latest.yml`.
+3. The download Worker maps `syncBeat-…-<version>.exe` to that tag
+   automatically, so no Worker redeploy is needed for a normal release.
+4. Update the version labels and both SHA-256 values on `website/index.html`,
+   then deploy the site:
+
+   ```bash
+   cd website
+   vercel --prod
+   vercel alias set <deployment-url> syncbeatt.vercel.app
+   ```
+
+`website/.vercelignore` excludes the large `.exe` files from the Vercel upload;
+the site links to the Cloudflare download Worker instead. `latest.yml` is served
+by the Worker, not Vercel.
+
+Before using the site as a public storefront, replace the placeholder legal
+contact (`hello@syncbeat.app` in `terms.html` and `privacy.html`) with a real
+address.
+
+## License
+
+MIT.

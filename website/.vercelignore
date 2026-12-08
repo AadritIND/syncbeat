@@ -1,0 +1,5 @@
+downloads/*.exe
+downloads/*.blockmap
+downloads/*.yml
+downloads/*.yaml
+server.mjs

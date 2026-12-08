@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy policy — syncBeat</title>
+    <meta
+      name="description"
+      content="What syncBeat stores on your device, what the room relay sees, and what it never collects. No accounts, no analytics, no ad tracking."
+    />
+    <meta name="theme-color" content="#08090a" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/core.css" />
+    <link rel="stylesheet" href="css/legal.css" />
+  </head>
+
+  <body class="legal">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
+
+    <header class="legal-nav">
+      <a class="brand" href="index.html" aria-label="syncBeat home">
+        <img class="brand-mark" src="assets/logo-mark.svg" alt="" />
+        <span class="brand-word">sync<em>beat</em></span>
+      </a>
+      <div class="legal-nav-end">
+        <a class="legal-back" href="index.html">← Back to syncBeat</a>
+        <a class="btn btn-brand btn-sm" href="index.html#download">Download</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="legal-hero">
+        <div class="shell">
+          <div class="legal-kicker">
+            <span class="tag">Privacy</span>
+          </div>
+          <h1 class="legal-title">Privacy <em>policy</em></h1>
+          <p class="legal-sub">
+            syncBeat has no accounts, no analytics and no advertising. This page explains exactly
+            what stays on your computer and the small amount of state a room needs on the server.
+          </p>
+          <div class="legal-meta">
+            <span>Effective 8 December 2026</span>
+            <span>Applies to v2.1.4</span>
+            <span>About 5 minutes</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="shell legal-body">
+        <aside class="legal-toc" aria-label="On this page">
+          <span class="mono">ON THIS PAGE</span>
+          <a href="#summary">01 · The short version</a>
+          <a href="#local">02 · On your device</a>
+          <a href="#relay">03 · What the relay sees</a>
+          <a href="#never">04 · What we never collect</a>
+          <a href="#retention">05 · Retention</a>
+          <a href="#cookies">06 · Cookies and analytics</a>
+          <a href="#third-parties">07 · Third parties</a>
+          <a href="#choices">08 · Your choices</a>
+          <a href="#children">09 · Children</a>
+          <a href="#changes">10 · Changes</a>
+          <a href="#contact">11 · Contact</a>
+        </aside>
+
+        <div class="legal-main">
+          <section class="legal-section" id="summary">
+            <h2><span>01</span> The short version</h2>
+            <div class="callout">
+              <span>SUMMARY</span>
+              <p>
+                There is no sign-in. Your library stays in local storage. A room only sends the
+                state needed to keep playback aligned: room code, display name, track, playhead,
+                queue and members. Audio never passes through our servers, and this website uses
+                no cookies and no analytics.
+              </p>
+            </div>
+            <p>
+              The rest of this page is the detail behind that summary, including the small number
+              of cases where a third party is involved.
+            </p>
+          </section>
+
+          <section class="legal-section" id="local">
+            <h2><span>02</span> What stays on your device</h2>
+            <p>
+              The desktop app keeps its data in local storage inside the application, under the
+              key <code>syncbeat:v2</code>. That data includes:
+            </p>
+            <ul>
+              <li>your display name and interface preferences (accent, volume, mute);</li>
+              <li>favorites, play history, recent searches and playlists you create;</li>
+              <li>the last few room codes you joined, so they can be offered again;</li>
+              <li>your shuffle and repeat settings, and a custom relay URL if you set one.</li>
+            </ul>
+            <p>
+              None of this is uploaded to a cloud library. It is yours, on your machine, and it
+              disappears when you clear the app's data or uninstall it. Playlist and favorite
+              counts shown on the marketing site are illustrative interface examples, not your
+              data.
+            </p>
+          </section>
+
+          <section class="legal-section" id="relay">
+            <h2><span>03</span> What the room relay sees</h2>
+            <p>
+              To keep several people on the same beat, the room relay has to hold a small amount
+              of shared state for as long as a room exists:
+            </p>
+            <ul>
+              <li>
+                <strong>Room identity</strong> — the six-character room code, the optional PIN
+                gate, and the room's creation time.
+              </li>
+              <li>
+                <strong>Membership</strong> — the display names of people currently in the room,
+                who is host, and connection presence.
+              </li>
+              <li>
+                <strong>Playback state</strong> — the current track identifier and metadata, the
+                playhead position, play or pause, loop and autoplay flags, the queue and the recent
+                track history.
+              </li>
+              <li>
+                <strong>Technical data</strong> — the IP address your connection arrives from, as
+                part of any internet request, plus standard request metadata handled by the
+                hosting provider.
+              </li>
+            </ul>
+            <p>
+              That state is visible to the other people in the room, by design. It is not used to
+              build a profile, and it is not sold or shared for advertising.
+            </p>
+          </section>
+
+          <section class="legal-section" id="never">
+            <h2><span>04</span> What we never collect</h2>
+            <ul>
+              <li>No email address, phone number or account identifier — there are no accounts.</li>
+              <li>No address book, contacts or social graph.</li>
+              <li>No precise location. Your IP implies an approximate region, nothing finer.</li>
+              <li>No audio recording, microphone access or listening history beyond a room.</li>
+              <li>No advertising identifiers, cross-site trackers or fingerprinting scripts.</li>
+              <li>No payment details, because there is nothing to pay for.</li>
+            </ul>
+          </section>
+
+          <section class="legal-section" id="retention">
+            <h2><span>05</span> Retention</h2>
+            <p>
+              Room state lives only as long as the room does. When the last member
+              disconnects, the room is deleted from the relay immediately — its queue,
+              history and PIN included. A member who drops has 45 seconds to reconnect before
+              their place is released while someone else is still in the room. The room's track
+              history holds at most 20 entries.
+            </p>
+            <p>
+              Standard server logs kept by the hosting provider may retain request metadata such
+              as IP address, timestamp and response status for a short operational period. They
+              are used for reliability and abuse prevention, not for analytics or marketing.
+            </p>
+          </section>
+
+          <section class="legal-section" id="cookies">
+            <h2><span>06</span> Cookies and analytics</h2>
+            <p>
+              This website sets no cookies. It has no analytics script, no advertising pixel, no
+              session replay and no third-party fonts loaded from a CDN — the typefaces are served
+              from this domain.
+            </p>
+            <p>
+              The desktop app does not set cookies for tracking either. Its local storage is used
+              only to remember your own settings and library on your own machine.
+            </p>
+          </section>
+
+          <section class="legal-section" id="third-parties">
+            <h2><span>07</span> Third parties</h2>
+            <h3>YouTube</h3>
+            <p>
+              Audio is streamed by the app from YouTube. When you play a track, your device
+              connects to YouTube's infrastructure directly, and that connection is subject to
+              YouTube's privacy policy and terms. syncBeat does not receive or store what you
+              listen to outside a room.
+            </p>
+            <h3>Cloudflare</h3>
+            <p>
+              The hosted room relay and this website run on Cloudflare Workers. Cloudflare
+              processes requests on our behalf and may keep standard operational logs. A custom
+              relay you deploy yourself is governed by your own arrangement with your provider.
+            </p>
+            <h3>No one else</h3>
+            <p>
+              There are no other processors: no email platform, no CRM, no payment processor, no
+              analytics vendor. If that changes, this page changes with it.
+            </p>
+          </section>
+
+          <section class="legal-section" id="choices">
+            <h2><span>08</span> Your choices</h2>
+            <ul>
+              <li>
+                <strong>Clear local data.</strong> Use the app's settings to clear history and
+                searches, or remove the application's local storage entirely.
+              </li>
+              <li>
+                <strong>Leave a room.</strong> Leaving removes your presence from the room state
+                immediately.
+              </li>
+              <li>
+                <strong>Run your own relay.</strong> Point the app at your own deployment in
+                Preferences and no room state reaches ours.
+              </li>
+              <li>
+                <strong>Uninstall.</strong> Removing the app and its data folder removes
+                everything it stored locally.
+              </li>
+            </ul>
+            <p>
+              Because there is no account, there is no profile to request, export or delete on our
+              side. Room state is transient by design.
+            </p>
+          </section>
+
+          <section class="legal-section" id="children">
+            <h2><span>09</span> Children</h2>
+            <p>
+              syncBeat is a general-purpose desktop tool and is not directed at children under 13.
+              We do not knowingly collect personal information from anyone, including children,
+              because there is no account or profile system to collect it into.
+            </p>
+          </section>
+
+          <section class="legal-section" id="changes">
+            <h2><span>10</span> Changes to this policy</h2>
+            <p>
+              If the app starts handling data differently — for example if a hosted account or
+              optional sync-to-cloud feature is added — this page will be updated before that
+              feature ships, and the effective date at the top will change.
+            </p>
+          </section>
+
+          <section class="legal-end" id="contact">
+            <h2><span>11</span> Contact</h2>
+            <p>
+              Privacy questions can go to
+              <a href="mailto:hello@syncbeat.app">hello@syncbeat.app</a>. Please include the app
+              version if your question is about a specific build.
+            </p>
+            <a class="link-arrow" href="terms.html">Read the terms of service <span aria-hidden="true">→</span></a>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="legal-foot">
+      <div class="shell legal-foot-inner">
+        <span class="mono">© 2026 SYNCBEAT · PRIVACY POLICY</span>
+        <div class="legal-foot-links">
+          <a href="index.html">Home</a>
+          <a href="terms.html">Terms</a>
+          <a href="index.html#download">Download</a>
+          <a href="index.html#faq">FAQ</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+  </body>
+</html>
