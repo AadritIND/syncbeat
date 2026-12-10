@@ -200,6 +200,8 @@
     let ry = my;
     let seen = false;
 
+    const show = () => cursor.classList.remove('is-out');
+
     const move = (event) => {
       mx = event.clientX;
       my = event.clientY;
@@ -208,13 +210,18 @@
         seen = true;
         rx = mx;
         ry = my;
-        cursor.classList.remove('is-out');
       }
+
+      // The pointer can leave and re-enter the window many times. Clearing
+      // `is-out` on every move keeps the custom cursor from staying hidden
+      // while the native cursor is still suppressed.
+      show();
 
       if (dot) dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
     };
 
     window.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerenter', show);
 
     const loop = () => {
       rx += (mx - rx) * 0.19;
