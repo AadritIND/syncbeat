@@ -64,6 +64,9 @@ let radioSeq = 0;
    ================================================================ */
 
 function boot() {
+  state.solo.shuffle = Boolean(store.data.shuffle);
+  state.solo.repeat = store.data.repeat === 'one' ? 'all' : store.data.repeat || 'off';
+
   const accent = ['ember', 'cobalt', 'moss'].includes(store.data.accent) ? store.data.accent : 'ember';
   if (accent !== store.data.accent) store.set({ accent });
   document.documentElement.dataset.accent = accent;
@@ -1781,7 +1784,9 @@ function bindKeyboard() {
    Start
    ================================================================ */
 
-boot();
+// The loopback origin changes on every launch, so restore the saved store
+// from the main process before the first render.
+store.hydrate().finally(boot);
 
 // Debug handle for automated smoke tests (?debug=1). Never used by the UI.
 if (new URLSearchParams(location.search).has('debug')) {

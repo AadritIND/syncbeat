@@ -1,11 +1,11 @@
 /**
  * syncBeat download relay.
  *
- * A tiny Cloudflare Worker that fronts the GitHub Release assets so every
- * installer download lands on Cloudflare's edge instead of going straight to
- * GitHub. Versioned files are cached at the edge, support HTTP range requests
- * (resumable downloads), and `latest.yml` always comes from the latest
- * release.
+ * A tiny Cloudflare Worker in front of the GitHub Release assets. It streams
+ * assets with HTTP range support (resumable downloads), and `latest.yml`
+ * always comes from the latest release. The feed sends the installer download
+ * to GitHub directly because proxying a 100 MB file through the Worker was
+ * slower than GitHub itself.
  *
  * Routes:
  *   /health                      JSON probe
@@ -39,7 +39,7 @@ function versionOf(file) {
 }
 
 export default {
-  async fetch(request, _env, ctx) {
+  async fetch(request, _env) {
     const url = new URL(request.url);
 
     if (url.pathname === '/' || url.pathname === '') {
@@ -84,18 +84,6 @@ export default {
     const upstream = `${RELEASES}/${tag === 'latest' ? 'latest/download' : `download/${tag}`}/${path}`;
     const isFeed = path === 'latest.yml';
     const range = request.headers.get('range');
-    const cache = caches.default;
-    const cacheKey = new Request(`https://cache.syncbeat.local/${tag}/${path}`, { method: 'GET' });
-
-    // Full downloads are immutable because the filename pins the version.
-    if (request.method === 'GET' && !range && !isFeed) {
-      const hit = await cache.match(cacheKey);
-      if (hit) {
-        const headers = new Headers(hit.headers);
-        headers.set('x-syncbeat-cache', 'HIT');
-        return new Response(hit.body, { status: 200, headers });
-      }
-    }
 
     const upstreamHeaders = new Headers();
     if (range) upstreamHeaders.set('range', range);
@@ -146,18 +134,34 @@ export default {
       headers.set('content-disposition', `attachment; filename="${path}"`);
     }
 
+    if (isFeed) {
+      // The body is rewritten below, so upstream length and ETag no longer apply.
+      headers.delete('content-length');
+      headers.delete('content-range');
+      headers.delete('etag');
+    }
+
     if (request.method === 'HEAD') {
       return new Response(null, { status: response.status, headers });
     }
 
-    if (!isFeed && !range && response.status === 200) {
-      const copy = new Response(response.clone().body, {
-        status: 200,
-        headers: new Headers(headers),
-      });
-      ctx.waitUntil(cache.put(cacheKey, copy).catch(() => {}));
+    // Send updaters straight to GitHub for the installer itself. Proxying a
+    // 100 MB binary through the Worker was slow and unstable; GitHub serves
+    // the release asset quickly and supports Range requests. Rewrite both
+    // file fields so differential downloads resolve the matching blockmap.
+    if (isFeed) {
+      const text = await response.text();
+      const version = (/^version:\s*['"]?([^'"\s]+)['"]?/m.exec(text) || [])[1] || '';
+      const body = version
+        ? text.replace(
+            /^(\s*(?:-\s*)?(?:url|path):\s*)(?!https?:\/\/)(\S+)/gm,
+            (_match, prefix, file) => `${prefix}${RELEASES}/download/v${version}/${file}`
+          )
+        : text;
+      return new Response(body, { status: response.status, headers });
     }
 
+    // Stream installer fallbacks and portable builds through unchanged.
     return new Response(response.body, { status: response.status, headers });
   },
 };

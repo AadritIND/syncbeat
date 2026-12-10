@@ -1,8 +1,8 @@
 # syncBeat download relay
 
-Cloudflare Worker in front of the GitHub Release assets. It keeps installer
-downloads on Cloudflare's edge, caches versioned files, supports resumable
-Range requests, and serves the `latest.yml` update feed.
+Cloudflare Worker in front of the GitHub Release assets. It streams versioned
+files from GitHub, supports resumable Range requests, and serves the
+`latest.yml` update feed.
 
 - **Production URL:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 - **Source:** https://github.com/AadritIND/syncbeat
@@ -27,5 +27,8 @@ npm run downloads:deploy
 ```
 
 The worker is a pure GitHub proxy, so no R2 bucket or other binding is needed.
-The first download of a version warms the edge cache; later downloads come from
-the nearest Cloudflare colo.
+It does not write large files to the Cloudflare Cache API: teeing a 100 MB
+installer through `cache.put` throttled downloads badly. The worker forwards
+Range requests for legacy asset links, and rewrites `latest.yml` so updaters
+download the installer and blockmap from GitHub directly. That keeps the feed
+URL stable while the big download uses GitHub's bandwidth.

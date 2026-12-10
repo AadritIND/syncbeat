@@ -14,38 +14,91 @@ const DEFAULTS = {
   repeat: 'off',
   onboarded: false,
   skippedUpdate: '',
+  savedAt: 0,
 };
+
+function normalize(raw) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const data = { ...DEFAULTS };
+
+  // Only copy known keys so IPC-only fields (window bounds, client id) never
+  // leak into the renderer store.
+  for (const key of Object.keys(DEFAULTS)) {
+    if (Object.prototype.hasOwnProperty.call(source, key)) data[key] = source[key];
+  }
+
+  delete data.recentRooms;
+  data.name = typeof data.name === 'string' ? data.name.slice(0, 24) : '';
+  data.accent = ['ember', 'cobalt', 'moss'].includes(data.accent) ? data.accent : 'ember';
+  data.favorites = Array.isArray(data.favorites) ? data.favorites : [];
+  data.history = Array.isArray(data.history) ? data.history : [];
+  data.searches = Array.isArray(data.searches) ? data.searches : [];
+  data.playlists = Array.isArray(data.playlists) ? data.playlists : [];
+  data.savedAt = Number(data.savedAt) || 0;
+
+  if (![0.3, 0.5, 0.8, 1].includes(Number(data.volume))) {
+    data.volume = Number(data.volume) || 0.8;
+  } else {
+    data.volume = Number(data.volume);
+  }
+
+  return data;
+}
 
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-    delete raw.recentRooms;
-    return {
-      ...DEFAULTS,
-      ...raw,
-      favorites: Array.isArray(raw.favorites) ? raw.favorites : [],
-      history: Array.isArray(raw.history) ? raw.history : [],
-      searches: Array.isArray(raw.searches) ? raw.searches : [],
-      playlists: Array.isArray(raw.playlists) ? raw.playlists : [],
-    };
+    return normalize(raw);
   } catch {
-    return { ...DEFAULTS };
+    return normalize({});
   }
+}
+
+function persistBridge() {
+  return typeof window !== 'undefined' ? window.syncbeat?.store : null;
 }
 
 class Store {
   constructor() {
     this.data = load();
-    if (![0.3, 0.5, 0.8, 1].includes(Number(this.data.volume))) {
-      this.data.volume = Number(this.data.volume) || 0.8;
+  }
+
+  /**
+   * The app is served from a random loopback port on every launch, so the
+   * origin (and its localStorage) changes. The main process owns a stable JSON
+   * file; load it before the first render and keep it in sync from then on.
+   */
+  async hydrate() {
+    const bridge = persistBridge();
+    if (bridge?.get) {
+      try {
+        const saved = await bridge.get();
+        // `savedAt` marks a snapshot written by this store. Older JSON files
+        // only hold window/client settings and must not wipe local data.
+        if (saved && Number(saved.savedAt) > 0) {
+          this.data = normalize(saved);
+        }
+      } catch {
+        /* keep the localStorage copy */
+      }
     }
+
+    this.save();
+    return this.data;
   }
 
   save() {
+    this.data.savedAt = Date.now();
+
     try {
       localStorage.setItem(KEY, JSON.stringify(this.data));
     } catch {
       /* storage full or unavailable */
+    }
+
+    const bridge = persistBridge();
+    if (bridge?.set) {
+      Promise.resolve(bridge.set({ ...this.data })).catch(() => {});
     }
   }
 

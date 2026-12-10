@@ -50,9 +50,9 @@ npm run icons           # regenerate assets/icon.ico from the source mark
 
 The artifacts are:
 
-- `syncBeat-Setup-2.1.5.exe` — NSIS installer, start menu entry, desktop
+- `syncBeat-Setup-2.1.6.exe` — NSIS installer, start menu entry, desktop
   shortcut, uninstaller.
-- `syncBeat-2.1.5-portable.exe` — a single executable, no installation.
+- `syncBeat-2.1.6-portable.exe` — a single executable, no installation.
 
 ## Android app
 
@@ -92,11 +92,12 @@ the download page instead.
 
 The feed address lives in `package.json` under `build.publish`. It can be
 overridden at runtime with `SYNCBEAT_UPDATE_URL` (handy for testing against a
-local server), and `SYNCBEAT_FAKE_UPDATE=2.1.5` shows the popup without
+local server), and `SYNCBEAT_FAKE_UPDATE=2.1.6` shows the popup without
 publishing anything.
 
-The download Worker serves `latest.yml`, the installer it names, and that
-installer's `.blockmap` from the matching GitHub Release.
+The download Worker serves `latest.yml` and rewrites its installer and blockmap
+links to the matching GitHub Release, so the app downloads the large file
+directly from GitHub.
 
 App source layout:
 
@@ -128,9 +129,10 @@ message protocol and deployment notes are in
 
 ## Download Worker
 
-`downloads-worker/` fronts the GitHub Release assets with Cloudflare's edge. It
-caches versioned installers, supports resumable byte-range downloads and always
-serves the newest `latest.yml`. No R2 bucket or other binding is required.
+`downloads-worker/` keeps a stable update-feed URL in front of the GitHub
+Release assets. It streams legacy asset links, supports resumable byte-range
+downloads, and rewrites `latest.yml` so updaters download the installer and
+blockmap straight from GitHub. No R2 bucket or other binding is required.
 
 ```bash
 npm run downloads:dev      # local worker
@@ -139,7 +141,7 @@ npm run downloads:deploy   # production Worker
 
 The Worker is deployed at
 `https://syncbeat-downloads.aadritchandravanci23.workers.dev`. Installer links on
-the site point directly at this Worker.
+the site point straight at the GitHub Release assets.
 
 ## Website
 
@@ -191,8 +193,8 @@ Site structure:
    ```
 
 `website/.vercelignore` excludes the large `.exe` files from the Vercel upload;
-the site links to the Cloudflare download Worker instead. `latest.yml` is served
-by the Worker, not Vercel.
+the site links to the GitHub Release assets instead. `latest.yml` is served by
+the Worker, not Vercel.
 
 Before using the site as a public storefront, replace the placeholder legal
 contact (`hello@syncbeat.app` in `terms.html` and `privacy.html`) with a real
