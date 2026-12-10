@@ -43,7 +43,7 @@
           </p>
           <div class="legal-meta">
             <span>Effective 8 December 2026</span>
-            <span>Applies to v2.1.4</span>
+            <span>Applies to v2.1.5</span>
             <span>About 5 minutes</span>
           </div>
         </div>
@@ -151,8 +151,8 @@
             <h2><span>05</span> Retention</h2>
             <p>
               Room state lives only as long as the room does. When the last member
-              disconnects, the room is deleted from the relay immediately — its queue,
-              history and PIN included. A member who drops has 45 seconds to reconnect before
+              disconnects, the room is kept for 15 minutes, then deleted from the relay — its
+              queue, history and PIN included. A member who drops has 45 seconds to reconnect before
               their place is released while someone else is still in the room. The room's track
               history holds at most 20 entries.
             </p>

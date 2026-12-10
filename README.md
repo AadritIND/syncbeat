@@ -50,9 +50,9 @@ npm run icons           # regenerate assets/icon.ico from the source mark
 
 The artifacts are:
 
-- `syncBeat-Setup-2.1.4.exe` — NSIS installer, start menu entry, desktop
+- `syncBeat-Setup-2.1.5.exe` — NSIS installer, start menu entry, desktop
   shortcut, uninstaller.
-- `syncBeat-2.1.4-portable.exe` — a single executable, no installation.
+- `syncBeat-2.1.5-portable.exe` — a single executable, no installation.
 
 ## Android app
 
@@ -169,14 +169,15 @@ Site structure:
 
 ### Publishing a new build
 
-1. Bump `version` in `syncbeat/package.json` (and `syncbeat/package-lock.json`)
-   and in `syncbeat/mobile/package.json`, then build the desktop app with
-   `npm run dist` and the APK as shown above.
+1. Bump `version` in `syncbeat/package.json` (and `syncbeat/package-lock.json`),
+   then build the desktop app with `npm run dist`. Bump
+   `syncbeat/mobile/package.json` only when the Android build changes, and
+   rebuild the APK as shown above.
 2. Create a GitHub Release tagged `v<version>` at
    https://github.com/AadritIND/syncbeat/releases and attach:
    `syncBeat-Setup-<version>.exe`, `syncBeat-<version>-portable.exe`,
-   `syncBeat-Setup-<version>.exe.blockmap`, `latest.yml` and
-   `syncbeat-android-<version>.apk`.
+   `syncBeat-Setup-<version>.exe.blockmap` and `latest.yml`. Attach
+   `syncbeat-android-<android-version>.apk` when the phone build changes.
 3. The download Worker maps `syncBeat-…-<version>.exe` to that tag
    automatically, so no Worker redeploy is needed for a normal release. The
    Android link on the site points at the GitHub release asset directly.

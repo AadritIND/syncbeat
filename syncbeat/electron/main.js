@@ -619,6 +619,9 @@ function createWindow() {
   mainWindow.on('unmaximize', emitWindowState);
   mainWindow.on('enter-full-screen', emitWindowState);
   mainWindow.on('leave-full-screen', emitWindowState);
+  // A window restored as maximized emits its state before the renderer has
+  // registered its listener, so send it once the page is ready too.
+  mainWindow.webContents.on('did-finish-load', emitWindowState);
 
   mainWindow.on('close', () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;

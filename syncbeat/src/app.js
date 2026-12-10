@@ -223,8 +223,6 @@ function bindShell() {
   $('#profile').addEventListener('click', () => openSettings());
   $('#tb-search').addEventListener('click', () => navigate('search'));
   $('#tb-room').addEventListener('click', () => navigate('room'));
-  $('#btn-maximize').addEventListener('click', () => api.window.maximize());
-
   $$('[data-window]').forEach((button) => {
     button.addEventListener('click', () => {
       const action = button.dataset.window;
