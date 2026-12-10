@@ -1,14 +1,16 @@
 # syncBeat
 
-Listen together, perfectly in sync. syncBeat is a Windows desktop app that turns
-a song into a room: one person hosts, everyone else joins with a six-character
-code (or a link, or a QR), and every player locks to the same second.
+Listen together, perfectly in sync. syncBeat turns a song into a room: one
+person hosts, everyone else joins with a six-character code (or a link, or a QR),
+and every player locks to the same second. The app runs on Windows desktop and
+Android.
 
-This repository holds four things:
+This repository holds five things:
 
 | Folder              | What it is                                                        |
 | ------------------- | ----------------------------------------------------------------- |
 | `syncbeat/`         | The Electron desktop app (renderer + main process)                |
+| `syncbeat/mobile/`  | The Android app: Capacitor shell + Media3 playback service        |
 | `syncbeat/backend/` | The hosted room relay: Cloudflare Workers + Durable Objects       |
 | `downloads-worker/` | Cloudflare Worker that accelerates installer downloads            |
 | `website/`          | The marketing and download site (static HTML/CSS/JS, no build)    |
@@ -19,6 +21,7 @@ members, and the optional PIN gate. When the last listener leaves, the room is
 deleted from the relay immediately and its code is released.
 
 - **App downloads:** https://syncbeatt.vercel.app/#download
+- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.1.4/syncbeat-android-2.1.4.apk
 - **GitHub:** https://github.com/AadritIND/syncbeat
 - **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
@@ -50,6 +53,32 @@ The artifacts are:
 - `syncBeat-Setup-2.1.4.exe` — NSIS installer, start menu entry, desktop
   shortcut, uninstaller.
 - `syncBeat-2.1.4-portable.exe` — a single executable, no installation.
+
+## Android app
+
+`syncbeat/mobile/` is a Capacitor shell around the same renderer. ExoPlayer runs
+inside a foreground `MediaSessionService`, so audio keeps playing with lock-screen
+and notification controls. Search and stream resolution use native OkHttp.
+
+```bash
+cd syncbeat/mobile
+npm install
+npm run build:web        # renderer + native bridge -> www/
+npx cap sync android
+cd android && ./gradlew.bat assembleRelease
+```
+
+The signed APK is written to
+`syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
+publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.1.4.apk`.
+
+Release signing reads `syncbeat/mobile/android/keystore.properties` and
+`syncbeat/mobile/android/keystore/syncbeat-release.p12`. Both are git-ignored.
+Keep a backup: Android will not install an update signed with a different key.
+
+Requirements for the Android build: JDK 21, Android SDK platform 37 and
+build-tools 37, with `JAVA_HOME` and `ANDROID_HOME` set. Full notes are in
+[`syncbeat/mobile/README.md`](syncbeat/mobile/README.md).
 
 ### Updates
 
@@ -140,16 +169,19 @@ Site structure:
 
 ### Publishing a new build
 
-1. Bump `version` in `syncbeat/package.json` (and `syncbeat/package-lock.json`),
-   then build from `syncbeat/` with `npm run dist`.
+1. Bump `version` in `syncbeat/package.json` (and `syncbeat/package-lock.json`)
+   and in `syncbeat/mobile/package.json`, then build the desktop app with
+   `npm run dist` and the APK as shown above.
 2. Create a GitHub Release tagged `v<version>` at
    https://github.com/AadritIND/syncbeat/releases and attach:
    `syncBeat-Setup-<version>.exe`, `syncBeat-<version>-portable.exe`,
-   `syncBeat-Setup-<version>.exe.blockmap` and `latest.yml`.
+   `syncBeat-Setup-<version>.exe.blockmap`, `latest.yml` and
+   `syncbeat-android-<version>.apk`.
 3. The download Worker maps `syncBeat-…-<version>.exe` to that tag
-   automatically, so no Worker redeploy is needed for a normal release.
-4. Update the version labels and both SHA-256 values on `website/index.html`,
-   then deploy the site:
+   automatically, so no Worker redeploy is needed for a normal release. The
+   Android link on the site points at the GitHub release asset directly.
+4. Update the version labels, sizes and all three SHA-256 values on
+   `website/index.html`, then deploy the site:
 
    ```bash
    cd website

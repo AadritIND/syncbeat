@@ -928,6 +928,8 @@ function bindRoomEvents() {
 
   api.room.onError((message) => {
     state.pendingJoin = null;
+    state.pinRequired = null;
+    closePinModal();
     toast(message || 'Could not reach that room.', 'error');
     updateShell();
     if (state.view === 'room') roomView.updateRoom();

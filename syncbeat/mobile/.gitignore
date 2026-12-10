@@ -1,0 +1,7 @@
+node_modules/
+www/
+dist/
+
+# Local release signing material — never commit.
+android/keystore.properties
+android/keystore/

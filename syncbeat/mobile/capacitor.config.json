@@ -1,0 +1,11 @@
+{
+  "appId": "com.syncbeat.app",
+  "appName": "syncBeat",
+  "webDir": "www",
+  "backgroundColor": "#f6efe4",
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  }
+}

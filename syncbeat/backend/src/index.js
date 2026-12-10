@@ -15,6 +15,9 @@ const MAX_QUEUE_LENGTH = 100;
 const MAX_HISTORY_LENGTH = 20;
 const UNJOINED_ROOM_TTL_MS = 60 * 1000;
 const MEMBER_GRACE_MS = 45 * 1000;
+// A room whose last socket dropped is kept for a while so a phone that was
+// frozen in the background can reconnect instead of losing the room.
+const EMPTY_ROOM_GRACE_MS = 15 * 60 * 1000;
 const PREPARE_TIMEOUT_MS = 8 * 1000;
 const MAX_MESSAGE_BYTES = 64 * 1024;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -191,6 +194,7 @@ function makeRoom(code, creatorClientId, pinHash) {
     readyClients: [],
     prepareDeadline: null,
     members: [],
+    emptyAt: null,
   };
 }
 
@@ -249,11 +253,13 @@ export class Room {
       }
     }
     if (changed) {
-      if (this.connectedCount() === 0 && this.room.members.length > 0) {
-        await this.destroyRoom('Room empty');
-        return;
+      if (this.connectedCount() > 0) {
+        this.room.emptyAt = null;
+      } else if (this.room.members.length > 0) {
+        this.room.emptyAt = this.room.emptyAt || now;
       }
       await this.persist();
+      if (this.connectedCount() === 0) await this.scheduleAlarm();
     }
   }
 
@@ -389,7 +395,8 @@ export class Room {
         const createdAt = Number(this.room.createdAt) || now;
         times.push(createdAt + UNJOINED_ROOM_TTL_MS);
       } else {
-        times.push(now + 1000);
+        const emptyAt = Number(this.room.emptyAt) || now;
+        times.push(emptyAt + EMPTY_ROOM_GRACE_MS);
       }
     }
     const valid = times.filter((time) => Number.isFinite(time));
@@ -440,9 +447,19 @@ export class Room {
       }
 
       if (this.connectedCount() === 0) {
-        await this.destroyRoom('Room empty');
+        const emptyAt = Number(this.room.emptyAt) || now;
+        this.room.emptyAt = emptyAt;
+        if (now - emptyAt >= EMPTY_ROOM_GRACE_MS) {
+          await this.destroyRoom('Room empty');
+          return;
+        }
+        await this.persist();
+        if (changed) this.broadcast(notice);
+        await this.scheduleAlarm();
         return;
       }
+      // Somebody is here again; the empty-room clock no longer applies.
+      this.room.emptyAt = null;
 
       await this.persist();
       if (changed) this.broadcast(notice);
@@ -563,9 +580,12 @@ export class Room {
       member.connected = false;
       member.disconnectedAt = Date.now();
       if (this.connectedCount() === 0) {
-        await this.destroyRoom('Room empty');
+        this.room.emptyAt = this.room.emptyAt || Date.now();
+        await this.persist();
+        await this.scheduleAlarm();
         return;
       }
+      this.room.emptyAt = null;
       await this.persist();
       this.broadcast();
       await this.scheduleAlarm();
@@ -851,6 +871,7 @@ export class Room {
       this.room.hostClientId = clientId;
     }
 
+    this.room.emptyAt = null;
     await this.persist();
     this.send(ws, {
       type: 'joined',
@@ -888,9 +909,13 @@ export class Room {
   async afterChange(notice = null) {
     if (!this.room) return;
     if (this.connectedCount() === 0) {
-      await this.destroyRoom('Room empty');
+      this.room.emptyAt = this.room.emptyAt || Date.now();
+      await this.persist();
+      this.broadcast(notice);
+      await this.scheduleAlarm();
       return;
     }
+    this.room.emptyAt = null;
     await this.persist();
     this.broadcast(notice);
     await this.scheduleAlarm();

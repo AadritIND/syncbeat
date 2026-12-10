@@ -381,10 +381,12 @@
     const ua = navigator.userAgent;
     let text = 'Windows 10/11 · x64 detected';
 
-    if (/Macintosh|Mac OS X/i.test(ua)) {
-      text = 'Windows-only build · macOS not packaged';
-    } else if (/Android|iPhone|iPad/i.test(ua)) {
-      text = 'Desktop build · Windows 10/11 required';
+    if (/Android/i.test(ua)) {
+      text = 'Android detected · APK below';
+    } else if (/iPhone|iPad/i.test(ua)) {
+      text = 'iOS not packaged · Android APK below';
+    } else if (/Macintosh|Mac OS X/i.test(ua)) {
+      text = 'Windows and Android builds · macOS not packaged';
     }
 
     detect.textContent = text;

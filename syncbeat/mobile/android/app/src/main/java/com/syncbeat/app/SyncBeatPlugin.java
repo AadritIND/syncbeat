@@ -1,0 +1,454 @@
+package com.syncbeat.app;
+
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Base64;
+import android.view.View;
+
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.PlaybackParameters;
+import androidx.media3.common.Player;
+import androidx.media3.common.util.UnstableApi;
+import androidx.media3.exoplayer.ExoPlayer;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.EncodeHintType;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.util.EnumMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+
+@UnstableApi
+@CapacitorPlugin(name = "SyncBeat")
+public class SyncBeatPlugin extends Plugin {
+
+    static volatile SyncBeatPlugin instance;
+    static volatile String pendingLaunchUrl;
+
+    private final OkHttpClient http = new OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .build();
+    private final ExecutorService executor = Executors.newCachedThreadPool();
+    private final Handler main = new Handler(Looper.getMainLooper());
+
+    @Override
+    public void load() {
+        instance = this;
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (instance == this) instance = null;
+        executor.shutdownNow();
+        super.handleOnDestroy();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Shell integration                                                   */
+    /* ------------------------------------------------------------------ */
+
+    static void notifyAppUrl(String url) {
+        SyncBeatPlugin plugin = instance;
+        if (plugin == null || url == null) return;
+        JSObject payload = new JSObject();
+        payload.put("url", url);
+        plugin.notifyListeners("appUrlOpen", payload);
+    }
+
+    static void notifyBack() {
+        SyncBeatPlugin plugin = instance;
+        if (plugin == null) return;
+        plugin.notifyListeners("backButton", new JSObject());
+    }
+
+    @PluginMethod
+    public void consumeLaunchUrl(PluginCall call) {
+        JSObject result = new JSObject();
+        String url = pendingLaunchUrl;
+        pendingLaunchUrl = null;
+        if (url != null) result.put("url", url);
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void minimizeApp(PluginCall call) {
+        if (getActivity() != null) {
+            getActivity().moveTaskToBack(true);
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void openExternal(PluginCall call) {
+        String raw = call.getString("url", "");
+        if (!raw.startsWith("http://") && !raw.startsWith("https://")) {
+            call.reject("Only http(s) links can be opened");
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(raw));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+            call.resolve();
+        } catch (Exception error) {
+            call.reject(error.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void getInsets(PluginCall call) {
+        call.resolve(readInsets());
+    }
+
+    private JSObject readInsets() {
+        JSObject result = new JSObject();
+        try {
+            View decor = getActivity().getWindow().getDecorView();
+            WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(decor);
+            Insets bars = insets == null
+                    ? Insets.NONE
+                    : insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            float density = getContext().getResources().getDisplayMetrics().density;
+            result.put("top", bars.top / density);
+            result.put("bottom", bars.bottom / density);
+            result.put("left", bars.left / density);
+            result.put("right", bars.right / density);
+        } catch (Exception ignored) {
+            result.put("top", 0);
+            result.put("bottom", 0);
+        }
+        return result;
+    }
+
+    @PluginMethod
+    public void requestNotifications(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 33) {
+            call.resolve();
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) {
+            call.resolve();
+            return;
+        }
+        if (getActivity() != null) {
+            ActivityCompat.requestPermissions(
+                    getActivity(),
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    7101
+            );
+        }
+        call.resolve();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* HTTP bridge for InnerTube                                           */
+    /* ------------------------------------------------------------------ */
+
+    @PluginMethod
+    public void request(PluginCall call) {
+        String url = call.getString("url", "");
+        if (!url.startsWith("https://") && !url.startsWith("http://")) {
+            call.reject("Invalid URL");
+            return;
+        }
+
+        String method = call.getString("method", "GET").toUpperCase();
+        String bodyString = call.getString("body");
+        int timeoutMs = call.getInt("timeoutMs", 25000);
+        JSObject headerObject = call.getObject("headers", new JSObject());
+
+        executor.execute(() -> {
+            try {
+                Request.Builder builder = new Request.Builder()
+                        .url(url)
+                        .header("User-Agent", PlaybackService.USER_AGENT);
+
+                String contentType = "application/json; charset=utf-8";
+                if (headerObject != null) {
+                    Iterator<String> keys = headerObject.keys();
+                    while (keys.hasNext()) {
+                        String key = keys.next();
+                        String value = headerObject.optString(key, null);
+                        if (value == null) continue;
+                        if ("content-type".equalsIgnoreCase(key)) contentType = value;
+                        builder.header(key, value);
+                    }
+                }
+
+                if ("GET".equals(method) || "HEAD".equals(method)) {
+                    builder.method(method, null);
+                } else {
+                    RequestBody body = RequestBody.create(
+                            MediaType.parse(contentType),
+                            bodyString == null ? "" : bodyString
+                    );
+                    builder.method(method, body);
+                }
+
+                OkHttpClient client = http.newBuilder()
+                        .callTimeout(Math.max(3000, timeoutMs), TimeUnit.MILLISECONDS)
+                        .build();
+
+                try (Response response = client.newCall(builder.build()).execute()) {
+                    JSObject result = new JSObject();
+                    result.put("status", response.code());
+                    result.put("body", response.body() == null ? "" : response.body().string());
+                    JSObject headers = new JSObject();
+                    for (String name : response.headers().names()) {
+                        String value = response.header(name);
+                        if (value != null) headers.put(name.toLowerCase(), value);
+                    }
+                    result.put("headers", headers);
+                    call.resolve(result);
+                }
+            } catch (Exception error) {
+                call.reject(error.getMessage() == null ? "Network request failed" : error.getMessage());
+            }
+        });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* QR codes                                                            */
+    /* ------------------------------------------------------------------ */
+
+    @PluginMethod
+    public void qr(PluginCall call) {
+        String text = call.getString("text", "");
+        if (text.isEmpty()) {
+            call.reject("Nothing to encode");
+            return;
+        }
+        executor.execute(() -> {
+            try {
+                int size = 640;
+                Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
+                hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
+                hints.put(EncodeHintType.MARGIN, 1);
+                BitMatrix matrix = new QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size, hints);
+
+                Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+                int[] pixels = new int[size * size];
+                for (int y = 0; y < size; y++) {
+                    int offset = y * size;
+                    for (int x = 0; x < size; x++) {
+                        pixels[offset + x] = matrix.get(x, y) ? 0xFF0B0912 : 0xFFFFFFFF;
+                    }
+                }
+                bitmap.setPixels(pixels, 0, size, 0, 0, size, size);
+
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+                String dataUrl = "data:image/png;base64,"
+                        + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+
+                JSObject result = new JSObject();
+                result.put("dataUrl", dataUrl);
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject(error.getMessage() == null ? "Could not create QR code" : error.getMessage());
+            }
+        });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Native player                                                       */
+    /* ------------------------------------------------------------------ */
+
+    private interface PlayerAction {
+        JSObject run(ExoPlayer player) throws Exception;
+    }
+
+    private void withPlayer(PluginCall call, PlayerAction action) {
+        withPlayer(call, action, 0);
+    }
+
+    private void withPlayer(PluginCall call, PlayerAction action, int attempt) {
+        main.post(() -> {
+            PlaybackService service = PlaybackService.getInstance();
+            if (service == null || service.getPlayer() == null) {
+                try {
+                    Context context = getContext();
+                    context.startService(new Intent(context, PlaybackService.class));
+                } catch (Exception ignored) {
+                    /* retried below */
+                }
+                if (attempt < 25) {
+                    main.postDelayed(() -> withPlayer(call, action, attempt + 1), 60);
+                } else {
+                    call.reject("Playback service is unavailable");
+                }
+                return;
+            }
+
+            try {
+                JSObject result = action.run(service.getPlayer());
+                call.resolve(result == null ? new JSObject() : result);
+            } catch (Exception error) {
+                call.reject(error.getMessage() == null ? "Playback failed" : error.getMessage());
+            }
+        });
+    }
+
+    @PluginMethod
+    public void playerLoad(PluginCall call) {
+        String url = call.getString("url", "");
+        if (url.isEmpty()) {
+            call.reject("Missing stream URL");
+            return;
+        }
+        double startAt = call.getDouble("startAt", 0.0);
+        boolean autoplay = Boolean.TRUE.equals(call.getBoolean("autoplay", true));
+        float volume = (float) Math.max(0, Math.min(1, call.getDouble("volume", 0.8)));
+        boolean muted = Boolean.TRUE.equals(call.getBoolean("muted", false));
+        float rate = (float) Math.max(0.25, Math.min(4.0, call.getDouble("rate", 1.0)));
+        String mimeType = call.getString("mimeType", "");
+        JSObject metadata = call.getObject("metadata", new JSObject());
+
+        withPlayer(call, player -> {
+            String title = metadata.optString("title", "syncBeat");
+            String author = metadata.optString("author", "YouTube");
+            String thumbnail = metadata.optString("thumbnail", "");
+            String id = metadata.optString("id", "");
+            long durationMs = (long) (metadata.optDouble("durationSec", 0) * 1000);
+
+            MediaMetadata.Builder meta = new MediaMetadata.Builder()
+                    .setTitle(title)
+                    .setArtist(author)
+                    .setAlbumTitle("syncBeat")
+                    .setIsBrowsable(false)
+                    .setIsPlayable(true);
+            if (durationMs > 0) meta.setDurationMs(durationMs);
+            if (!thumbnail.isEmpty()) meta.setArtworkUri(Uri.parse(thumbnail));
+
+            MediaItem item = new MediaItem.Builder()
+                    .setUri(url)
+                    .setMediaId(id)
+                    .setMimeType(mimeType.isEmpty() ? null : mimeType)
+                    .setMediaMetadata(meta.build())
+                    .build();
+
+            player.setMediaItem(item);
+            player.setVolume(muted ? 0f : volume);
+            player.setPlaybackParameters(new PlaybackParameters(rate, 1f));
+            player.prepare();
+            if (startAt > 0) player.seekTo((long) (startAt * 1000));
+            player.setPlayWhenReady(autoplay);
+            return new JSObject();
+        });
+    }
+
+    @PluginMethod
+    public void playerPlay(PluginCall call) {
+        withPlayer(call, player -> {
+            player.setPlayWhenReady(true);
+            return new JSObject();
+        });
+    }
+
+    @PluginMethod
+    public void playerPause(PluginCall call) {
+        withPlayer(call, player -> {
+            player.setPlayWhenReady(false);
+            return new JSObject();
+        });
+    }
+
+    @PluginMethod
+    public void playerSeek(PluginCall call) {
+        double position = call.getDouble("position", 0.0);
+        withPlayer(call, player -> {
+            player.seekTo((long) (Math.max(0, position) * 1000));
+            return new JSObject();
+        });
+    }
+
+    @PluginMethod
+    public void playerStop(PluginCall call) {
+        withPlayer(call, player -> {
+            player.stop();
+            player.clearMediaItems();
+            return new JSObject();
+        });
+    }
+
+    @PluginMethod
+    public void playerVolume(PluginCall call) {
+        float volume = (float) Math.max(0, Math.min(1, call.getDouble("volume", 0.8)));
+        boolean muted = Boolean.TRUE.equals(call.getBoolean("muted", false));
+        withPlayer(call, player -> {
+            player.setVolume(muted ? 0f : volume);
+            return new JSObject();
+        });
+    }
+
+    @PluginMethod
+    public void playerRate(PluginCall call) {
+        float rate = (float) Math.max(0.25, Math.min(4.0, call.getDouble("rate", 1.0)));
+        withPlayer(call, player -> {
+            player.setPlaybackParameters(new PlaybackParameters(rate, 1f));
+            return new JSObject();
+        });
+    }
+
+    @PluginMethod
+    public void playerGetState(PluginCall call) {
+        withPlayer(call, player -> {
+            JSObject state = new JSObject();
+            state.put("position", player.getCurrentPosition() / 1000.0);
+            state.put("duration", player.getDuration() > 0 ? player.getDuration() / 1000.0 : 0);
+            state.put("playing", player.isPlaying());
+            state.put("buffering", player.getPlaybackState() == Player.STATE_BUFFERING);
+            state.put("ready", player.getPlaybackState() == Player.STATE_READY);
+            state.put("ended", player.getPlaybackState() == Player.STATE_ENDED);
+            state.put("volume", player.getVolume());
+            state.put("rate", player.getPlaybackParameters().speed);
+
+            PlaybackException error = player.getPlayerError();
+            if (error != null) {
+                String message = error.getMessage();
+                state.put("error", message == null || message.isEmpty()
+                        ? error.getErrorCodeName()
+                        : message);
+            }
+            return state;
+        });
+    }
+}
