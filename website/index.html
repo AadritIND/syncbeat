@@ -8,9 +8,10 @@
       name="description"
       content="syncBeat turns a song into a room. Share six characters and every device locks to the same second. Free, no account, out now for Windows and Android."
     />
-    <meta name="theme-color" content="#08090c" />
+    <meta name="theme-color" content="#f4efe4" />
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
-    <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/core.css" />
     <link rel="stylesheet" href="css/home.css" />
@@ -25,19 +26,10 @@
 
     <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
 
-    <div class="cursor is-out" aria-hidden="true">
-      <span class="cursor-dot" id="cursor-dot"></span>
-      <span class="cursor-ring" id="cursor-ring"></span>
-      <span class="cursor-label" id="cursor-label"></span>
-    </div>
-
     <div class="loader" id="loader" aria-hidden="true">
-      <div class="loader-card">
-        <div class="loader-head">
-          <img src="assets/logo-mark.svg" alt="" />
-          <span>syncBeat</span>
-          <span class="loader-ver">2.1.7</span>
-        </div>
+      <div class="loader-inner">
+        <div class="loader-disc"><span></span></div>
+        <div class="loader-word">sync<em>beat</em></div>
         <div class="loader-track"><span id="loader-bar"></span></div>
         <div class="loader-foot">
           <span id="loader-label">Starting up</span>
@@ -85,15 +77,12 @@
       </nav>
 
       <div class="nav-end">
-        <span class="nav-chip">
-          <i></i>
-          Windows · Android
-        </span>
+        <span class="nav-chip"><i></i> Windows · Android</span>
         <a class="nav-git" href="https://github.com/AadritIND/syncbeat" target="_blank" rel="noopener" aria-label="syncBeat on GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
           <span>GitHub</span>
         </a>
-        <a class="btn btn-brand btn-sm" href="#download" data-cursor="Get it">
+        <a class="btn btn-brand btn-sm" href="#download">
           Download
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
         </a>
@@ -109,120 +98,132 @@
       =========================================================== -->
       <section class="hero" id="top" data-section="01">
         <div class="hero-bg" aria-hidden="true">
-          <span class="glow glow-1"></span>
-          <span class="glow glow-2"></span>
-          <div class="hero-dots"></div>
+          <div class="hero-grid-lines"></div>
+          <span class="hero-ghost" data-parallax="-0.06">BEAT</span>
+          <span class="hero-orb hero-orb-a"></span>
+          <span class="hero-orb hero-orb-b"></span>
         </div>
 
         <div class="shell hero-grid">
           <div class="hero-copy">
-            <a class="hero-badge" href="#download">
-              <span class="hero-badge-new">NEW</span>
-              2.1.7 keeps your saved library
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" /></svg>
-            </a>
+            <div class="hero-kicker">
+              <span class="tag"><i></i> Synchronised listening rooms</span>
+              <a class="hero-new" href="#download">
+                <b>NEW</b> 2.1.7 keeps your saved library
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" /></svg>
+              </a>
+            </div>
 
-            <h1>
-              Press play once.<br />
-              Everyone hears<br />
-              the <span class="hl">same beat</span>.
+            <h1 class="hero-title">
+              <span class="line"><span class="rise" style="--i: 0">One press.</span></span>
+              <span class="line"><span class="rise" style="--i: 1">Every ear.</span></span>
+              <span class="line"><span class="rise" style="--i: 2">Same <em class="serif">beat.</em></span></span>
             </h1>
 
-            <p class="hero-sub">
+            <p class="hero-sub" data-reveal style="--d: 120ms">
               syncBeat turns a song into a room. Share six characters and every device locks to
               the same second — no countdown, no drift, no “wait, go back”.
             </p>
 
-            <div class="hero-actions">
+            <div class="hero-actions" data-reveal style="--d: 200ms">
               <a
                 class="btn btn-brand btn-lg magnetic"
                 href="https://github.com/AadritIND/syncbeat/releases/download/v2.1.7/syncBeat-Setup-2.1.7.exe"
                 download
-                data-cursor="Download"
               >
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
                 Download for Windows
               </a>
-              <a class="btn btn-soft btn-lg" href="#showcase" data-cursor="Watch">
+              <a class="btn btn-soft btn-lg" href="#showcase">
                 <span class="play-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" /></svg></span>
                 See it in action
               </a>
             </div>
 
-            <div class="hero-chips">
+            <div class="hero-chips" data-reveal style="--d: 280ms">
               <span class="chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 6.5" /></svg> Free forever</span>
               <span class="chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4" /><path d="M5 20c0-3.6 3.1-6.2 7-6.2s7 2.6 7 6.2" /></svg> No account</span>
-              <span class="chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="13" rx="2" /><path d="M8 21h8M12 18v3" /></svg> 95 MB portable</span>
+              <span class="chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="13" rx="2" /><path d="M8 21h8M12 18v3" /></svg> Win · Android</span>
             </div>
           </div>
 
-          <div class="hero-stage" data-tilt>
-            <div class="app-window">
-              <div class="app-titlebar">
-                <div class="app-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                <span class="app-title">syncBeat — Room S2QF7L</span>
-                <div class="app-controls" aria-hidden="true"><i></i><i></i><i></i></div>
-              </div>
-              <div class="app-view">
-                <img src="assets/shots/app-room.png" alt="A live syncBeat room with a spinning record, the shared queue and the room clock" />
-              </div>
-            </div>
+          <div class="hero-stage-wrap" data-reveal style="--d: 180ms">
+            <div class="hero-stage" data-tilt>
+              <span class="stage-disc" aria-hidden="true" data-parallax="-0.03" data-scroll-rotate="0.04"></span>
+              <span class="stage-ring stage-ring-a" aria-hidden="true"></span>
+              <span class="stage-ring stage-ring-b" aria-hidden="true"></span>
 
-            <div class="float-card float-code">
-              <span class="float-label"><span class="live-dot"></span> ROOM CODE</span>
-              <div class="float-code-row">
-                <b>S2QF7L</b>
-                <button type="button" class="copy-btn" data-copy="S2QF7L" aria-label="Copy room code">
-                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a1 1 0 0 1 1-1h9" /></svg>
-                </button>
+              <div class="app-window app-window-hero">
+                <div class="app-titlebar">
+                  <div class="app-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <span class="app-title">syncBeat — Room S2QF7L</span>
+                  <div class="app-controls" aria-hidden="true"><i></i><i></i><i></i></div>
+                </div>
+                <div class="app-view">
+                  <img src="assets/shots/app-room.png" alt="A live syncBeat room with a spinning record, the shared queue and the room clock" />
+                </div>
               </div>
-              <span class="float-meta">6 characters · 4 listening</span>
-            </div>
 
-            <div class="float-card float-sync">
-              <div class="float-avatars" aria-hidden="true">
-                <i style="--a: #ff5c3d">A</i><i style="--a: #2fe0c0">M</i><i style="--a: #ffc247">R</i><i class="more">+1</i>
+              <div class="float-card float-code" data-parallax="-0.05">
+                <span class="float-label"><span class="live-dot"></span> ROOM CODE</span>
+                <div class="float-code-row">
+                  <b>S2QF7L</b>
+                  <button type="button" class="copy-chip" data-copy="S2QF7L" aria-label="Copy room code">Copy</button>
+                </div>
+                <span class="float-meta">6 characters · 4 listening</span>
               </div>
-              <div>
-                <b>± few ms</b>
-                <span class="float-meta">locked to the room clock</span>
-              </div>
-            </div>
 
-            <div class="float-toast">
-              <span class="toast-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 6.5" /></svg></span>
-              <span><b>Maya joined the room</b><em>just now</em></span>
+              <div class="float-card float-sync" data-parallax="0.04">
+                <div class="float-avatars" aria-hidden="true">
+                  <i style="--a: #ff4d23">A</i><i style="--a: #2438e8">M</i><i style="--a: #d6f25b">R</i><i class="more">+1</i>
+                </div>
+                <div>
+                  <b>± few ms</b>
+                  <span class="float-meta">locked to the room clock</span>
+                </div>
+              </div>
+
+              <div class="float-toast" data-parallax="0.07">
+                <span class="toast-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 6.5" /></svg></span>
+                <span><b>Maya joined the room</b><em>just now</em></span>
+              </div>
+
+              <div class="sticker-round" aria-hidden="true">
+                <svg viewBox="0 0 100 100">
+                  <defs><path id="sticker-path" d="M50,50 m-33,0 a33,33 0 1,1 66,0 a33,33 0 1,1 -66,0" /></defs>
+                  <text><textPath href="#sticker-path">NO ACCOUNTS · NO DRIFT · SAME BEAT · </textPath></text>
+                </svg>
+                <span>50</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="shell hero-stats">
-          <div class="hero-stat"><b>50</b><span>listeners per room</span></div>
-          <div class="hero-stat"><b>6</b><span>characters to join</span></div>
-          <div class="hero-stat"><b>100</b><span>tracks in the queue</span></div>
-          <div class="hero-stat"><b>0</b><span>accounts required</span></div>
+        <div class="shell">
+          <div class="hero-stats" data-reveal style="--d: 340ms">
+            <div class="hero-stat"><b>50</b><span>listeners per room</span></div>
+            <div class="hero-stat"><b>6</b><span>characters to join</span></div>
+            <div class="hero-stat"><b>100</b><span>tracks in the queue</span></div>
+            <div class="hero-stat"><b>0</b><span>accounts required</span></div>
+          </div>
         </div>
       </section>
 
       <!-- ==========================================================
-           PILL MARQUEE
+           TICKER
       =========================================================== -->
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 1.8" /></svg> Shared clock</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7" /><circle cx="18.5" cy="16.5" r="2.5" /></svg> One queue</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><rect x="4.8" y="10.2" width="14.4" height="10" rx="2.4" /><path d="M8.2 10.2V7.6a3.8 3.8 0 0 1 7.6 0v2.6" /></svg> PIN rooms</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.4" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.4" /><path d="M13.5 13.5h3v3h-3zM18 18h2.5v2.5H18z" /></svg> QR invites</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m16.6 16.6 4 4" /></svg> Typo search</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M4 11h10M4 16h6" /><path d="M17.5 14.5v-8l4 2.2v8z" /></svg> Local library</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><path d="M17 3.5 20.5 7 17 10.5" /><path d="M3.5 12V9.5A2.5 2.5 0 0 1 6 7h14" /><path d="m7 20.5-3.5-3.5L7 13.5" /><path d="M20.5 12v2.5a2.5 2.5 0 0 1-2.5 2.5H4" /></svg> Loop &amp; autoplay</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 1.8" /></svg> Shared clock</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7" /><circle cx="18.5" cy="16.5" r="2.5" /></svg> One queue</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><rect x="4.8" y="10.2" width="14.4" height="10" rx="2.4" /><path d="M8.2 10.2V7.6a3.8 3.8 0 0 1 7.6 0v2.6" /></svg> PIN rooms</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.4" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.4" /><path d="M13.5 13.5h3v3h-3zM18 18h2.5v2.5H18z" /></svg> QR invites</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m16.6 16.6 4 4" /></svg> Typo search</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M4 11h10M4 16h6" /><path d="M17.5 14.5v-8l4 2.2v8z" /></svg> Local library</span>
-          <span class="mq"><svg class="ic" viewBox="0 0 24 24"><path d="M17 3.5 20.5 7 17 10.5" /><path d="M3.5 12V9.5A2.5 2.5 0 0 1 6 7h14" /><path d="m7 20.5-3.5-3.5L7 13.5" /><path d="M20.5 12v2.5a2.5 2.5 0 0 1-2.5 2.5H4" /></svg> Loop &amp; autoplay</span>
+      <div class="tickers" aria-hidden="true">
+        <div class="ticker ticker-ink">
+          <div class="ticker-track">
+            <span class="mq">Shared clock <i>✦</i> One queue <i>✦</i> PIN rooms <i>✦</i> QR invites <i>✦</i> Typo search <i>✦</i> Local library <i>✦</i> Loop &amp; autoplay <i>✦</i></span>
+            <span class="mq">Shared clock <i>✦</i> One queue <i>✦</i> PIN rooms <i>✦</i> QR invites <i>✦</i> Typo search <i>✦</i> Local library <i>✦</i> Loop &amp; autoplay <i>✦</i></span>
+          </div>
+        </div>
+        <div class="ticker ticker-brand">
+          <div class="ticker-track is-reverse">
+            <span class="mq">Press play once <i>✺</i> Everyone hears it <i>✺</i> Windows · Android <i>✺</i> Free forever <i>✺</i> Press play once <i>✺</i> Everyone hears it <i>✺</i> Windows · Android <i>✺</i> Free forever <i>✺</i></span>
+            <span class="mq">Press play once <i>✺</i> Everyone hears it <i>✺</i> Windows · Android <i>✺</i> Free forever <i>✺</i> Press play once <i>✺</i> Everyone hears it <i>✺</i> Windows · Android <i>✺</i> Free forever <i>✺</i></span>
+          </div>
         </div>
       </div>
 
@@ -233,8 +234,8 @@
         <div class="showcase-pin">
           <div class="shell showcase-grid">
             <div class="showcase-copy">
-              <span class="tag"><span class="live-dot"></span> THE APP</span>
-              <h2>A room that runs itself.</h2>
+              <span class="tag"><span class="live-dot"></span> How it works</span>
+              <h2>A room that <em class="serif">runs itself.</em></h2>
               <p class="showcase-desc" id="showcase-desc">
                 Open a room, pass six characters, and everyone lands on the same second. Four
                 steps, no account, nothing to install on the other end.
@@ -261,6 +262,7 @@
             </div>
 
             <div class="showcase-stage">
+              <span class="showcase-num" aria-hidden="true" data-parallax="-0.02">02</span>
               <div class="app-window app-window-sm">
                 <div class="app-titlebar">
                   <div class="app-dots" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -295,9 +297,12 @@
       =========================================================== -->
       <section class="features" id="features" data-section="03">
         <div class="shell">
-          <header class="head">
-            <span class="tag">FEATURES</span>
-            <h2>Everything a room needs.<br />Nothing it doesn't.</h2>
+          <header class="head features-head" data-reveal>
+            <div class="head-kicker">
+              <span class="tag tag-cream">Features</span>
+              <span class="head-index">03 / 08</span>
+            </div>
+            <h2>Everything a room needs.<br /><em class="serif">Nothing it doesn’t.</em></h2>
             <p>
               No feed, no recommendations, no growth loop. Just the parts of listening together
               that are easy to get wrong, built to hold up with fifty people in the room.
@@ -305,7 +310,7 @@
           </header>
 
           <div class="bento">
-            <article class="card card-clock">
+            <article class="card card-clock" data-reveal>
               <div class="card-top">
                 <span class="card-icon">
                   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 1.8" /></svg>
@@ -339,7 +344,7 @@
                     <span>Network delay <b id="lab-delay-val">128</b> ms</span>
                     <input id="lab-delay" type="range" min="20" max="400" step="4" value="128" />
                   </label>
-                  <button class="btn btn-brand btn-sm" id="lab-resync" type="button" data-cursor="Resync">
+                  <button class="btn btn-brand btn-sm" id="lab-resync" type="button">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.6-5.5M19.5 12a7.5 7.5 0 0 1-12.6 5.5M17 3v4h-4M7 21v-4h4" /></svg>
                     Resync
                   </button>
@@ -349,7 +354,7 @@
               </div>
             </article>
 
-            <article class="card card-queue">
+            <article class="card card-queue" data-reveal style="--d: 80ms">
               <div class="card-top">
                 <span class="card-icon">
                   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h7" /><circle cx="18.5" cy="16.5" r="2.5" /></svg>
@@ -378,7 +383,7 @@
               </div>
             </article>
 
-            <article class="card card-pin">
+            <article class="card card-pin" data-reveal>
               <div class="card-top">
                 <span class="card-icon">
                   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.8" y="10.2" width="14.4" height="10" rx="2.4" /><path d="M8.2 10.2V7.6a3.8 3.8 0 0 1 7.6 0v2.6" /></svg>
@@ -400,7 +405,7 @@
               </div>
             </article>
 
-            <article class="card card-invite">
+            <article class="card card-invite" data-reveal style="--d: 80ms">
               <div class="card-top">
                 <span class="card-icon">
                   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.4" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.4" /><path d="M13.5 13.5h3v3h-3zM18 18h2.5v2.5H18z" /></svg>
@@ -418,12 +423,12 @@
                 </svg>
                 <div class="invite-copy">
                   <span class="invite-code">S2QF7L</span>
-                  <button class="btn btn-soft btn-xs" type="button" data-copy="S2QF7L" data-cursor="Copy">Copy code</button>
+                  <button class="btn btn-soft btn-xs" type="button" data-copy="S2QF7L">Copy code</button>
                 </div>
               </div>
             </article>
 
-            <article class="card card-host">
+            <article class="card card-host" data-reveal style="--d: 160ms">
               <div class="card-top">
                 <span class="card-icon">
                   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 3.6 3L12 5l4.4 6L20 8l-1.4 9.4a1.4 1.4 0 0 1-1.4 1.2H6.8a1.4 1.4 0 0 1-1.4-1.2z" /></svg>
@@ -449,7 +454,7 @@
               </div>
             </article>
 
-            <article class="card card-search">
+            <article class="card card-search" data-reveal>
               <div class="card-top">
                 <span class="card-icon">
                   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16.6 16.6 4 4" /></svg>
@@ -476,7 +481,7 @@
               </div>
             </article>
 
-            <article class="card card-library">
+            <article class="card card-library" data-reveal style="--d: 80ms">
               <div class="card-top">
                 <span class="card-icon">
                   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 11h10M4 16h6" /><path d="M17.5 14.5v-8l4 2.2v8z" /></svg>
@@ -501,10 +506,10 @@
       =========================================================== -->
       <section class="rail-section" id="screens" data-section="04">
         <div class="rail-pin">
-          <div class="shell rail-head">
+          <div class="shell rail-head" data-reveal>
             <div>
-              <span class="tag">SCREENS</span>
-              <h2>Built like a listening room.</h2>
+              <span class="tag tag-cream">Screens</span>
+              <h2>Built like a <em class="serif">listening room.</em></h2>
             </div>
             <p>One stage, one queue, one clock. No feed to scroll, no algorithm to argue with.</p>
           </div>
@@ -572,9 +577,12 @@
       =========================================================== -->
       <section class="specs" id="specs" data-section="05">
         <div class="shell">
-          <header class="head">
-            <span class="tag">SPECS</span>
-            <h2>Small app. Real numbers.</h2>
+          <header class="head" data-reveal>
+            <div class="head-kicker">
+              <span class="tag">Specs</span>
+              <span class="head-index">05 / 08</span>
+            </div>
+            <h2>Small app.<br /><em class="serif">Real numbers.</em></h2>
             <p>
               Everything below is enforced by the room server, not marketing copy. When a limit
               changes, this page changes with it.
@@ -582,15 +590,15 @@
           </header>
 
           <div class="spec-cards">
-            <div class="stat-card"><span class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4" /><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6" /><path d="M16.5 5.2a3.4 3.4 0 0 1 0 6.6" /></svg></span><strong data-count="50">0</strong><span>listeners per room</span></div>
-            <div class="stat-card"><span class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7" /><path d="M17 17V9l3 1.6v8" /></svg></span><strong data-count="100">0</strong><span>tracks in the queue</span></div>
-            <div class="stat-card"><span class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2" /><path d="M7 10h3M7 14h6" /></svg></span><strong data-count="6">0</strong><span>characters to join</span></div>
-            <div class="stat-card"><span class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></svg></span><strong data-count="0">0</strong><span>accounts needed</span></div>
+            <div class="stat-card" data-reveal><span class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4" /><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6" /><path d="M16.5 5.2a3.4 3.4 0 0 1 0 6.6" /></svg></span><strong data-count="50">0</strong><span>listeners per room</span></div>
+            <div class="stat-card" data-reveal style="--d: 70ms"><span class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7" /><path d="M17 17V9l3 1.6v8" /></svg></span><strong data-count="100">0</strong><span>tracks in the queue</span></div>
+            <div class="stat-card" data-reveal style="--d: 140ms"><span class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2" /><path d="M7 10h3M7 14h6" /></svg></span><strong data-count="6">0</strong><span>characters to join</span></div>
+            <div class="stat-card" data-reveal style="--d: 210ms"><span class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></svg></span><strong data-count="0">0</strong><span>accounts needed</span></div>
           </div>
 
-          <div class="spec-panel">
+          <div class="spec-panel" data-reveal>
             <div class="spec-panel-head">
-              <span>syncBeat 2.1.7</span>
+              <span>syncBeat 2.1.7 — the receipt</span>
               <span class="spec-pill">Windows · Android</span>
             </div>
             <dl class="spec-list">
@@ -608,6 +616,7 @@
               <div><dt>Account</dt><dd>None. Library is saved on your machine.</dd></div>
               <div><dt>Price</dt><dd class="spec-free">Free</dd></div>
             </dl>
+            <span class="spec-stamp" aria-hidden="true">v2.1.7<br />APPROVED</span>
           </div>
         </div>
       </section>
@@ -617,9 +626,12 @@
       =========================================================== -->
       <section class="scenes" id="scenes" data-section="06">
         <div class="shell">
-          <header class="head">
-            <span class="tag">WHO IT'S FOR</span>
-            <h2>For people who still say<br />“okay, 3… 2… 1… play.”</h2>
+          <header class="head" data-reveal>
+            <div class="head-kicker">
+              <span class="tag">Who it's for</span>
+              <span class="head-index">06 / 08</span>
+            </div>
+            <h2>For people who still say<br /><em class="serif">“okay, 3… 2… 1… play.”</em></h2>
           </header>
 
           <div class="scene-tabs" role="tablist" aria-label="Scenarios">
@@ -644,7 +656,7 @@
           <div class="scene-panel is-on" data-panel="0">
             <div class="scene-main">
               <span class="scene-tag">LISTENING PARTY</span>
-              <h3>Fifty people, one drop.</h3>
+              <h3>Fifty people, <em class="serif">one drop.</em></h3>
               <p>
                 One host holds the queue, everyone else adds to it. When the chorus hits, it hits
                 in fifty headphones at the same moment — not in a wave, not “roughly”.
@@ -654,14 +666,14 @@
             <ul class="scene-facts">
               <li><b>50</b><span>listeners</span></li>
               <li><b>1</b><span>shared queue</span></li>
-              <li><b>± few ms</b><span>typical offset</span></li>
+              <li><b>± ms</b><span>typical offset</span></li>
             </ul>
           </div>
 
           <div class="scene-panel" data-panel="1" hidden>
             <div class="scene-main">
               <span class="scene-tag">STUDY ROOM</span>
-              <h3>Lo-fi on loop, nobody talking.</h3>
+              <h3>Lo-fi on loop, <em class="serif">nobody talking.</em></h3>
               <p>
                 A room can loop its queue and autoplay the next track forever. Leave it open
                 through a study block; late joiners slide in without restarting anything.
@@ -678,7 +690,7 @@
           <div class="scene-panel" data-panel="2" hidden>
             <div class="scene-main">
               <span class="scene-tag">LONG DISTANCE</span>
-              <h3>Two cities, one playhead.</h3>
+              <h3>Two cities, <em class="serif">one playhead.</em></h3>
               <p>
                 The relay is on the public internet, so the code resolves anywhere — different
                 Wi-Fi, a hotspot, another continent. No port forwarding, no VPN.
@@ -695,7 +707,7 @@
           <div class="scene-panel" data-panel="3" hidden>
             <div class="scene-main">
               <span class="scene-tag">REHEARSAL</span>
-              <h3>Reference tracks, pinned for the band.</h3>
+              <h3>Reference tracks, <em class="serif">pinned for the band.</em></h3>
               <p>
                 Seek once and the whole room moves with you. Host-only transport means nobody
                 restarts the song mid-take — unless they are the host.
@@ -716,15 +728,17 @@
       =========================================================== -->
       <section class="download" id="download" data-section="07">
         <div class="download-bg" aria-hidden="true">
-          <span class="glow glow-dl"></span>
-          <span class="glow glow-dl2"></span>
-          <div class="dl-scan"></div>
+          <span class="dl-disc"></span>
+          <span class="dl-ghost">PLAY</span>
         </div>
 
         <div class="shell">
-          <header class="dl-head">
-            <span class="tag"><span class="live-dot"></span> Windows 2.1.7 · Android 2.1.5</span>
-            <h2>Put a room on <span>every screen</span>.</h2>
+          <header class="dl-head" data-reveal>
+            <div class="head-kicker">
+              <span class="tag">Download</span>
+              <span class="head-index">07 / 08</span>
+            </div>
+            <h2>Put a room on<br /><em class="serif">every screen.</em></h2>
             <p>
               Pick your platform. No account, no trial. Install the desktop app or the Android
               APK, and you are hosting a room in under a minute.
@@ -737,9 +751,7 @@
               href="https://github.com/AadritIND/syncbeat/releases/download/v2.1.7/syncBeat-Setup-2.1.7.exe"
               download
               data-dl
-              data-cursor="Installer"
             >
-              <span class="dl-tile-shine" aria-hidden="true"></span>
               <span class="dl-tile-top">
                 <span class="dl-tile-icon">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
@@ -755,7 +767,6 @@
                   <svg viewBox="0 0 24 24"><path d="M5 12h13m0 0-5-5m5 5-5 5" /></svg>
                 </span>
               </span>
-              <span class="dl-tile-flow" aria-hidden="true"></span>
             </a>
 
             <a
@@ -763,9 +774,7 @@
               href="https://github.com/AadritIND/syncbeat/releases/download/v2.1.7/syncBeat-2.1.7-portable.exe"
               download
               data-dl
-              data-cursor="Portable"
             >
-              <span class="dl-tile-shine" aria-hidden="true"></span>
               <span class="dl-tile-top">
                 <span class="dl-tile-icon">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="13" rx="2" /><path d="M8 21h8M12 18v3" /></svg>
@@ -781,11 +790,10 @@
                   <svg viewBox="0 0 24 24"><path d="M5 12h13m0 0-5-5m5 5-5 5" /></svg>
                 </span>
               </span>
-              <span class="dl-tile-flow" aria-hidden="true"></span>
             </a>
           </div>
 
-          <div class="dl-android">
+          <div class="dl-android" data-reveal>
             <div class="dl-android-copy">
               <div class="dl-android-top">
                 <span class="dl-android-icon" aria-hidden="true">
@@ -807,12 +815,7 @@
             </div>
 
             <div class="dl-android-side">
-              <a
-                class="btn btn-brand"
-                href="https://github.com/AadritIND/syncbeat/releases/download/v2.1.7/syncbeat-android-2.1.5.apk"
-                download
-                data-cursor="Get APK"
-              >
+              <a class="btn btn-brand" href="https://github.com/AadritIND/syncbeat/releases/download/v2.1.7/syncbeat-android-2.1.5.apk" download>
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
                 Download APK
               </a>
@@ -826,11 +829,11 @@
 
           <div class="dl-meta-row">
             <span class="dl-detect"><span class="live-dot"></span> <span id="dl-detect">Detecting your system…</span></span>
-            <span class="dl-dot" aria-hidden="true"></span>
+            <span class="dl-dot" aria-hidden="true">✦</span>
             <span>Free forever</span>
-            <span class="dl-dot" aria-hidden="true"></span>
+            <span class="dl-dot" aria-hidden="true">✦</span>
             <span>Direct from GitHub</span>
-            <span class="dl-dot" aria-hidden="true"></span>
+            <span class="dl-dot" aria-hidden="true">✦</span>
             <span>Windows unsigned · APK signed</span>
           </div>
 
@@ -842,21 +845,21 @@
               installs from your browser.
             </p>
             <details class="dl-hash">
-              <summary>SHA-256 <i aria-hidden="true">+</i></summary>
+              <summary>SHA-256 checksums <i aria-hidden="true">+</i></summary>
               <div class="hash-row">
                 <span>INSTALLER</span>
                 <code>f411fe29adbc917b4049a26495d449f6643901faedb49675a9d09516bb7078b4</code>
-                <button type="button" data-copy="f411fe29adbc917b4049a26495d449f6643901faedb49675a9d09516bb7078b4" data-cursor="Copy">Copy</button>
+                <button type="button" data-copy="f411fe29adbc917b4049a26495d449f6643901faedb49675a9d09516bb7078b4">Copy</button>
               </div>
               <div class="hash-row">
                 <span>PORTABLE</span>
                 <code>1dce01a87f4dda8537ae6e98cdd17a7b196b8d9d000b88f71abe4599b1ecd65f</code>
-                <button type="button" data-copy="1dce01a87f4dda8537ae6e98cdd17a7b196b8d9d000b88f71abe4599b1ecd65f" data-cursor="Copy">Copy</button>
+                <button type="button" data-copy="1dce01a87f4dda8537ae6e98cdd17a7b196b8d9d000b88f71abe4599b1ecd65f">Copy</button>
               </div>
               <div class="hash-row">
                 <span>ANDROID</span>
                 <code>d4f3839c0dc0b418b93d89484333d356d9ede40df9a7baa6f5ab87845ccd7cdd</code>
-                <button type="button" data-copy="d4f3839c0dc0b418b93d89484333d356d9ede40df9a7baa6f5ab87845ccd7cdd" data-cursor="Copy">Copy</button>
+                <button type="button" data-copy="d4f3839c0dc0b418b93d89484333d356d9ede40df9a7baa6f5ab87845ccd7cdd">Copy</button>
               </div>
             </details>
           </div>
@@ -875,8 +878,11 @@
       <section class="faq" id="faq" data-section="08">
         <div class="shell faq-grid">
           <div class="faq-head">
-            <span class="tag">FAQ</span>
-            <h2>Questions, answered.</h2>
+            <div class="head-kicker">
+              <span class="tag">FAQ</span>
+              <span class="head-index">08 / 08</span>
+            </div>
+            <h2>Questions, <em class="serif">answered.</em></h2>
             <p>Still stuck? The app is plain Electron, the relay is a Cloudflare Worker, and nothing is hidden.</p>
             <a class="link" href="privacy.html">Read the privacy policy <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h13m0 0-5-5m5 5-5 5" /></svg></a>
           </div>
@@ -923,14 +929,16 @@
       <div class="shell">
         <div class="foot-cta">
           <div>
-            <h2>Ready to press play?</h2>
+            <h2>Ready to <em class="serif">press play?</em></h2>
             <p>Free for Windows 10/11 and Android 8+. No account, no trial, no catch.</p>
           </div>
-          <a class="btn btn-brand btn-lg" href="https://github.com/AadritIND/syncbeat/releases/download/v2.1.7/syncBeat-Setup-2.1.7.exe" download data-cursor="Download">
+          <a class="btn btn-brand btn-lg magnetic" href="https://github.com/AadritIND/syncbeat/releases/download/v2.1.7/syncBeat-Setup-2.1.7.exe" download>
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
             Download v2.1.7
           </a>
         </div>
+
+        <div class="foot-word" aria-hidden="true">syncbeat</div>
 
         <div class="foot-main">
           <div class="foot-brand">
@@ -973,5 +981,6 @@
 
     <script src="js/main.js"></script>
     <script src="js/home.js"></script>
+    <script src="js/motion.js"></script>
   </body>
 </html>

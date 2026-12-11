@@ -1,6 +1,7 @@
 /* ================================================================
    syncBeat — legal pages
-   Same product UI language as the site: cards, pills, no serif.
+   Same paper-and-ink system as the home page: big type, rules,
+   mono labels and one loud accent.
    ================================================================ */
 
 .mono {
@@ -8,7 +9,7 @@
   font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--dim);
+  color: var(--muted);
 }
 
 .legal-nav {
@@ -23,9 +24,9 @@
   justify-content: space-between;
   gap: 20px;
   padding: 0 var(--pad);
-  border-bottom: 1px solid var(--line);
-  background: rgba(8, 9, 12, 0.82);
-  backdrop-filter: blur(18px) saturate(1.25);
+  border-bottom: 1.5px solid var(--ink);
+  background: rgba(244, 239, 228, 0.94);
+  backdrop-filter: blur(14px) saturate(1.1);
 }
 
 .legal-nav-end {
@@ -38,41 +39,39 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 11px;
+  height: 34px;
+  padding: 0 13px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--muted);
-  transition: color 0.2s var(--ease), border-color 0.2s var(--ease),
-    background 0.2s var(--ease);
+  border: 1.5px solid var(--ink);
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--ink);
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
 }
 
 .legal-back:hover {
-  color: var(--text);
-  border-color: var(--line-2);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 /* Hero ---------------------------------------------------------- */
 
 .legal-hero {
   position: relative;
-  padding-top: calc(var(--nav-h) + clamp(48px, 7vw, 92px));
-  padding-bottom: clamp(30px, 4vw, 48px);
+  padding-top: calc(var(--nav-h) + clamp(44px, 6vw, 82px));
+  padding-bottom: clamp(28px, 4vw, 44px);
   overflow: hidden;
 }
 
 .legal-hero::before {
   content: '';
   position: absolute;
-  left: -10%;
-  top: -40%;
-  width: 60vw;
-  height: 50vw;
-  background: radial-gradient(circle, rgba(255, 92, 61, 0.13), transparent 62%);
-  filter: blur(80px);
+  right: -6%;
+  top: -30%;
+  width: 40vw;
+  height: 40vw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 77, 35, 0.16), transparent 66%);
   pointer-events: none;
 }
 
@@ -92,24 +91,28 @@
 }
 
 .legal-title {
-  max-width: 20ch;
-  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
-  font-weight: 720;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-  color: var(--text);
+  max-width: 16ch;
+  font-size: clamp(3rem, 7.4vw, 6.6rem);
+  font-weight: 780;
+  font-stretch: 90%;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  color: var(--ink);
 }
 
 .legal-title em {
-  font-style: normal;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
   color: var(--brand);
+  letter-spacing: -0.02em;
 }
 
 .legal-sub {
-  max-width: 58ch;
-  margin-top: 14px;
-  font-size: 14.5px;
-  line-height: 1.65;
+  max-width: 56ch;
+  margin-top: 16px;
+  font-size: 15.5px;
+  line-height: 1.6;
   color: var(--muted);
 }
 
@@ -123,22 +126,22 @@
 .legal-meta span {
   display: inline-flex;
   align-items: center;
-  height: 26px;
-  padding: 0 10px;
+  height: 28px;
+  padding: 0 11px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1.5px solid var(--ink);
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 8px;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
 
 /* Body --------------------------------------------------------- */
 
 .legal-body {
   display: grid;
-  grid-template-columns: minmax(0, 226px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 236px) minmax(0, 1fr);
   gap: clamp(28px, 5vw, 72px);
   align-items: start;
   padding-top: clamp(30px, 4vw, 46px);
@@ -152,14 +155,16 @@
   flex-direction: column;
   gap: 1px;
   padding: 14px;
+  border: 1.5px solid var(--ink);
   border-radius: var(--r);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--paper-2);
+  box-shadow: 4px 4px 0 var(--ink);
 }
 
 .legal-toc .mono {
   margin-bottom: 8px;
   padding: 0 6px;
+  color: var(--ink);
 }
 
 .legal-toc a {
@@ -180,18 +185,18 @@
   height: 4px;
   flex: none;
   border-radius: 50%;
-  background: var(--line-3);
+  background: rgba(23, 19, 14, 0.3);
   transition: background 0.18s var(--ease);
 }
 
 .legal-toc a:hover {
-  color: var(--text-2);
-  background: rgba(255, 255, 255, 0.035);
+  color: var(--ink);
+  background: rgba(23, 19, 14, 0.05);
 }
 
 .legal-toc a.is-active {
-  color: var(--text);
-  background: rgba(255, 92, 61, 0.1);
+  color: var(--ink);
+  background: var(--acid);
 }
 
 .legal-toc a.is-active::before {
@@ -216,41 +221,41 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
-  font-size: clamp(1.15rem, 1.7vw, 1.4rem);
-  font-weight: 650;
+  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+  font-weight: 720;
   letter-spacing: -0.03em;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .legal-section h2 span,
 .legal-end h2 span {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   flex: none;
-  border-radius: 6px;
-  border: 1px solid var(--line-2);
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
   font-family: var(--mono);
   font-size: 8px;
   font-weight: 500;
-  color: var(--brand);
+  color: var(--ink);
+  background: var(--acid);
 }
 
 .legal-section h3 {
   margin: 22px 0 5px;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 13.5px;
+  font-weight: 700;
   letter-spacing: -0.01em;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .legal-main p {
   margin-bottom: 11px;
   font-size: 14px;
   line-height: 1.72;
-  color: var(--text-2);
+  color: var(--ink-soft);
 }
 
 .legal-main p:last-child {
@@ -258,8 +263,8 @@
 }
 
 .legal-main a:not(.link-arrow) {
-  color: var(--brand);
-  border-bottom: 1px solid rgba(255, 92, 61, 0.35);
+  color: var(--brand-deep);
+  border-bottom: 1px solid rgba(255, 77, 35, 0.4);
   transition: border-color 0.2s var(--ease);
 }
 
@@ -279,7 +284,7 @@
   padding-left: 17px;
   font-size: 13.5px;
   line-height: 1.65;
-  color: var(--text-2);
+  color: var(--ink-soft);
 }
 
 .legal-main li::before {
@@ -290,19 +295,19 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: rgba(255, 92, 61, 0.55);
+  background: var(--brand);
 }
 
 .legal-main strong {
-  font-weight: 600;
-  color: var(--text);
+  font-weight: 650;
+  color: var(--ink);
 }
 
 .legal-main code {
   font-family: var(--mono);
-  font-size: 0.86em;
-  color: var(--text);
-  background: var(--surface-2);
+  font-size: 0.84em;
+  color: var(--ink);
+  background: var(--paper-2);
   border: 1px solid var(--line);
   padding: 1px 5px;
   border-radius: 4px;
@@ -316,12 +321,10 @@
   gap: 5px;
   padding: 14px 16px;
   margin: 16px 0;
-  border-radius: var(--r);
-  border: 1px solid var(--line-2);
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgba(255, 194, 71, 0.08), transparent 60%),
-    var(--surface);
-  box-shadow: inset 2px 0 0 var(--amber);
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--ink);
+  background: var(--paper-2);
+  box-shadow: inset 4px 0 0 var(--brand);
 }
 
 .callout > span {
@@ -329,14 +332,14 @@
   font-size: 8px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--amber);
+  color: var(--brand);
 }
 
 .callout p {
   margin: 0;
   font-size: 13px;
   line-height: 1.65;
-  color: var(--text-2);
+  color: var(--ink-soft);
 }
 
 /* End card ----------------------------------------------------- */
@@ -344,10 +347,9 @@
 .legal-end {
   padding: clamp(20px, 2.6vw, 28px);
   border-radius: var(--r-lg);
-  border: 1px solid var(--line-2);
-  background:
-    radial-gradient(110% 150% at 100% 0%, rgba(255, 92, 61, 0.12), transparent 58%),
-    var(--surface);
+  border: 2px solid var(--ink);
+  background: var(--paper-2);
+  box-shadow: 6px 6px 0 var(--ink);
 }
 
 .legal-end h2 {
@@ -364,15 +366,16 @@
   align-items: center;
   gap: 7px;
   margin-top: 16px;
-  height: 34px;
-  padding: 0 13px;
-  border-radius: 8px;
-  border: 1px solid var(--line-2);
-  background: var(--surface-2);
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
   font-size: 12px;
-  font-weight: 550;
-  color: var(--text-2);
-  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), gap 0.2s var(--ease);
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease), gap 0.2s var(--ease);
 }
 
 .link-arrow span {
@@ -380,8 +383,8 @@
 }
 
 .link-arrow:hover {
-  color: var(--text);
-  border-color: var(--line-3);
+  background: var(--acid);
+  gap: 10px;
 }
 
 .link-arrow:hover span {
@@ -391,9 +394,10 @@
 /* Footer ------------------------------------------------------- */
 
 .legal-foot {
-  padding: 24px 0 32px;
-  border-top: 1px solid var(--line);
-  background: var(--bg-2);
+  padding: 26px 0 34px;
+  border-top: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .legal-foot-inner {
@@ -406,6 +410,7 @@
 
 .legal-foot-inner .mono {
   font-size: 8px;
+  color: rgba(244, 239, 228, 0.55);
 }
 
 .legal-foot-links {
@@ -416,12 +421,12 @@
 
 .legal-foot-links a {
   font-size: 11.5px;
-  color: var(--text-2);
+  color: rgba(244, 239, 228, 0.75);
   transition: color 0.2s var(--ease);
 }
 
 .legal-foot-links a:hover {
-  color: var(--brand);
+  color: var(--acid);
 }
 
 /* Responsive --------------------------------------------------- */
@@ -456,8 +461,8 @@
   }
 
   .legal-toc a.is-active {
-    border-color: rgba(255, 92, 61, 0.4);
-    background: rgba(255, 92, 61, 0.1);
+    border-color: var(--ink);
+    background: var(--acid);
   }
 }
 
@@ -475,6 +480,10 @@
   }
 
   .legal-title {
-    font-size: clamp(2rem, 10vw, 2.7rem);
+    font-size: clamp(2.6rem, 12vw, 3.6rem);
+  }
+
+  .legal-nav .btn-sm {
+    padding: 0 12px;
   }
 }
