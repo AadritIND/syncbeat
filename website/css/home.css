@@ -3110,7 +3110,7 @@ html.is-ready .hero-title .rise {
     width: 104px;
     height: 104px;
     top: -7%;
-    right: -1%;
+    right: 0;
   }
 
   .stage-ring-a {
@@ -3279,7 +3279,8 @@ html.is-ready .hero-title .rise {
   }
 
   .dl-dot {
-    display: none;
+    display: inline;
+    opacity: 0.55;
   }
 
   .hash-row {
@@ -3331,12 +3332,9 @@ html.is-ready .hero-title .rise {
     font-size: 13.4vw;
   }
 
-  .float-sync {
-    display: none;
-  }
-
+  .float-sync,
   .float-toast {
-    max-width: 210px;
+    display: none;
   }
 
   .float-toast b {
