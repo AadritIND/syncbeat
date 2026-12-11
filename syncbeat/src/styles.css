@@ -1681,8 +1681,31 @@ h1 em {
 }
 
 .track-row:hover .icon-btn,
-.track-row .icon-btn.active {
+.track-row .icon-btn.active,
+.track-row .icon-btn.busy,
+.track-row .icon-btn[data-track-action="download"] {
   opacity: 1;
+}
+
+.track-row .icon-btn[data-track-action="download"]:not(.active):not(.busy) {
+  opacity: 0.55;
+}
+
+.icon-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.icon-btn:disabled:hover {
+  background: transparent;
+  color: var(--muted);
+  transform: none;
+}
+
+.track-row .icon-btn .spinner {
+  width: 14px;
+  height: 14px;
 }
 
 .track-row .play-hover {

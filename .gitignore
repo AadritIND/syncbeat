@@ -4,6 +4,7 @@ syncbeat/node_modules/
 
 # builds
 syncbeat/dist/
+syncbeat/dist-*/
 syncbeat/dist-new/
 syncbeat/out/
 syncbeat/release/

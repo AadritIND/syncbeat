@@ -105,6 +105,14 @@ export class Player {
     this.media()?.seek({ position: target }).catch(() => {});
   }
 
+  async offlineInfo(id) {
+    try {
+      return (await window.syncbeat?.offline?.get?.(id)) || null;
+    } catch {
+      return null;
+    }
+  }
+
   async load(track, { startAt = 0, autoplay = true, source = 'solo' } = {}) {
     if (!track?.id) return;
     const token = ++this.generation;
@@ -126,7 +134,8 @@ export class Player {
 
     let info;
     try {
-      info = await resolveAudio(track.id);
+      info = await this.offlineInfo(track.id);
+      if (!info?.url) info = await resolveAudio(track.id);
     } catch (error) {
       if (token !== this.generation) return;
       this.loading = false;

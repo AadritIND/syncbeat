@@ -36,9 +36,14 @@ import com.google.zxing.EncodeHintType;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -426,6 +431,135 @@ public class SyncBeatPlugin extends Plugin {
             player.setPlaybackParameters(new PlaybackParameters(rate, 1f));
             return new JSObject();
         });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Offline downloads                                                   */
+    /* ------------------------------------------------------------------ */
+
+    @PluginMethod
+    public void offlineList(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("tracks", OfflineStore.list(getContext()).toString());
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void offlineGet(PluginCall call) {
+        String id = call.getString("id", "");
+        try {
+            JSONObject entry = OfflineStore.get(getContext(), id);
+            if (entry == null) {
+                JSObject empty = new JSObject();
+                empty.put("exists", false);
+                call.resolve(empty);
+                return;
+            }
+            File file = OfflineStore.fileFor(getContext(), entry);
+            JSObject result = new JSObject(entry.toString());
+            result.put("exists", file != null && file.isFile());
+            if (file != null && file.isFile()) {
+                result.put("url", Uri.fromFile(file).toString());
+                result.put("size", file.length());
+            }
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject(error.getMessage() == null ? "Could not read the download" : error.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void offlineDownload(PluginCall call) {
+        String id = call.getString("id", "");
+        String url = call.getString("url", "");
+        String mimeType = call.getString("mimeType", "");
+        JSObject track = call.getObject("track", new JSObject());
+
+        if (!id.matches("[a-zA-Z0-9_-]{6,20}")) {
+            call.reject("Invalid track");
+            return;
+        }
+        if (!url.startsWith("https://") && !url.startsWith("http://")) {
+            call.reject("Invalid stream URL");
+            return;
+        }
+        if (track.optDouble("durationSec", 0) <= 0) {
+            call.reject("Live streams cannot be downloaded");
+            return;
+        }
+
+        executor.execute(() -> {
+            File folder = OfflineStore.dir(getContext());
+            String extension = mimeType.toLowerCase().contains("webm") ? ".webm" : ".m4a";
+            File target = new File(folder, id + extension);
+            File part = new File(folder, id + ".part");
+
+            try {
+                OkHttpClient client = http.newBuilder()
+                        .callTimeout(0, TimeUnit.MILLISECONDS)
+                        .readTimeout(60, TimeUnit.SECONDS)
+                        .build();
+                Request request = new Request.Builder()
+                        .url(url)
+                        .header("User-Agent", PlaybackService.USER_AGENT)
+                        .header("Referer", "https://www.youtube.com/")
+                        .build();
+
+                long received = 0;
+                try (Response response = client.newCall(request).execute()) {
+                    if (!response.isSuccessful() || response.body() == null) {
+                        throw new IOException("Download failed (HTTP " + response.code() + ")");
+                    }
+                    if (response.body().contentLength() <= 0) {
+                        throw new IOException("Live streams cannot be downloaded");
+                    }
+                    try (InputStream input = response.body().byteStream();
+                         FileOutputStream output = new FileOutputStream(part)) {
+                        byte[] buffer = new byte[64 * 1024];
+                        int read;
+                        while ((read = input.read(buffer)) != -1) {
+                            output.write(buffer, 0, read);
+                            received += read;
+                        }
+                    }
+                }
+
+                if (received <= 0) throw new IOException("The downloaded file was empty");
+                if (target.exists() && !target.delete()) throw new IOException("Could not replace the old download");
+                if (!part.renameTo(target)) throw new IOException("Could not save the download");
+
+                JSONObject entry = new JSONObject();
+                entry.put("id", id);
+                entry.put("title", track.optString("title", "Unknown track"));
+                entry.put("author", track.optString("author", "YouTube"));
+                entry.put("thumbnail", track.optString("thumbnail", ""));
+                entry.put("durationSec", track.optDouble("durationSec", 0));
+                entry.put("file", target.getName());
+                entry.put("mimeType", mimeType.isEmpty() ? "audio/mp4" : mimeType);
+                entry.put("size", target.length());
+                entry.put("savedAt", System.currentTimeMillis());
+                entry.put("offline", true);
+
+                OfflineStore.put(getContext(), entry);
+                call.resolve(new JSObject(entry.toString()));
+            } catch (Exception error) {
+                part.delete();
+                call.reject(error.getMessage() == null ? "Could not download this track" : error.getMessage());
+            }
+        });
+    }
+
+    @PluginMethod
+    public void offlineRemove(PluginCall call) {
+        String id = call.getString("id", "");
+        try {
+            OfflineStore.remove(getContext(), id);
+            JSObject result = new JSObject();
+            result.put("ok", true);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject(error.getMessage() == null ? "Could not remove the download" : error.getMessage());
+        }
     }
 
     @PluginMethod

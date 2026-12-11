@@ -28,6 +28,9 @@ export const ctx = {
   openPlaylistPicker: () => {},
   openQueue: () => {},
   openSettings: () => {},
+  isOffline: () => false,
+  offlineTracks: () => [],
+  downloadTrack: () => {},
 
   roomAction: () => {},
   room: () => null,

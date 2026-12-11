@@ -538,6 +538,17 @@ body:has(.playerbar.active) .search-page {
   gap: 0;
 }
 
+.track-row .icon-btn[data-track-action='download'] {
+  opacity: 0.55;
+  width: 30px;
+  height: 30px;
+}
+
+.track-row .icon-btn[data-track-action='download'].active,
+.track-row .icon-btn[data-track-action='download'].busy {
+  opacity: 1;
+}
+
 /* ---------------------------------------------------------------
    Library
    --------------------------------------------------------------- */

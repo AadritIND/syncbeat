@@ -1,7 +1,7 @@
 import { search, suggestions, related, resolveAudio } from './youtube.js';
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 
-const APP_VERSION = '2.1.5';
+const APP_VERSION = '2.1.6';
 
 let roomUpdateHandler = null;
 let roomStatusHandler = null;
@@ -226,6 +226,36 @@ const api = {
     onPinRequired: (handler) => {
       roomPinHandler = handler;
     },
+  },
+
+  offline: {
+    list: async () => {
+      try {
+        const result = await callNative('offlineList', {});
+        const tracks = JSON.parse(result?.tracks || '[]');
+        return Array.isArray(tracks) ? tracks : [];
+      } catch {
+        return [];
+      }
+    },
+    get: async (id) => {
+      try {
+        return (await callNative('offlineGet', { id: String(id || '') })) || null;
+      } catch {
+        return null;
+      }
+    },
+    download: async (track) => {
+      const info = await resolveAudio(track.id);
+      return callNative('offlineDownload', {
+        id: track.id,
+        url: info.url,
+        mimeType: info.mimeType || '',
+        track,
+      });
+    },
+    remove: (id) => callNative('offlineRemove', { id: String(id || '') }),
+    folder: async () => {},
   },
 
   listening: {

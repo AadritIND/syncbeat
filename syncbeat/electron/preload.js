@@ -16,6 +16,7 @@ let roomPinHandler = null;
 let windowStateHandler = null;
 let mediaKeyHandler = null;
 let updateStatusHandler = null;
+let offlineProgressHandler = null;
 
 ipcRenderer.on('room:update', (_event, payload) => roomUpdateHandler?.(payload));
 ipcRenderer.on('room:status', (_event, payload) => roomStatusHandler?.(payload));
@@ -25,6 +26,7 @@ ipcRenderer.on('room:pin', (_event, payload) => roomPinHandler?.(payload));
 ipcRenderer.on('window:state', (_event, payload) => windowStateHandler?.(payload));
 ipcRenderer.on('media:key', (_event, payload) => mediaKeyHandler?.(payload));
 ipcRenderer.on('update:status', (_event, payload) => updateStatusHandler?.(payload));
+ipcRenderer.on('offline:progress', (_event, payload) => offlineProgressHandler?.(payload));
 
 contextBridge.exposeInMainWorld('syncbeat', {
   platform: process.platform,
@@ -93,6 +95,16 @@ contextBridge.exposeInMainWorld('syncbeat', {
   store: {
     get: () => ipcRenderer.invoke('store:get'),
     set: (patch) => ipcRenderer.invoke('store:set', patch),
+  },
+
+  offline: {
+    list: () => ipcRenderer.invoke('offline:list'),
+    download: (track) => ipcRenderer.invoke('offline:download', track),
+    remove: (id) => ipcRenderer.invoke('offline:remove', id),
+    folder: () => ipcRenderer.invoke('offline:folder'),
+    onProgress: (handler) => {
+      offlineProgressHandler = handler;
+    },
   },
 
   qr: (text) => ipcRenderer.invoke('qr:dataUrl', text),

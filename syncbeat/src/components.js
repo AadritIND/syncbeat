@@ -27,6 +27,8 @@ export function getList(id) {
 export function trackRow(track, { index = 0, listId = '', extra = '', playing = false } = {}) {
   rememberTracks([track]);
   const favorite = ctx.isFavorite(track.id);
+  const offline = ctx.isOffline?.(track.id) || false;
+  const downloadable = Number(durationOf(track)) > 0;
   const duration = fmtTime(durationOf(track));
   const isPlaying = playing || ctx.player?.track?.id === track.id;
   return `
@@ -52,6 +54,9 @@ export function trackRow(track, { index = 0, listId = '', extra = '', playing = 
         </button>
         <button class="icon-btn" data-track-action="playlist" data-track-id="${esc(track.id)}" title="Add to playlist">
           ${icon('playlist-plus')}
+        </button>
+        <button class="icon-btn ${offline ? 'active' : ''}" data-track-action="download" data-track-id="${esc(track.id)}" data-downloadable="${downloadable}" ${downloadable ? '' : 'disabled'} title="${downloadable ? (offline ? 'Remove download' : 'Download for offline') : 'Live streams can’t be downloaded'}">
+          ${icon(offline ? 'download-done' : 'download')}
         </button>
         ${extra}
       </div>

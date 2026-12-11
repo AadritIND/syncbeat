@@ -17,6 +17,7 @@ const { Readable } = require('stream');
 const QRCode = require('qrcode');
 
 const youtube = require('./youtube');
+const { createOffline } = require('./offline');
 const updater = require('./updater');
 const { RoomClient } = require('./roomClient');
 const { DEFAULT_ROOM_SERVER, isPrivateServerUrl, resolveRoomServer } = require('./config');
@@ -34,6 +35,7 @@ let mainWindow = null;
 let roomClient = null;
 let appOrigin = '';
 let storeCache = null;
+let offlineStore = null;
 
 /* ------------------------------------------------------------------ */
 /* Persistent store                                                    */
@@ -220,6 +222,7 @@ function startAppServer() {
 
       const streamMatch = url.pathname.match(/^\/api\/stream\/([a-zA-Z0-9_-]{6,20})$/);
       if (streamMatch) {
+        if (offlineStore?.serve(req, res, streamMatch[1])) return;
         proxyStream(req, res, streamMatch[1]);
         return;
       }
@@ -722,6 +725,16 @@ function registerIpc() {
     youtube.resolveAudio(String(videoId)).catch(() => {});
   });
 
+  ipcMain.handle('offline:list', () => offlineStore.list());
+
+  ipcMain.handle('offline:download', async (_event, track) => {
+    return offlineStore.download(track, (progress) => sendToWindow('offline:progress', progress));
+  });
+
+  ipcMain.handle('offline:remove', (_event, id) => offlineStore.remove(id));
+
+  ipcMain.handle('offline:folder', () => shell.openPath(offlineStore.directory()));
+
   ipcMain.handle('qr:dataUrl', async (_event, text) => {
     try {
       return await QRCode.toDataURL(String(text), {
@@ -841,6 +854,10 @@ if (!gotLock) {
   app.whenReady().then(async () => {
     try {
       migrateRoomServer();
+      offlineStore = createOffline({
+        dir: path.join(app.getPath('userData'), 'offline'),
+        youtube,
+      });
       await startAppServer();
       attachRoomClient();
       registerIpc();

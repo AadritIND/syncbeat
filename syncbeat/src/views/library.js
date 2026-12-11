@@ -11,8 +11,10 @@ export function renderLibrary(root) {
   const favorites = store.data.favorites;
   const history = store.data.history;
   const playlists = store.data.playlists;
+  const offline = ctx.offlineTracks?.() || [];
   rememberList('library-favorites', favorites);
   rememberList('library-history', history);
+  rememberList('library-downloads', offline);
 
   root.innerHTML = `
     <div class="page">
@@ -23,13 +25,14 @@ export function renderLibrary(root) {
           <p>${plural(favorites.length, 'favorite')} / ${plural(history.length, 'track')} played / ${plural(
             playlists.length,
             'playlist'
-          )}</p>
+          )} / ${plural(offline.length, 'download')}</p>
         </div>
       </div>
 
       <div class="segmented">
         <button class="seg ${activeTab === 'favorites' ? 'active' : ''}" data-tab="favorites">${icon('heart')} Favorites</button>
         <button class="seg ${activeTab === 'history' ? 'active' : ''}" data-tab="history">${icon('clock')} Recent</button>
+        <button class="seg ${activeTab === 'downloads' ? 'active' : ''}" data-tab="downloads">${icon('download')} Downloads</button>
         <button class="seg ${activeTab === 'playlists' ? 'active' : ''}" data-tab="playlists">${icon('library')} Playlists</button>
       </div>
 
@@ -98,6 +101,28 @@ export function renderLibrary(root) {
           renderLibrary(root);
           ctx.toast('History cleared');
         });
+      });
+    }
+  }
+
+  if (activeTab === 'downloads') {
+    if (!offline.length) {
+      body.innerHTML = emptyState({
+        iconName: 'download',
+        title: 'No downloads yet',
+        sub: 'Use the download button on any track or in the player bar. Saved songs play without a connection.',
+        actions: `<button class="btn btn-primary btn-sm" data-go="search">${icon('search')} Find music</button>`,
+      });
+    } else {
+      body.innerHTML = `
+        <div class="panel-head" style="padding-left:2px">
+          <span class="panel-title">Offline / ${plural(offline.length, 'track')}</span>
+          <button class="link-btn" id="play-downloads">${icon('play')} Play all</button>
+        </div>
+        <div class="result-list">${trackRows(offline, { listId: 'library-downloads' })}</div>
+      `;
+      body.querySelector('#play-downloads')?.addEventListener('click', () => {
+        ctx.playTrack(offline[0], offline);
       });
     }
   }

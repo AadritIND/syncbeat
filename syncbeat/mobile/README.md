@@ -45,7 +45,7 @@ absent, Gradle produces an unsigned release APK.
 ## Install
 
 ```powershell
-adb install -r dist/syncbeat-android-2.1.5.apk
+adb install -r dist/syncbeat-android-2.1.6.apk
 ```
 
 Or open the APK on the phone and allow install from unknown sources.

@@ -61,6 +61,9 @@ let roomRetryCount = 0;
 let radioBusy = false;
 let radioSeq = 0;
 
+const offlineTracks = new Map();
+const offlineBusy = new Set();
+
 /* ================================================================
    Boot
    ================================================================ */
@@ -91,6 +94,9 @@ function boot() {
   ctx.invite = openInvite;
   ctx.openQueue = openQueueDrawer;
   ctx.openSettings = openSettings;
+  ctx.isOffline = (id) => offlineTracks.has(id);
+  ctx.offlineTracks = () => [...offlineTracks.values()];
+  ctx.downloadTrack = downloadTrack;
   ctx.toggleFavorite = toggleFavorite;
   ctx.isFavorite = (id) => store.isFavorite(id);
   ctx.syncFavoriteButtons = syncFavoriteButtons;
@@ -124,6 +130,10 @@ function boot() {
 
   navigate('home');
   updateShell();
+  loadOfflineTracks().then(() => {
+    syncOfflineButtons();
+    if (state.view === 'library') refreshView();
+  });
   requestAnimationFrame(progressLoop);
 
   api.appInfo().then((info) => {
@@ -353,6 +363,7 @@ function renderPlayerBar(force = false) {
     </div>
     <div class="pb-right">
       <span class="pb-context ${mode === 'room' ? 'live' : ''}">${mode === 'room' ? `Room / ${esc(room.code)}` : 'This device'}</span>
+      <button class="icon-btn" data-pb="download" data-downloadable="${Number(track.durationSec) > 0}" title="Download for offline">${icon('download')}</button>
       <button class="icon-btn" data-pb="queue" title="Queue">${icon('queue')}</button>
       <div class="pb-volume">
         ${icon(volumeIcon())}
@@ -399,6 +410,8 @@ function syncPlayerControls() {
     fav.innerHTML = icon(favorite ? 'heart-fill' : 'heart');
     fav.title = favorite ? 'Remove from favorites' : 'Save to favorites';
   }
+
+  paintDownloadButton(bar.querySelector('[data-pb="download"]'), track?.id);
 
   const shuffle = bar.querySelector('[data-pb="shuffle"]');
   if (shuffle) shuffle.classList.toggle('accent', state.solo.shuffle);
@@ -467,6 +480,11 @@ function bindPlayerBar() {
       return;
     }
     if (action === 'queue') return openQueueDrawer();
+    if (action === 'download') {
+      const track = displayedTrack();
+      if (track) downloadTrack(track);
+      return;
+    }
     if (action === 'shuffle') {
       state.solo.shuffle = !state.solo.shuffle;
       store.set({ shuffle: state.solo.shuffle });
@@ -957,6 +975,88 @@ function toggleFavorite(track) {
   if (state.view === 'library') refreshView();
 }
 
+/* ================================================================
+   Offline downloads
+   ================================================================ */
+
+async function loadOfflineTracks() {
+  const bridge = api.offline;
+  if (!bridge?.list) return [];
+  try {
+    const tracks = await bridge.list();
+    offlineTracks.clear();
+    for (const track of tracks || []) {
+      if (track?.id) offlineTracks.set(track.id, track);
+    }
+  } catch {
+    /* keep whatever is already known */
+  }
+  return [...offlineTracks.values()];
+}
+
+function paintDownloadButton(button, trackId) {
+  if (!button || !trackId) return;
+  const saved = offlineTracks.has(trackId);
+  const busy = offlineBusy.has(trackId);
+  const allowed = button.dataset.downloadable !== 'false';
+  button.classList.toggle('active', saved);
+  button.classList.toggle('busy', busy);
+  button.disabled = busy || !allowed;
+  button.title = busy ? 'Downloading…' : saved ? 'Remove download' : allowed ? 'Download for offline' : "Live streams can't be downloaded";
+  button.innerHTML = busy ? '<span class="spinner"></span>' : icon(saved ? 'download-done' : 'download');
+}
+
+function syncOfflineButtons() {
+  $$('[data-track-action="download"]').forEach((button) => {
+    paintDownloadButton(button, button.dataset.trackId);
+  });
+  paintDownloadButton($('#playerbar [data-pb="download"]'), displayedTrack()?.id);
+}
+
+async function downloadTrack(track) {
+  if (!track?.id) return;
+  const bridge = api.offline;
+  if (!bridge?.download) {
+    toast('Offline downloads need the desktop app or the Android app.', 'error');
+    return;
+  }
+  if (offlineBusy.has(track.id)) return;
+  if (!(Number(track.durationSec) > 0)) {
+    toast("Live streams can't be downloaded. Pick a song instead.", 'error');
+    return;
+  }
+
+  if (offlineTracks.has(track.id)) {
+    try {
+      await bridge.remove(track.id);
+      offlineTracks.delete(track.id);
+      syncOfflineButtons();
+      if (state.view === 'library') refreshView();
+      toast('Download removed');
+    } catch (error) {
+      toast('Could not remove the download. Try again.', 'error');
+    }
+    return;
+  }
+
+  offlineBusy.add(track.id);
+  syncOfflineButtons();
+  try {
+    const entry = await bridge.download(track);
+    offlineTracks.set(track.id, { ...track, ...(entry || {}), id: track.id });
+    toast('Saved for offline listening');
+  } catch (error) {
+    const message = String(error?.message || 'Could not download this track.')
+      .replace(/^Error invoking remote method '[^']+':\s*/, '')
+      .replace(/^Error:\s*/, '');
+    toast(message || 'Could not download this track.', 'error');
+  } finally {
+    offlineBusy.delete(track.id);
+    syncOfflineButtons();
+    if (state.view === 'library') refreshView();
+  }
+}
+
 function syncFavoriteButtons(trackId) {
   const active = store.isFavorite(trackId);
   $$(`[data-track-action="fav"][data-track-id="${CSS.escape(trackId)}"]`).forEach((button) => {
@@ -1170,6 +1270,8 @@ function bindViewEvents() {
         addToQueue(track);
       } else if (action === 'playlist') {
         openPlaylistPicker(track);
+      } else if (action === 'download') {
+        downloadTrack(track);
       }
       return;
     }
