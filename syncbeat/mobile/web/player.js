@@ -1,5 +1,13 @@
 import { resolveAudio } from './native/youtube.js';
 
+const MAX_RECOVERIES = 4;
+const STALL_MS = 12000;
+const BUFFERING_STALL_MS = 20000;
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 /**
  * Native-backed player for Android.
  *
@@ -31,8 +39,21 @@ export class Player {
     this.lastPositionAt = 0;
     this.nativeDuration = 0;
 
+    // Stream recovery: when Media3 loses the stream, resolve a fresh URL and
+    // continue from the same position instead of stopping the song.
+    this.wantsPlay = false;
+    this.recovering = false;
+    this.recoveries = 0;
+    this.lastRecoveryAt = 0;
+    this.pollPosition = 0;
+    this.progressAt = Date.now();
+    this.skipOffline = false;
+
     this.pollTimer = setInterval(() => this.poll(), 260);
     window.addEventListener('syncbeat:back', () => {});
+    window.addEventListener('online', () => {
+      if (this.wantsPlay && this.track) this.recover('online');
+    });
   }
 
   on(event, handler) {
@@ -102,6 +123,8 @@ export class Player {
     const target = Math.max(0, Number(seconds) || 0);
     this.lastPosition = target;
     this.lastPositionAt = performance.now();
+    this.pollPosition = target;
+    this.progressAt = Date.now();
     this.media()?.seek({ position: target }).catch(() => {});
   }
 
@@ -120,6 +143,10 @@ export class Player {
     this.source = source;
     this.loading = true;
     this.pending = { token, startAt, autoplay };
+    this.wantsPlay = Boolean(autoplay);
+    this.recovering = false;
+    this.recoveries = 0;
+    this.skipOffline = false;
     this.readyEmitted = false;
     this.endedEmitted = false;
     this.lastError = '';
@@ -129,6 +156,8 @@ export class Player {
     this.nativeDuration = 0;
     this.lastPosition = Math.max(0, Number(startAt) || 0);
     this.lastPositionAt = performance.now();
+    this.pollPosition = this.lastPosition;
+    this.progressAt = Date.now();
     this.emit('loading', true);
     this.emit('track', { track, source, token });
 
@@ -181,6 +210,82 @@ export class Player {
     }
   }
 
+  /** Resolve a fresh stream URL and continue the current song. */
+  async recover(reason) {
+    if (this.recovering || !this.track?.id) return;
+    if (this.recoveries >= MAX_RECOVERIES) {
+      this.recovering = false;
+      this.loading = false;
+      this.emit('loading', false);
+      this.emit('buffering', false);
+      this.emit('error', { track: this.track, message: 'Could not play this track.' });
+      return;
+    }
+
+    this.recovering = true;
+    this.recoveries += 1;
+    this.lastRecoveryAt = Date.now();
+    this.loading = true;
+    this.emit('loading', true);
+    this.emit('buffering', true);
+
+    const token = this.generation;
+    const track = this.track;
+    const position = Math.max(0, this.getPosition());
+    const wait = Math.min(4000, 400 * 2 ** (this.recoveries - 1));
+    await delay(wait);
+    if (token !== this.generation) {
+      this.recovering = false;
+      return;
+    }
+
+    try {
+      let info = this.skipOffline ? null : await this.offlineInfo(track.id);
+      if (!info?.url) info = await resolveAudio(track.id, { force: true });
+      if (token !== this.generation) {
+        this.recovering = false;
+        return;
+      }
+      if (typeof console !== 'undefined' && this.recoveries > 1) {
+        console.warn(`[player] stream recovery ${this.recoveries} (${reason})`);
+      }
+      await this.media().load({
+        url: info.url,
+        mimeType: info.mimeType || '',
+        startAt: position,
+        autoplay: this.wantsPlay,
+        volume: this.volume,
+        muted: this.muted,
+        rate: this.rate,
+        metadata: {
+          id: track.id,
+          title: track.title || 'Unknown track',
+          author: track.author || 'YouTube',
+          thumbnail: track.thumbnail || '',
+          durationSec: Number(track.durationSec) || 0,
+        },
+      });
+      if (token !== this.generation) {
+        this.recovering = false;
+        return;
+      }
+      this.nativeLoaded = true;
+      this.readyEmitted = true;
+      this.lastError = '';
+      this.lastPosition = position;
+      this.lastPositionAt = performance.now();
+      this.pollPosition = position;
+      this.progressAt = Date.now();
+      this.recovering = false;
+    } catch {
+      // A damaged download must not block playback. The next attempt streams
+      // the song instead of playing the saved file.
+      this.skipOffline = true;
+      this.recovering = false;
+      if (token === this.generation) this.recover('retry');
+    }
+  }
+
   async poll() {
     if (!this.nativeLoaded) return;
     const bridge = this.media();
@@ -194,7 +299,16 @@ export class Player {
     }
     if (!state || !this.nativeLoaded) return;
 
-    this.lastPosition = Math.max(0, Number(state.position) || 0);
+    const position = Math.max(0, Number(state.position) || 0);
+    const moved = Math.abs(position - this.pollPosition) > 0.05;
+    if (moved) {
+      this.pollPosition = position;
+      this.progressAt = Date.now();
+      if (this.recoveries > 0 && Date.now() - this.lastRecoveryAt > 25000) {
+        this.recoveries = 0;
+      }
+    }
+    this.lastPosition = position;
     this.lastPositionAt = performance.now();
     this.nativeDuration = Math.max(0, Number(state.duration) || 0);
 
@@ -202,7 +316,11 @@ export class Player {
       this.lastError = state.error;
       this.loading = false;
       this.emit('loading', false);
-      this.emit('error', { track: this.track, message: state.error });
+      if (this.wantsPlay) {
+        this.recover('error');
+        return;
+      }
+      this.emit('error', { track: this.track, message: 'Could not play this track.' });
       return;
     }
 
@@ -226,11 +344,20 @@ export class Player {
     if (state.ended && !this.endedEmitted) {
       this.endedEmitted = true;
       this.lastPlaying = false;
+      this.wantsPlay = false;
       this.emit('ended', { track: this.track });
+      return;
+    }
+
+    // A live stream can silently stall. Reload it from the current position.
+    if (this.wantsPlay && !this.recovering && state.playing) {
+      const stalledFor = Date.now() - this.progressAt;
+      if (stalledFor > (state.buffering ? BUFFERING_STALL_MS : STALL_MS)) this.recover('stall');
     }
   }
 
   async play() {
+    this.wantsPlay = true;
     if (!this.nativeLoaded) {
       if (this.pending) this.pending.autoplay = true;
       return;
@@ -238,11 +365,19 @@ export class Player {
     try {
       await this.media().play();
     } catch {
-      this.emit('playbackError', { message: 'Playback was blocked. Press play to continue.' });
+      // The session can be busy for a moment after a track change. Try once
+      // more before saying anything to the user.
+      try {
+        await delay(350);
+        await this.media().play();
+      } catch {
+        this.emit('playbackError', { message: 'Playback paused. Tap play to continue.' });
+      }
     }
   }
 
   pause() {
+    this.wantsPlay = false;
     this.lastPlaying = false;
     this.lastPosition = this.getPosition();
     this.lastPositionAt = performance.now();
@@ -260,6 +395,10 @@ export class Player {
     this.loading = false;
     this.nativeLoaded = false;
     this.track = null;
+    this.wantsPlay = false;
+    this.recovering = false;
+    this.recoveries = 0;
+    this.skipOffline = false;
     this.readyEmitted = false;
     this.endedEmitted = false;
     this.lastPlaying = false;

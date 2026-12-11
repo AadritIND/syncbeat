@@ -586,7 +586,8 @@ public class SyncBeatPlugin extends Plugin {
             state.put("rate", player.getPlaybackParameters().speed);
 
             PlaybackException error = player.getPlayerError();
-            if (error != null) {
+            PlaybackService service = PlaybackService.getInstance();
+            if (error != null && (service == null || !service.isRetrying())) {
                 String message = error.getMessage();
                 state.put("error", message == null || message.isEmpty()
                         ? error.getErrorCodeName()

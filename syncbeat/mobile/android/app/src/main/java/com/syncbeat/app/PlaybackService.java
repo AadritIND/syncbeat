@@ -4,16 +4,19 @@ import android.app.PendingIntent;
 import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.session.MediaSession;
@@ -38,7 +41,64 @@ public class PlaybackService extends MediaSessionService {
     private ExoPlayer player;
     private MediaSession session;
 
+    // Transient stream failures (dropped connection, expired upstream URL) get
+    // two silent native retries before the web player re-resolves the song.
+    private int nativeRetries = 0;
+    private long retryPositionMs = 0;
+    private long hideErrorUntil = 0;
+
     private final Handler listeningHandler = new Handler(Looper.getMainLooper());
+    private final Handler retryHandler = new Handler(Looper.getMainLooper());
+
+    private final Runnable retryRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (player == null || player.getPlayerError() == null) return;
+            player.prepare();
+            player.seekTo(retryPositionMs);
+            player.setPlayWhenReady(true);
+        }
+    };
+
+    private final Player.Listener retryListener = new Player.Listener() {
+        @Override
+        public void onPlayerError(PlaybackException error) {
+            if (player == null || nativeRetries >= 2) return;
+            if (!isTransient(error.errorCode)) return;
+            nativeRetries += 1;
+            retryPositionMs = Math.max(0, player.getCurrentPosition());
+            hideErrorUntil = SystemClock.elapsedRealtime() + 3500;
+            retryHandler.removeCallbacks(retryRunnable);
+            retryHandler.postDelayed(retryRunnable, 700);
+        }
+
+        @Override
+        public void onPlaybackStateChanged(int playbackState) {
+            if (playbackState == Player.STATE_READY) {
+                nativeRetries = 0;
+                hideErrorUntil = 0;
+            }
+        }
+
+        @Override
+        public void onMediaItemTransition(@Nullable MediaItem mediaItem, int reason) {
+            nativeRetries = 0;
+            hideErrorUntil = 0;
+        }
+    };
+
+    private static boolean isTransient(int errorCode) {
+        return errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
+                || errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+                || errorCode == PlaybackException.ERROR_CODE_IO_UNSPECIFIED
+                || errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+                || errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND;
+    }
+
+    boolean isRetrying() {
+        return SystemClock.elapsedRealtime() < hideErrorUntil;
+    }
+
     private String listeningId = "";
     private String listeningTitle = "";
     private String listeningArtist = "";
@@ -55,6 +115,8 @@ public class PlaybackService extends MediaSessionService {
             syncListeningItem(mediaItem);
             listeningItemMs = 0;
             listeningPlayCounted = false;
+            nativeRetries = 0;
+            hideErrorUntil = 0;
         }
 
         @Override
@@ -122,15 +184,21 @@ public class PlaybackService extends MediaSessionService {
                 .setUserAgent(USER_AGENT)
                 .setAllowCrossProtocolRedirects(true)
                 .setConnectTimeoutMs(20000)
-                .setReadTimeoutMs(30000);
+                .setReadTimeoutMs(45000);
+
+        DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
+                .setBufferDurationsMs(30000, 120000, 3000, 6000)
+                .build();
 
         player = new ExoPlayer.Builder(this)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)))
                 .setAudioAttributes(audioAttributes, true)
                 .setHandleAudioBecomingNoisy(true)
                 .setWakeMode(C.WAKE_MODE_NETWORK)
+                .setLoadControl(loadControl)
                 .build();
         player.addListener(listeningListener);
+        player.addListener(retryListener);
         listeningHandler.postDelayed(listeningTick, 1000);
 
         PendingIntent contentIntent = PendingIntent.getActivity(
@@ -170,6 +238,7 @@ public class PlaybackService extends MediaSessionService {
     public void onDestroy() {
         instance = null;
         listeningHandler.removeCallbacks(listeningTick);
+        retryHandler.removeCallbacks(retryRunnable);
         flushListening();
         if (session != null) {
             session.release();

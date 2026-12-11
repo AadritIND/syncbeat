@@ -155,13 +155,35 @@ async function proxyStream(req, res, videoId) {
     const startedAt = Date.now();
     info = await youtube.resolveAudio(videoId);
     if (IS_DEV) console.log(`[stream] ${videoId} resolved in ${Date.now() - startedAt} ms`);
-    upstream = await fetch(info.url, { headers: requestHeaders });
-    if (upstream.status === 403 || upstream.status === 410) {
+
+    // A cached stream URL can expire or get throttled. When the first request
+    // fails, throw the cached URL away, resolve a fresh one and try again so a
+    // song that dies halfway keeps playing after the client reconnects.
+    let refreshed = false;
+    const retryable = (status) =>
+      status === 403 || status === 410 || status === 429 || status >= 500;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        upstream = await fetch(info.url, { headers: requestHeaders });
+      } catch (error) {
+        if (refreshed) throw error;
+        refreshed = true;
+        youtube.forgetStream(videoId);
+        info = await youtube.resolveAudio(videoId, { force: true });
+        continue;
+      }
+      if (!retryable(upstream.status) || refreshed) break;
+      refreshed = true;
+      try {
+        await upstream.body?.cancel();
+      } catch {
+        /* ignore */
+      }
       youtube.forgetStream(videoId);
       info = await youtube.resolveAudio(videoId, { force: true });
-      upstream = await fetch(info.url, { headers: requestHeaders });
     }
   } catch (error) {
+    console.error(`[stream] ${videoId} failed:`, error?.message || error);
     if (!res.headersSent) {
       res.writeHead(502, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: String(error?.message || 'Stream unavailable') }));
@@ -200,7 +222,8 @@ async function proxyStream(req, res, videoId) {
     if (!res.headersSent) res.writeHead(502);
     res.end();
   });
-  req.on('close', () => stream.destroy());
+  res.on('close', () => stream.destroy());
+  stream.on('aborted', () => stream.destroy());
   stream.pipe(res);
 }
 
