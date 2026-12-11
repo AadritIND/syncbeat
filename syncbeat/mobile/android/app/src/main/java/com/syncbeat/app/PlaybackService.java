@@ -2,10 +2,14 @@ package com.syncbeat.app;
 
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.Nullable;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultHttpDataSource;
@@ -32,6 +36,68 @@ public class PlaybackService extends MediaSessionService {
 
     private ExoPlayer player;
     private MediaSession session;
+
+    private final Handler listeningHandler = new Handler(Looper.getMainLooper());
+    private String listeningId = "";
+    private String listeningTitle = "";
+    private String listeningArtist = "";
+    private String listeningThumbnail = "";
+    private long listeningPendingMs = 0;
+    private long listeningItemMs = 0;
+    private boolean listeningPlayCounted = false;
+    private boolean listeningPlayPending = false;
+
+    private final Player.Listener listeningListener = new Player.Listener() {
+        @Override
+        public void onMediaItemTransition(@Nullable MediaItem mediaItem, int reason) {
+            flushListening();
+            syncListeningItem(mediaItem);
+            listeningItemMs = 0;
+            listeningPlayCounted = false;
+        }
+
+        @Override
+        public void onMediaMetadataChanged(MediaMetadata metadata) {
+            if (player != null) syncListeningItem(player.getCurrentMediaItem());
+        }
+
+        @Override
+        public void onIsPlayingChanged(boolean isPlaying) {
+            if (!isPlaying) flushListening();
+        }
+    };
+
+    private final Runnable listeningTick = new Runnable() {
+        @Override
+        public void run() {
+            if (player != null) {
+                MediaItem item = player.getCurrentMediaItem();
+                if (item != null && player.isPlaying()) {
+                    if (!safeId(item).equals(listeningId)) {
+                        flushListening();
+                        syncListeningItem(item);
+                        listeningItemMs = 0;
+                        listeningPlayCounted = false;
+                    }
+                    if (!listeningId.isEmpty()) {
+                        listeningPendingMs += 1000;
+                        listeningItemMs += 1000;
+                        long duration = player.getDuration();
+                        long threshold = duration > 0 && duration < 40_000 ? duration / 2 : 20_000;
+                        if (!listeningPlayCounted && listeningItemMs >= threshold) {
+                            listeningPlayCounted = true;
+                            listeningPlayPending = true;
+                        }
+                    }
+                } else if (listeningPendingMs > 0) {
+                    flushListening();
+                }
+
+                if (listeningPendingMs >= 5000) flushListening();
+            }
+            listeningHandler.postDelayed(this, 1000);
+        }
+    };
 
     static PlaybackService getInstance() {
         return instance;
@@ -63,6 +129,8 @@ public class PlaybackService extends MediaSessionService {
                 .setHandleAudioBecomingNoisy(true)
                 .setWakeMode(C.WAKE_MODE_NETWORK)
                 .build();
+        player.addListener(listeningListener);
+        listeningHandler.postDelayed(listeningTick, 1000);
 
         PendingIntent contentIntent = PendingIntent.getActivity(
                 this,
@@ -100,6 +168,8 @@ public class PlaybackService extends MediaSessionService {
     @Override
     public void onDestroy() {
         instance = null;
+        listeningHandler.removeCallbacks(listeningTick);
+        flushListening();
         if (session != null) {
             session.release();
             session = null;
@@ -109,5 +179,47 @@ public class PlaybackService extends MediaSessionService {
             player = null;
         }
         super.onDestroy();
+    }
+
+    private static String safeId(MediaItem item) {
+        if (item == null) return "";
+        String id = item.mediaId;
+        return id == null ? "" : id;
+    }
+
+    private void syncListeningItem(@Nullable MediaItem item) {
+        if (item == null) {
+            listeningId = "";
+            listeningTitle = "";
+            listeningArtist = "";
+            listeningThumbnail = "";
+            return;
+        }
+        listeningId = safeId(item);
+        MediaMetadata metadata = item.mediaMetadata;
+        listeningTitle = metadata.title == null ? "" : metadata.title.toString();
+        listeningArtist = metadata.artist == null ? "" : metadata.artist.toString();
+        if (listeningArtist.isEmpty() && metadata.albumArtist != null) {
+            listeningArtist = metadata.albumArtist.toString();
+        }
+        listeningThumbnail = metadata.artworkUri == null ? "" : metadata.artworkUri.toString();
+    }
+
+    private void flushListening() {
+        long elapsed = listeningPendingMs;
+        boolean countPlay = listeningPlayPending;
+        listeningPendingMs = 0;
+        listeningPlayPending = false;
+        if (elapsed <= 0 && !countPlay) return;
+        if (listeningId.isEmpty()) return;
+        ListeningStore.credit(
+                getApplicationContext(),
+                listeningId,
+                listeningTitle,
+                listeningArtist,
+                listeningThumbnail,
+                elapsed,
+                countPlay
+        );
     }
 }

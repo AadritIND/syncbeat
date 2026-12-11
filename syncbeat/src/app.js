@@ -1,5 +1,6 @@
 import { ctx } from './context.js';
 import { store } from './store.js';
+import { attachListeningTracker } from './listening.js';
 import { Player } from './player.js';
 import {
   $,
@@ -44,6 +45,7 @@ const renderers = {
   home: homeView.renderHome,
   search: searchView.renderSearch,
   library: libraryView.renderLibrary,
+  listening: libraryView.renderListening,
   room: roomView.renderRoom,
 };
 
@@ -114,6 +116,7 @@ function boot() {
   bindKeyboard();
   bindRoomEvents();
   bindPlayerEvents();
+  attachListeningTracker(player, store, api);
   bindMedia();
   bindWindow();
   bindDrawer();

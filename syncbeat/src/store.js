@@ -1,3 +1,5 @@
+import { emptyListening, normalizeListening, recordListening as applyListening } from './listening.js';
+
 const KEY = 'syncbeat:v2';
 
 const DEFAULTS = {
@@ -14,6 +16,7 @@ const DEFAULTS = {
   repeat: 'off',
   onboarded: false,
   skippedUpdate: '',
+  listening: emptyListening(),
   savedAt: 0,
 };
 
@@ -34,6 +37,7 @@ function normalize(raw) {
   data.history = Array.isArray(data.history) ? data.history : [];
   data.searches = Array.isArray(data.searches) ? data.searches : [];
   data.playlists = Array.isArray(data.playlists) ? data.playlists : [];
+  data.listening = normalizeListening(data.listening);
   data.savedAt = Number(data.savedAt) || 0;
 
   if (![0.3, 0.5, 0.8, 1].includes(Number(data.volume))) {
@@ -135,6 +139,13 @@ class Store {
 
   clearHistory() {
     this.data.history = [];
+    this.save();
+  }
+
+  /* ---- listening receipts ---- */
+
+  recordListening(entry) {
+    applyListening(this.data.listening, entry);
     this.save();
   }
 

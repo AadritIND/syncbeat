@@ -429,6 +429,16 @@ public class SyncBeatPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void listeningGet(PluginCall call) {
+        try {
+            JSONObject data = ListeningStore.snapshot(getContext());
+            call.resolve(new JSObject(data.toString()));
+        } catch (Exception error) {
+            call.resolve(new JSObject());
+        }
+    }
+
+    @PluginMethod
     public void playerGetState(PluginCall call) {
         withPlayer(call, player -> {
             JSObject state = new JSObject();

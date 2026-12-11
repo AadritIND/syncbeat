@@ -1,7 +1,7 @@
 import { search, suggestions, related, resolveAudio } from './youtube.js';
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 
-const APP_VERSION = '2.1.4';
+const APP_VERSION = '2.1.5';
 
 let roomUpdateHandler = null;
 let roomStatusHandler = null;
@@ -225,6 +225,16 @@ const api = {
     },
     onPinRequired: (handler) => {
       roomPinHandler = handler;
+    },
+  },
+
+  listening: {
+    get: async () => {
+      try {
+        return await callNative('listeningGet', {});
+      } catch {
+        return { days: {} };
+      }
     },
   },
 
