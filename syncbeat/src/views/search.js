@@ -270,6 +270,8 @@ function renderResults(data, query) {
     ? `<img src="${esc(top.thumbnail)}" alt="" style="width:100%;height:100%;object-fit:cover" />`
     : '';
   const duration = top.durationSec ? fmtTime(top.durationSec) : '';
+  const topOffline = ctx.isOffline?.(top.id) || false;
+  const topDownloadable = Number(top.durationSec) > 0;
 
   body.innerHTML = `
     <div class="top-result">
@@ -285,6 +287,9 @@ function renderResults(data, query) {
       <div class="top-actions">
         <button class="btn btn-primary btn-sm" data-track-action="play" data-track-id="${esc(top.id)}" data-list-id="search-results">${icon('play')} Play</button>
         <button class="btn btn-ghost btn-sm" data-track-action="queue" data-track-id="${esc(top.id)}">${icon('plus')} Queue</button>
+        <button class="icon-btn ${topOffline ? 'active' : ''}" data-track-action="download" data-track-id="${esc(top.id)}" data-downloadable="${topDownloadable}" ${topDownloadable ? '' : 'disabled'} title="${topDownloadable ? (topOffline ? 'Remove download' : 'Download for offline') : 'Live streams can’t be downloaded'}">
+          ${icon(topOffline ? 'download-done' : 'download')}
+        </button>
       </div>
     </div>
     <div class="result-list">
