@@ -2031,6 +2031,10 @@ html.is-ready .hero-title .rise {
   box-shadow: 8px 8px 0 var(--ink);
 }
 
+.scene-panel[hidden] {
+  display: none;
+}
+
 .scene-panel.is-on {
   animation: panel-in 0.45s var(--ease-out) both;
 }
