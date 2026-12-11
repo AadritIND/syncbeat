@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>syncBeat — Room Sync Song Player for Groups</title>
+    <meta
+      name="description"
+      content="Start a room sync song player in seconds. Share a six-character code and every Windows or Android device locks to the same song, same second. Free, no account."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://syncbeatt.vercel.app/room-sync-song-player.html" />
+    <meta name="theme-color" content="#f4efe4" />
+    <meta name="application-name" content="syncBeat" />
+    <meta name="author" content="syncBeat" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icon-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/core.css" />
+    <link rel="stylesheet" href="css/legal.css" />
+    <link rel="stylesheet" href="css/guide.css" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="syncBeat" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="syncBeat — Room Sync Song Player for Groups" />
+    <meta property="og:description" content="Share a six-character code and every Windows or Android device locks to the same song, same second. Free, no account." />
+    <meta property="og:url" content="https://syncbeatt.vercel.app/room-sync-song-player.html" />
+    <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="syncBeat — synchronized listening room with a shared playhead" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="syncBeat — Room Sync Song Player for Groups" />
+    <meta name="twitter:description" content="One host presses play. Every device hears the same song at the same second. Free, no account." />
+    <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://syncbeatt.vercel.app/room-sync-song-player.html#webpage",
+            "url": "https://syncbeatt.vercel.app/room-sync-song-player.html",
+            "name": "syncBeat — Room Sync Song Player for Groups",
+            "description": "Start a room sync song player in seconds. Share a six-character code and every Windows or Android device locks to the same song, same second. Free, no account.",
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "syncBeat",
+              "url": "https://syncbeatt.vercel.app/"
+            },
+            "inLanguage": "en",
+            "datePublished": "2026-12-12",
+            "dateModified": "2026-12-12",
+            "breadcrumb": { "@id": "https://syncbeatt.vercel.app/room-sync-song-player.html#breadcrumb" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://syncbeatt.vercel.app/room-sync-song-player.html#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://syncbeatt.vercel.app/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Room sync song player",
+                "item": "https://syncbeatt.vercel.app/room-sync-song-player.html"
+              }
+            ]
+          },
+          {
+            "@type": "Article",
+            "@id": "https://syncbeatt.vercel.app/room-sync-song-player.html#article",
+            "headline": "A room sync song player that keeps every device on the beat",
+            "description": "How synchronized listening rooms work: one shared playhead, six-character codes, host controls and continuous drift correction.",
+            "image": "https://syncbeatt.vercel.app/assets/og-image.png",
+            "author": {
+              "@type": "Organization",
+              "name": "syncBeat",
+              "url": "https://syncbeatt.vercel.app/"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "syncBeat",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://syncbeatt.vercel.app/assets/icon-512.png"
+              }
+            },
+            "datePublished": "2026-12-12",
+            "dateModified": "2026-12-12",
+            "mainEntityOfPage": { "@id": "https://syncbeatt.vercel.app/room-sync-song-player.html#webpage" }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://syncbeatt.vercel.app/room-sync-song-player.html#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does everyone need the syncBeat app to join a room?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Each listener needs syncBeat on Windows or Android. The room code, link and QR invite all open the same room across both platforms."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How many people can join one synchronized room?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "A room supports up to 50 listeners and up to 100 tracks in the shared queue."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Who controls playback in a room?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The host controls transport: play, pause, seek, loop and autoplay. Everyone can search and add songs to the queue, and the host can reorder it."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does audio pass through the syncBeat servers?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Each device streams audio directly from YouTube. The room relay only keeps shared state such as the current track, playhead, queue, members and PIN."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does a room work across different networks and countries?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Rooms resolve through a public relay, so listeners can be on different Wi-Fi networks, hotspots or continents. No port forwarding or VPN is required."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+
+  <body class="legal">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
+
+    <header class="legal-nav">
+      <a class="brand" href="index.html" aria-label="syncBeat home">
+        <img class="brand-mark" src="assets/logo-mark.svg" alt="" />
+        <span class="brand-word">sync<em>beat</em></span>
+      </a>
+      <div class="legal-nav-end">
+        <a class="legal-back" href="index.html">← Back to syncBeat</a>
+        <a class="btn btn-brand btn-sm" href="index.html#download">Download</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="legal-hero guide-hero">
+        <div class="shell">
+          <div class="legal-kicker">
+            <span class="tag">Room sync guide</span>
+          </div>
+          <h1 class="legal-title">A room sync song player that keeps <em>every device on the beat.</em></h1>
+          <p class="legal-sub">
+            One host presses play. Everyone else hears the same song at the same second — across
+            the room, the city or the world. Here is how syncBeat keeps a group together without a
+            countdown.
+          </p>
+          <div class="legal-meta">
+            <span>Updated 12 December 2026</span>
+            <span>8 min read</span>
+            <span>Free · up to 50 listeners</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="shell legal-body">
+        <aside class="legal-toc" aria-label="On this page">
+          <span class="mono">ON THIS PAGE</span>
+          <a href="#meaning">01 · What room sync means</a>
+          <a href="#start">02 · Start a synchronized room</a>
+          <a href="#drift">03 · Why other parties drift</a>
+          <a href="#group">04 · Built for groups</a>
+          <a href="#networks">05 · Networks and devices</a>
+          <a href="#uses">06 · Where it fits</a>
+          <a href="#limits">07 · Limits and details</a>
+          <a href="#faq">08 · Questions</a>
+          <a href="#download">09 · Download</a>
+        </aside>
+
+        <div class="legal-main">
+          <section class="legal-section" id="meaning">
+            <h2><span>01</span> What room sync actually means</h2>
+            <p>
+              A room sync song player gives a group one shared playhead. There is a current song, a
+              current position in that song, and a play or pause state. Every listener sees the same
+              queue and the same clock. The host's playhead is the reference; guests continuously
+              measure how far their own playback has drifted and trim it back into place.
+            </p>
+            <p>
+              This is different from a countdown. A countdown tries to start everyone at the same
+              moment and then hopes nothing changes. syncBeat keeps correcting for the whole song,
+              so a buffering phone or a slow Wi-Fi connection does not permanently push one listener
+              out of time.
+            </p>
+            <div class="callout">
+              <span>THE SHORT VERSION</span>
+              <p>
+                One host, one playhead, six characters to join. Every device measures the round trip
+                and stays locked to the room clock while the song plays.
+              </p>
+            </div>
+          </section>
+
+          <section class="legal-section" id="start">
+            <h2><span>02</span> Start a synchronized room</h2>
+            <p>
+              You need syncBeat on each device. Windows 10/11 and Android 8.0+ can share the same
+              room, so a group can mix laptops and phones without a separate setup.
+            </p>
+            <ol>
+              <li><strong>Download syncBeat</strong> on Windows or Android and open the app.</li>
+              <li><strong>Open a room</strong> and choose a display name. Add a PIN if the room should be private.</li>
+              <li><strong>Share the six-character code</strong> as text, a link or a QR code.</li>
+              <li><strong>Build the queue</strong> together, then press play. Everyone lands on the host's playhead.</li>
+            </ol>
+            <p>
+              The code avoids characters that are easy to misread — no 0/O and no 1/I — so reading
+              it aloud across a call works. The room also accepts a link and a QR scan for people
+              who would rather not type anything.
+            </p>
+          </section>
+
+          <section class="legal-section" id="drift">
+            <h2><span>03</span> Why ordinary listening parties drift</h2>
+            <p>
+              The usual remote listening party is a group call and a manual countdown. Someone says
+              “3, 2, 1, play”, everyone presses at roughly the same time, and then buffers, ads,
+              network latency and different devices pull the group apart. A screen share fixes the
+              song choice but usually makes the audio worse and still adds delay.
+            </p>
+            <p>
+              syncBeat takes a different route. The room relay holds only lightweight state, while
+              each device streams its own audio from YouTube. Guests measure the round trip to the
+              relay and adjust their playback position to match the host. Before a multi-listener
+              start there is an eight-second prepare barrier, which gives slower devices time to
+              load the track before the playhead moves.
+            </p>
+            <ul>
+              <li><strong>No shared speaker</strong> — every device is its own output.</li>
+              <li><strong>No audio through the relay</strong> — only room state travels through syncBeat.</li>
+              <li><strong>Continuous correction</strong> — not a one-time countdown.</li>
+              <li><strong>Late joiners</strong> — they enter at the current playhead, not at zero.</li>
+            </ul>
+          </section>
+
+          <section class="legal-section" id="group">
+            <h2><span>04</span> Built for groups, not just two headphones</h2>
+            <p>
+              A synchronized room is more than a shared play button. The queue is shared, so
+              everyone can add songs. The host keeps control of transport and can reorder the
+              queue. The member list shows who is in the room, and the optional PIN gate keeps a
+              link from turning into a public party.
+            </p>
+            <ul>
+              <li><strong>50 listeners</strong> per room.</li>
+              <li><strong>100 tracks</strong> in the shared queue.</li>
+              <li><strong>20-track history</strong> for recent songs.</li>
+              <li><strong>Host-only transport</strong> for play, pause and seek.</li>
+              <li><strong>Queue contributions</strong> from every member.</li>
+              <li><strong>PIN and QR invites</strong> for private rooms.</li>
+              <li><strong>Typo-tolerant search</strong> for adding songs quickly.</li>
+            </ul>
+            <p>
+              Loop and autoplay let a room run unattended. That is useful for a study block, a
+              lo-fi stream or an album that should repeat without someone restarting it every hour.
+            </p>
+          </section>
+
+          <section class="legal-section" id="networks">
+            <h2><span>05</span> Across networks and devices</h2>
+            <p>
+              The room relay lives on the public internet, so a code resolves for everyone with an
+              internet connection. There is no LAN-only mode, no port forwarding and no VPN to
+              configure. A listener on home Wi-Fi and another on a mobile hotspot can join the same
+              room.
+            </p>
+            <p>
+              If a member drops, their place is held for 45 seconds so they can reconnect without
+              losing the room. When the last listener leaves, the room stays available for 15
+              minutes and is then deleted, including its queue, history and PIN.
+            </p>
+          </section>
+
+          <section class="legal-section" id="uses">
+            <h2><span>06</span> Where a sync room fits</h2>
+            <p>
+              The obvious use is a listening party: an album premiere, a new single, or a playlist
+              that a group wants to hear together. Because everyone hears the same second, the
+              reactions in the group chat line up with the chorus instead of arriving a few seconds
+              late.
+            </p>
+            <p>
+              It also works for long-distance relationships, study sessions, and bands that need to
+              reference the same recording. A host can seek once and the whole room moves with them.
+              Host-only transport means nobody restarts the song mid-take unless they are the host.
+            </p>
+            <div class="guide-links">
+              <a class="guide-link" href="listen-to-music-together.html">
+                <span>LISTENING</span>
+                <b>Listen to music together</b>
+                <em>Ideas and setup for a remote listening party.</em>
+              </a>
+              <a class="guide-link" href="song-player.html">
+                <span>PLAYER</span>
+                <b>Song player guide</b>
+                <em>Search, queue, library and offline songs.</em>
+              </a>
+              <a class="guide-link" href="index.html#download">
+                <span>DOWNLOAD</span>
+                <b>Get syncBeat</b>
+                <em>Windows installer, portable build and Android APK.</em>
+              </a>
+            </div>
+          </section>
+
+          <section class="legal-section" id="limits">
+            <h2><span>07</span> Limits and honest details</h2>
+            <p>
+              syncBeat is deliberately small. These are the limits enforced by the room server, not
+              marketing estimates:
+            </p>
+            <ul>
+              <li><strong>Members:</strong> 50 per room.</li>
+              <li><strong>Queue:</strong> 100 tracks, with a 20-track history.</li>
+              <li><strong>Room code:</strong> six characters from A–Z and 2–9.</li>
+              <li><strong>Start barrier:</strong> 8 seconds before a multi-listener start.</li>
+              <li><strong>Reconnect:</strong> 45 seconds after a drop.</li>
+              <li><strong>Empty rooms:</strong> deleted 15 minutes after the last listener leaves.</li>
+              <li><strong>Audio:</strong> streamed from YouTube, never through the relay.</li>
+              <li><strong>Price:</strong> free, with no account and no paid tier.</li>
+            </ul>
+            <p class="guide-note">
+              The Windows build is unsigned, so SmartScreen may show a warning. The Android APK is
+              signed. Download links and SHA-256 checksums are on the
+              <a href="index.html#download">download section</a>.
+            </p>
+          </section>
+
+          <section class="legal-section" id="faq">
+            <h2><span>08</span> Room sync questions</h2>
+            <details open>
+              <summary>Does everyone need the syncBeat app to join a room?</summary>
+              <p>
+                Yes. Each listener needs syncBeat on Windows or Android. The code, link and QR
+                invite all open the same room across both platforms.
+              </p>
+            </details>
+            <details>
+              <summary>How many people can join one synchronized room?</summary>
+              <p>
+                A room supports up to 50 listeners and up to 100 tracks in the shared queue.
+              </p>
+            </details>
+            <details>
+              <summary>Who controls playback in a room?</summary>
+              <p>
+                The host controls play, pause, seek, loop and autoplay. Everyone can search and add
+                songs to the queue, and the host can reorder it.
+              </p>
+            </details>
+            <details>
+              <summary>Can guests skip or restart the song?</summary>
+              <p>
+                No. Transport is host-only so one guest cannot restart a track mid-listen. Guests
+                can still add songs and change the queue.
+              </p>
+            </details>
+            <details>
+              <summary>Does audio pass through the syncBeat servers?</summary>
+              <p>
+                No. Each device streams audio directly from YouTube. The room relay only keeps the
+                current track, playhead, queue, members and optional PIN.
+              </p>
+            </details>
+            <details>
+              <summary>Does a room work across different networks and countries?</summary>
+              <p>
+                Yes. Rooms resolve through a public relay, so listeners can be on different Wi-Fi
+                networks, hotspots or continents. No port forwarding or VPN is required.
+              </p>
+            </details>
+            <details>
+              <summary>What happens if my connection drops?</summary>
+              <p>
+                Your place is held for 45 seconds. Rejoin the same room and you continue at the
+                current playhead instead of starting over.
+              </p>
+            </details>
+          </section>
+
+          <section class="legal-end" id="download">
+            <h2><span>09</span> Put the room on every screen</h2>
+            <p>
+              Install syncBeat on Windows or Android, open a room, and send the six-character code.
+              The first play is the only coordination the group needs.
+            </p>
+            <a class="link-arrow" href="index.html#download">Download syncBeat <span aria-hidden="true">→</span></a>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="legal-foot">
+      <div class="shell legal-foot-inner">
+        <span class="mono">© 2026 SYNCBEAT · ROOM SYNC GUIDE</span>
+        <div class="legal-foot-links">
+          <a href="index.html">Home</a>
+          <a href="song-player.html">Song player</a>
+          <a href="room-sync-song-player.html">Room sync</a>
+          <a href="listen-to-music-together.html">Listen together</a>
+          <a href="index.html#download">Download</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+  </body>
+</html>

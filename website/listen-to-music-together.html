@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>syncBeat — Listen to Music Together Online</title>
+    <meta
+      name="description"
+      content="Listen to music together online with syncBeat. Share a six-character code and everyone hears the same song at the same second. Free for Windows and Android."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://syncbeatt.vercel.app/listen-to-music-together.html" />
+    <meta name="theme-color" content="#f4efe4" />
+    <meta name="application-name" content="syncBeat" />
+    <meta name="author" content="syncBeat" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icon-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/core.css" />
+    <link rel="stylesheet" href="css/legal.css" />
+    <link rel="stylesheet" href="css/guide.css" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="syncBeat" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="syncBeat — Listen to Music Together Online" />
+    <meta property="og:description" content="Share a six-character code and everyone hears the same song at the same second. Free for Windows and Android." />
+    <meta property="og:url" content="https://syncbeatt.vercel.app/listen-to-music-together.html" />
+    <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="syncBeat — listen to music together in a synchronized room" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="syncBeat — Listen to Music Together Online" />
+    <meta name="twitter:description" content="A shared playhead for remote friends, family and listening parties. Free, no account." />
+    <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://syncbeatt.vercel.app/listen-to-music-together.html#webpage",
+            "url": "https://syncbeatt.vercel.app/listen-to-music-together.html",
+            "name": "syncBeat — Listen to Music Together Online",
+            "description": "Listen to music together online with syncBeat. Share a six-character code and everyone hears the same song at the same second. Free for Windows and Android.",
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "syncBeat",
+              "url": "https://syncbeatt.vercel.app/"
+            },
+            "inLanguage": "en",
+            "datePublished": "2026-12-12",
+            "dateModified": "2026-12-12",
+            "breadcrumb": { "@id": "https://syncbeatt.vercel.app/listen-to-music-together.html#breadcrumb" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://syncbeatt.vercel.app/listen-to-music-together.html#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://syncbeatt.vercel.app/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Listen to music together",
+                "item": "https://syncbeatt.vercel.app/listen-to-music-together.html"
+              }
+            ]
+          },
+          {
+            "@type": "Article",
+            "@id": "https://syncbeatt.vercel.app/listen-to-music-together.html#article",
+            "headline": "Listen to music together, even when you are apart",
+            "description": "A practical guide to online listening rooms: how to share a room code, build a queue and keep every device on the same second.",
+            "image": "https://syncbeatt.vercel.app/assets/og-image.png",
+            "author": {
+              "@type": "Organization",
+              "name": "syncBeat",
+              "url": "https://syncbeatt.vercel.app/"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "syncBeat",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://syncbeatt.vercel.app/assets/icon-512.png"
+              }
+            },
+            "datePublished": "2026-12-12",
+            "dateModified": "2026-12-12",
+            "mainEntityOfPage": { "@id": "https://syncbeatt.vercel.app/listen-to-music-together.html#webpage" }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://syncbeatt.vercel.app/listen-to-music-together.html#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Do we need accounts to listen to music together?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. syncBeat has no account system. You pick a display name, join a room with a six-character code, and start listening."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How many people can listen together in one room?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "One room supports up to 50 listeners, with a shared queue of up to 100 tracks."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can everyone play a different song?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. A room has one shared playhead and one queue, so every listener hears the same track at the same position. That is what keeps the group together."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it work with Spotify or Apple Music?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. syncBeat streams audio from YouTube. It does not connect to Spotify or Apple Music accounts, and it is not affiliated with YouTube."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is syncBeat free to use with friends?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. The Windows and Android apps are free, with no account, trial or paid tier."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+
+  <body class="legal">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
+
+    <header class="legal-nav">
+      <a class="brand" href="index.html" aria-label="syncBeat home">
+        <img class="brand-mark" src="assets/logo-mark.svg" alt="" />
+        <span class="brand-word">sync<em>beat</em></span>
+      </a>
+      <div class="legal-nav-end">
+        <a class="legal-back" href="index.html">← Back to syncBeat</a>
+        <a class="btn btn-brand btn-sm" href="index.html#download">Download</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="legal-hero guide-hero">
+        <div class="shell">
+          <div class="legal-kicker">
+            <span class="tag">Listening guide</span>
+          </div>
+          <h1 class="legal-title">Listen to music together, <em>even when you're apart.</em></h1>
+          <p class="legal-sub">
+            syncBeat gives a group one shared playhead. No group-chat countdowns, no “press play
+            now”, no drift. Here is how to set up an online listening room and what to expect.
+          </p>
+          <div class="legal-meta">
+            <span>Updated 12 December 2026</span>
+            <span>6 min read</span>
+            <span>Free · no account</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="shell legal-body">
+        <aside class="legal-toc" aria-label="On this page">
+          <span class="mono">ON THIS PAGE</span>
+          <a href="#problem">01 · The shared-speaker problem</a>
+          <a href="#how">02 · How a listening room works</a>
+          <a href="#ideas">03 · Ways people use it</a>
+          <a href="#live">04 · What makes it feel live</a>
+          <a href="#setup">05 · Set up in a minute</a>
+          <a href="#privacy">06 · Privacy and limits</a>
+          <a href="#faq">07 · Questions</a>
+          <a href="#download">08 · Download</a>
+        </aside>
+
+        <div class="legal-main">
+          <section class="legal-section" id="problem">
+            <h2><span>01</span> The shared-speaker problem</h2>
+            <p>
+              Listening together used to mean one room, one speaker and one person holding the
+              phone. When friends or family are in different places, that shared speaker disappears.
+              A group call can carry a screen share, but compressed audio sounds worse, and the
+              delay makes the song arrive at a different moment for everyone. Typing “3, 2, 1,
+              play” into a chat only works until somebody buffers.
+            </p>
+            <p>
+              syncBeat treats every device as its own speaker. Instead of sending one audio stream
+              to the group, it sends the same instructions to each player: play this track, at this
+              position, on the room clock. Each device streams its own audio and corrects its own
+              drift, so the group stays together without sharing a screen or a speaker.
+            </p>
+          </section>
+
+          <section class="legal-section" id="how">
+            <h2><span>02</span> How a listening room works</h2>
+            <p>
+              One person opens a room and becomes the host. The host gets a six-character code,
+              plus a link and a QR code. Anyone with syncBeat on Windows or Android can join with
+              that code. The room appears with the current track, the queue and the people who are
+              listening.
+            </p>
+            <p>
+              The host controls play, pause and seek. Everyone can add songs to the shared queue. If
+              the room has a PIN, a new listener needs it before they get in. Once the host presses
+              play, each device locks to the room clock, and late joiners enter at the current
+              position rather than starting the song from the top.
+            </p>
+            <ol>
+              <li>Open syncBeat and choose <strong>Open a room</strong>.</li>
+              <li>Pick a display name and an optional PIN.</li>
+              <li>Send the six-character code, link or QR screenshot to the group.</li>
+              <li>Add songs together, then let the host press play.</li>
+            </ol>
+          </section>
+
+          <section class="legal-section" id="ideas">
+            <h2><span>03</span> Ways people use it</h2>
+            <p>
+              The most common use is an album premiere: everyone joins before the first track, the
+              host presses play once, and the group reacts together. It also works when the group
+              is spread across time zones and cannot share a room in person.
+            </p>
+            <p>
+              A second pattern is a study room. Loop a queue of lo-fi tracks, leave the room open,
+              and let people come and go. The host does not have to restart the music for every
+              late arrival, and late joiners land in the middle of the current song.
+            </p>
+            <p>
+              Couples and long-distance friends use a room as a shared evening. Bands use one to
+              pin a reference recording so everyone hears the same take. None of these need a
+              streamer account, a shared screen or a separate voice call.
+            </p>
+            <ul>
+              <li><strong>Album and single premieres.</strong></li>
+              <li><strong>Long-distance listening dates.</strong></li>
+              <li><strong>Study blocks and focus rooms.</strong></li>
+              <li><strong>Band rehearsals and reference tracks.</strong></li>
+            </ul>
+          </section>
+
+          <section class="legal-section" id="live">
+            <h2><span>04</span> What makes it feel live</h2>
+            <p>
+              A room is more than a song. The member list shows who is there, the queue shows what
+              is coming next, and a live state shows whether the room is playing or paused. When
+              someone joins or adds a track, the room updates for everyone. The optional PIN keeps
+              a shared link from becoming public.
+            </p>
+            <p>
+              The host's transport is the reference point. If the host seeks to the bridge, the
+              room follows. That makes a room feel like a shared listening session rather than a
+              playlist that everyone happens to have open.
+            </p>
+            <div class="callout">
+              <span>THE CLOCK DOES THE WORK</span>
+              <p>
+                Nobody needs to count down or ask “where are you?”. The room's playhead is the
+                meeting point, and every player keeps trimming toward it.
+              </p>
+            </div>
+          </section>
+
+          <section class="legal-section" id="setup">
+            <h2><span>05</span> Set up in under a minute</h2>
+            <p>
+              Download syncBeat on the device you want to listen from. On Windows, run the installer
+              or the portable build; on Android, open the signed APK. There is no account to create
+              and no email to verify.
+            </p>
+            <p>
+              Open a room, send the code, and ask everyone to join. If the group is new to the app,
+              the six characters are easier to read aloud than a URL. The code leaves out 0/O and
+              1/I so it is harder to mistype.
+            </p>
+            <div class="guide-links">
+              <a class="guide-link" href="room-sync-song-player.html">
+                <span>ROOM SYNC</span>
+                <b>Room sync song player</b>
+                <em>How the shared clock and drift correction work.</em>
+              </a>
+              <a class="guide-link" href="song-player.html">
+                <span>PLAYER</span>
+                <b>Song player guide</b>
+                <em>Search, queue, library and offline songs.</em>
+              </a>
+              <a class="guide-link" href="index.html#download">
+                <span>DOWNLOAD</span>
+                <b>Get syncBeat</b>
+                <em>Windows installer, portable build and Android APK.</em>
+              </a>
+            </div>
+          </section>
+
+          <section class="legal-section" id="privacy">
+            <h2><span>06</span> Privacy and practical limits</h2>
+            <p>
+              There are no accounts and no cloud library. Your display name, favorites, playlists
+              and history stay on your own device. The room relay only holds the state needed to
+              keep playback aligned: the room code, members, current track, playhead, queue and
+              optional PIN.
+            </p>
+            <p>
+              Audio never passes through the relay. Each device streams from YouTube directly, and
+              the relay does not record what you listen to. The website itself sets no cookies and
+              loads no analytics scripts; the typefaces and images are served from this domain.
+            </p>
+            <ul>
+              <li><strong>50 listeners</strong> per room.</li>
+              <li><strong>100 tracks</strong> in the queue, <strong>20</strong> in history.</li>
+              <li><strong>6 characters</strong> to join, with an optional PIN.</li>
+              <li><strong>45 seconds</strong> to reconnect after a drop.</li>
+              <li><strong>15 minutes</strong> before an empty room is deleted.</li>
+              <li><strong>No account, no ads, no cloud library.</strong></li>
+            </ul>
+            <p>
+              Read the full <a href="privacy.html">privacy policy</a> for the details.
+            </p>
+          </section>
+
+          <section class="legal-section" id="faq">
+            <h2><span>07</span> Listening together questions</h2>
+            <details open>
+              <summary>Do we need accounts to listen to music together?</summary>
+              <p>
+                No. syncBeat has no account system. You pick a display name, join with a
+                six-character code, and start listening.
+              </p>
+            </details>
+            <details>
+              <summary>How many people can listen together in one room?</summary>
+              <p>
+                One room supports up to 50 listeners, with a shared queue of up to 100 tracks.
+              </p>
+            </details>
+            <details>
+              <summary>Can everyone play a different song?</summary>
+              <p>
+                No. A room has one shared playhead and one queue, so every listener hears the same
+                track at the same position. That is what keeps the group together.
+              </p>
+            </details>
+            <details>
+              <summary>Does it work with Spotify or Apple Music?</summary>
+              <p>
+                No. syncBeat streams audio from YouTube. It does not connect to Spotify or Apple
+                Music accounts, and it is not affiliated with YouTube.
+              </p>
+            </details>
+            <details>
+              <summary>What if someone joins late?</summary>
+              <p>
+                They enter the room at the current playhead. The song does not restart, and nobody
+                has to re-sync the group manually.
+              </p>
+            </details>
+            <details>
+              <summary>Is syncBeat free to use with friends?</summary>
+              <p>
+                Yes. The Windows and Android apps are free, with no account, trial or paid tier.
+              </p>
+            </details>
+          </section>
+
+          <section class="legal-end" id="download">
+            <h2><span>08</span> Start the shared playhead</h2>
+            <p>
+              Download syncBeat, open a room, and pass the six-character code to the group. One
+              press is all the coordination it takes.
+            </p>
+            <a class="link-arrow" href="index.html#download">Download syncBeat <span aria-hidden="true">→</span></a>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="legal-foot">
+      <div class="shell legal-foot-inner">
+        <span class="mono">© 2026 SYNCBEAT · LISTENING GUIDE</span>
+        <div class="legal-foot-links">
+          <a href="index.html">Home</a>
+          <a href="song-player.html">Song player</a>
+          <a href="room-sync-song-player.html">Room sync</a>
+          <a href="listen-to-music-together.html">Listen together</a>
+          <a href="index.html#download">Download</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+  </body>
+</html>

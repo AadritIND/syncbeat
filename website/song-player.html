@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>syncBeat — Song Player for Windows &amp; Android</title>
+    <meta
+      name="description"
+      content="syncBeat is a free song player for Windows and Android. Search YouTube, play songs on your device, and join a synchronized room. No account needed."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://syncbeatt.vercel.app/song-player.html" />
+    <meta name="theme-color" content="#f4efe4" />
+    <meta name="application-name" content="syncBeat" />
+    <meta name="author" content="syncBeat" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icon-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/core.css" />
+    <link rel="stylesheet" href="css/legal.css" />
+    <link rel="stylesheet" href="css/guide.css" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="syncBeat" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="syncBeat — Song Player for Windows &amp; Android" />
+    <meta property="og:description" content="A free song player for Windows and Android. Search YouTube, play songs on your device, and join a synchronized room." />
+    <meta property="og:url" content="https://syncbeatt.vercel.app/song-player.html" />
+    <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="syncBeat — room sync song player for Windows and Android" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="syncBeat — Song Player for Windows &amp; Android" />
+    <meta name="twitter:description" content="A free song player for Windows and Android. Search YouTube, play songs, and join a synchronized room." />
+    <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://syncbeatt.vercel.app/song-player.html#webpage",
+            "url": "https://syncbeatt.vercel.app/song-player.html",
+            "name": "syncBeat — Song Player for Windows & Android",
+            "description": "syncBeat is a free song player for Windows and Android. Search YouTube, play songs on your device, and join a synchronized room. No account needed.",
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "syncBeat",
+              "url": "https://syncbeatt.vercel.app/"
+            },
+            "inLanguage": "en",
+            "datePublished": "2026-12-12",
+            "dateModified": "2026-12-12",
+            "breadcrumb": { "@id": "https://syncbeatt.vercel.app/song-player.html#breadcrumb" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://syncbeatt.vercel.app/song-player.html#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://syncbeatt.vercel.app/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Song player",
+                "item": "https://syncbeatt.vercel.app/song-player.html"
+              }
+            ]
+          },
+          {
+            "@type": "Article",
+            "@id": "https://syncbeatt.vercel.app/song-player.html#article",
+            "headline": "A song player built for shared listening",
+            "description": "How the syncBeat song player works on Windows and Android, from search and queues to offline songs and synchronized rooms.",
+            "image": "https://syncbeatt.vercel.app/assets/og-image.png",
+            "author": {
+              "@type": "Organization",
+              "name": "syncBeat",
+              "url": "https://syncbeatt.vercel.app/"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "syncBeat",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://syncbeatt.vercel.app/assets/icon-512.png"
+              }
+            },
+            "datePublished": "2026-12-12",
+            "dateModified": "2026-12-12",
+            "mainEntityOfPage": { "@id": "https://syncbeatt.vercel.app/song-player.html#webpage" }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://syncbeatt.vercel.app/song-player.html#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is syncBeat a free song player?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. The Windows and Android apps are free to download and use, with no account and no paid tier."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which platforms does syncBeat run on?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "syncBeat runs on Windows 10 and Windows 11 x64, and on Android 8.0 or newer. The desktop app is available as an installer or a portable .exe, and the phone app is a signed APK."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I play songs without opening a room?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. You can search and play songs on your own. A room is optional and only needed when you want other people to hear the same playhead."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does syncBeat work offline?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Songs you download in version 2.1.8 or newer play from app-private storage without a connection. Searching and streaming new songs need an internet connection."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is syncBeat affiliated with YouTube?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. syncBeat streams audio from YouTube but is not affiliated with or endorsed by YouTube."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+
+  <body class="legal">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
+
+    <header class="legal-nav">
+      <a class="brand" href="index.html" aria-label="syncBeat home">
+        <img class="brand-mark" src="assets/logo-mark.svg" alt="" />
+        <span class="brand-word">sync<em>beat</em></span>
+      </a>
+      <div class="legal-nav-end">
+        <a class="legal-back" href="index.html">← Back to syncBeat</a>
+        <a class="btn btn-brand btn-sm" href="index.html#download">Download</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="legal-hero guide-hero">
+        <div class="shell">
+          <div class="legal-kicker">
+            <span class="tag">Song player guide</span>
+          </div>
+          <h1 class="legal-title">A song player built for <em>shared listening.</em></h1>
+          <p class="legal-sub">
+            syncBeat plays songs from YouTube on Windows and Android — and can keep everyone in
+            a room locked to the same beat. Here is how the player, search, queue and offline
+            library fit together.
+          </p>
+          <div class="legal-meta">
+            <span>Updated 12 December 2026</span>
+            <span>7 min read</span>
+            <span>Free · no account</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="shell legal-body">
+        <aside class="legal-toc" aria-label="On this page">
+          <span class="mono">ON THIS PAGE</span>
+          <a href="#what">01 · What syncBeat is</a>
+          <a href="#platforms">02 · Windows and Android</a>
+          <a href="#search">03 · Search and the queue</a>
+          <a href="#library">04 · Library and offline songs</a>
+          <a href="#solo">05 · Play alone or together</a>
+          <a href="#sync">06 · Sync and controls</a>
+          <a href="#faq">07 · Questions</a>
+          <a href="#download">08 · Download</a>
+        </aside>
+
+        <div class="legal-main">
+          <section class="legal-section" id="what">
+            <h2><span>01</span> What syncBeat is</h2>
+            <p>
+              syncBeat is a free song player for Windows 10/11 and Android 8.0 or newer. It
+              searches YouTube, plays songs on your device, and keeps favorites and playlists in
+              local storage. There is no subscription, no sign-in and no cloud library.
+            </p>
+            <p>
+              What makes it different is the room mode. A normal player is built for one pair of
+              headphones. syncBeat can turn the current song into a shared room, where up to 50
+              people hear the same track at the same second. You can ignore that feature entirely
+              and just play songs — the room is optional.
+            </p>
+            <div class="callout">
+              <span>ONE APP, TWO MODES</span>
+              <p>
+                Play songs on your own, or open a six-character room and invite other people in.
+                The same player handles both, and the queue moves with you.
+              </p>
+            </div>
+          </section>
+
+          <section class="legal-section" id="platforms">
+            <h2><span>02</span> A song player for Windows and Android</h2>
+            <p>
+              On Windows, you can install syncBeat with the NSIS installer or run the portable
+              build from a folder or USB stick. The portable version needs no installation and
+              leaves no Start menu entry. Both builds are free, and neither requires an account.
+            </p>
+            <p>
+              On Android, syncBeat ships as a signed APK. It runs in the background through a
+              foreground media service, so the screen can lock without stopping playback. Search
+              and stream resolution happen natively on the phone; joining a room uses the same
+              six-character code as the desktop app.
+            </p>
+            <ul>
+              <li><strong>Windows 10 / 11 x64</strong> — installer or single portable .exe.</li>
+              <li><strong>Android 8.0+</strong> — signed APK, background playback.</li>
+              <li><strong>Mixed rooms</strong> — one phone and one PC can share the same room.</li>
+              <li><strong>No account</strong> — your name and library stay on the device.</li>
+            </ul>
+            <p class="guide-note">
+              The Windows build is not code-signed yet, so SmartScreen shows an unknown-publisher
+              warning. The site publishes SHA-256 checksums so you can verify the installer before
+              running it.
+            </p>
+          </section>
+
+          <section class="legal-section" id="search">
+            <h2><span>03</span> Search and the shared queue</h2>
+            <p>
+              The search box is built for half-remembered song titles. It tolerates common typos
+              and returns the closest matches, so you do not need the exact punctuation or artist
+              spelling. Pick a result and it goes straight into the queue or starts playing.
+            </p>
+            <p>
+              In a room, everyone can add songs. The queue holds up to 100 tracks, and the host
+              decides the order. A 20-track history keeps the last songs within reach, while loop
+              and autoplay can keep a study session or a long listening party moving without
+              babysitting the app.
+            </p>
+            <ul>
+              <li><strong>Typo-tolerant search</strong> for titles you only partly remember.</li>
+              <li><strong>100-track queue</strong> that the whole room can add to.</li>
+              <li><strong>20-track history</strong> for jumping back to a recent song.</li>
+              <li><strong>Loop and autoplay</strong> for background listening.</li>
+            </ul>
+            <p>
+              If you want the full group workflow, read the
+              <a href="room-sync-song-player.html">room sync song player guide</a>.
+            </p>
+          </section>
+
+          <section class="legal-section" id="library">
+            <h2><span>04</span> Your library and offline songs</h2>
+            <p>
+              Favorites, playlists, recent searches and playback preferences stay on your device.
+              syncBeat does not upload a library to a server, and there is no account to sync. The
+              library belongs to the machine or phone you installed the app on.
+            </p>
+            <p>
+              Version 2.1.8 added offline songs on Windows and Android. A downloaded song is saved
+              in app-private storage and can play with no connection. Streaming, search and room
+              joining still need internet access, but a saved queue is enough for a flight, a
+              commute or a room with unreliable Wi-Fi.
+            </p>
+            <p class="guide-note">
+              syncBeat streams from YouTube rather than acting as a general local-file player. Its
+              library holds the songs, favorites and downloads managed inside the app.
+            </p>
+          </section>
+
+          <section class="legal-section" id="solo">
+            <h2><span>05</span> Listen alone or open a room</h2>
+            <p>
+              Solo playback works exactly as you would expect: search, press play, skip, seek, and
+              build a queue. Nothing is shared until you deliberately open a room. That keeps the
+              app useful as an everyday song player, not only as a group tool.
+            </p>
+            <p>
+              When you do want company, open a room and share the six-character code. Everyone who
+              joins lands on the host's current playhead — not at the start of the song. Late
+              joiners slide in at the right second, and a member who drops has 45 seconds to
+              reconnect.
+            </p>
+            <div class="guide-links">
+              <a class="guide-link" href="room-sync-song-player.html">
+                <span>ROOM SYNC</span>
+                <b>Room sync song player</b>
+                <em>How one shared playhead keeps a group together.</em>
+              </a>
+              <a class="guide-link" href="listen-to-music-together.html">
+                <span>LISTENING</span>
+                <b>Listen to music together</b>
+                <em>Set up a remote listening party in under a minute.</em>
+              </a>
+              <a class="guide-link" href="index.html#download">
+                <span>DOWNLOAD</span>
+                <b>Get syncBeat</b>
+                <em>Windows installer, portable build and Android APK.</em>
+              </a>
+            </div>
+          </section>
+
+          <section class="legal-section" id="sync">
+            <h2><span>06</span> Sync, controls and real limits</h2>
+            <p>
+              In a room, the host's playhead is the reference. Guests measure the round trip to the
+              room relay and trim their own playback until both devices agree. The app keeps
+              correcting while the song plays, so a slow network or a buffering phone does not
+              permanently push one listener out of time.
+            </p>
+            <p>
+              Audio does not pass through the relay. Each device streams from YouTube directly, and
+              the relay only holds room state: the current track, playhead, queue, members and the
+              optional PIN gate. That is why a room can stay responsive without proxying large
+              audio files.
+            </p>
+            <ul>
+              <li><strong>50 listeners</strong> per room.</li>
+              <li><strong>100 tracks</strong> in the queue and <strong>20</strong> in history.</li>
+              <li><strong>6 characters</strong> to join, with an optional PIN and QR invite.</li>
+              <li><strong>45 seconds</strong> to reconnect after a drop.</li>
+              <li><strong>15 minutes</strong> before an empty room is deleted.</li>
+            </ul>
+          </section>
+
+          <section class="legal-section" id="faq">
+            <h2><span>07</span> Song player questions</h2>
+            <details open>
+              <summary>Is syncBeat a free song player?</summary>
+              <p>
+                Yes. The Windows and Android apps are free to download and use, with no account and
+                no paid tier. There is no trial timer and no feature locked behind a subscription.
+              </p>
+            </details>
+            <details>
+              <summary>Which platforms does syncBeat run on?</summary>
+              <p>
+                Windows 10 and Windows 11 x64, plus Android 8.0 or newer. The desktop app comes as
+                an installer or a portable .exe; the phone app is a signed APK.
+              </p>
+            </details>
+            <details>
+              <summary>Can I play songs without opening a room?</summary>
+              <p>
+                Yes. You can search and play songs on your own. A room is only needed when you want
+                other people to hear the same playhead.
+              </p>
+            </details>
+            <details>
+              <summary>Does syncBeat work offline?</summary>
+              <p>
+                Songs downloaded in version 2.1.8 or newer play from app-private storage without a
+                connection. Searching and streaming new songs need an internet connection.
+              </p>
+            </details>
+            <details>
+              <summary>Can I import my own MP3 files?</summary>
+              <p>
+                syncBeat is built around YouTube streaming, not a general local-file library. Its
+                saved library covers favorites, playlists and songs downloaded inside the app.
+              </p>
+            </details>
+            <details>
+              <summary>Is syncBeat affiliated with YouTube?</summary>
+              <p>
+                No. syncBeat streams audio from YouTube but is not affiliated with, endorsed by, or
+                sponsored by YouTube.
+              </p>
+            </details>
+          </section>
+
+          <section class="legal-end" id="download">
+            <h2><span>08</span> Try the player</h2>
+            <p>
+              Download syncBeat for Windows or Android, search for a song, and press play. If you
+              want company, open a room and pass on the six-character code.
+            </p>
+            <a class="link-arrow" href="index.html#download">Download syncBeat <span aria-hidden="true">→</span></a>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="legal-foot">
+      <div class="shell legal-foot-inner">
+        <span class="mono">© 2026 SYNCBEAT · SONG PLAYER GUIDE</span>
+        <div class="legal-foot-links">
+          <a href="index.html">Home</a>
+          <a href="song-player.html">Song player</a>
+          <a href="room-sync-song-player.html">Room sync</a>
+          <a href="listen-to-music-together.html">Listen together</a>
+          <a href="index.html#download">Download</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+  </body>
+</html>

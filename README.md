@@ -162,13 +162,25 @@ Site structure:
 
 - `index.html` — landing page: hero, feature sections, app screenshots, specs,
   download, FAQ.
+- `song-player.html`, `room-sync-song-player.html`,
+  `listen-to-music-together.html` — long-form guides targeting song player,
+  room sync and listen-together searches.
 - `terms.html`, `privacy.html` — legal pages, styled by `css/legal.css`.
 - `css/core.css` — design tokens, layout primitives, nav, footer.
 - `css/home.css` — section-by-section landing page styles.
+- `css/legal.css`, `css/guide.css` — legal and guide page styles.
 - `js/main.js` — loader, navigation, scroll progress, reveal on scroll, counters,
   copy-to-clipboard, FAQ, legal table of contents.
 - `js/home.js` — hero interaction, showcase steps, live demos, download states.
 - `assets/shots/` — real screenshots captured from the running app.
+- `robots.txt`, `sitemap.xml` — crawl rules and the search-engine index list.
+- `site.webmanifest`, `assets/og-image.png` — install and social metadata.
+
+SEO notes: every page carries a unique title, description, canonical URL, Open
+Graph and Twitter tags, plus JSON-LD (`SoftwareApplication`, `WebSite`,
+`Organization`, `Article`, `FAQPage`, `BreadcrumbList`). The canonical host is
+`https://syncbeatt.vercel.app/`. Submit `sitemap.xml` in Google Search Console
+and Bing Webmaster Tools after a domain or URL change.
 
 ### Publishing a new build
 

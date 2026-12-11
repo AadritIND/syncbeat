@@ -1,0 +1,21 @@
+{
+  "name": "syncBeat — Room Sync Song Player",
+  "short_name": "syncBeat",
+  "description": "Listen together in perfect sync. A room sync song player for Windows and Android.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4efe4",
+  "theme_color": "#f4efe4",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
