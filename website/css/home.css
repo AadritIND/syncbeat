@@ -5,6 +5,88 @@
    ================================================================ */
 
 /* ================================================================
+   UPDATE STRIP
+   A thin bar above the fixed navbar. It carries the latest release
+   note, so the page body stays free of update news.
+   ================================================================ */
+
+body.has-strip {
+  --strip-h: 34px;
+  --nav-h: calc(76px + var(--strip-h));
+}
+
+.announce {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 121;
+  height: var(--strip-h, 34px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--pad);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.announce-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.2s var(--ease);
+}
+
+.announce-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.announce-link b {
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.announce-link .ic {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.announce-link:hover {
+  color: var(--acid);
+}
+
+body.has-strip .nav {
+  top: var(--strip-h);
+  height: 76px;
+}
+
+@media (max-width: 600px) {
+  body.has-strip {
+    --strip-h: 30px;
+    --nav-h: calc(66px + var(--strip-h));
+  }
+
+  body.has-strip .nav {
+    top: var(--strip-h);
+    height: 66px;
+  }
+
+  .announce-link {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* ================================================================
    HERO
    ================================================================ */
 
@@ -88,35 +170,6 @@
   align-items: center;
   gap: 12px 18px;
   margin-bottom: clamp(20px, 3vw, 34px);
-}
-
-.hero-new {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 4px;
-  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
-}
-
-.hero-new b {
-  font-weight: 600;
-  color: var(--brand);
-}
-
-.hero-new .ic {
-  width: 12px;
-  height: 12px;
-}
-
-.hero-new:hover {
-  color: var(--ink);
-  border-color: var(--ink);
 }
 
 .hero-title {
