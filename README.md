@@ -27,6 +27,9 @@ deleted from the relay immediately and its code is released.
 - **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 
+Current builds: **Windows 2.2.0** and **Android 2.2.1**. Both apps update
+themselves from inside the app.
+
 ## Requirements
 
 - **Node.js 20 or newer** and npm (Electron 38 and electron-builder 26; developed on Node 24).
@@ -55,6 +58,35 @@ The artifacts are:
   shortcut, uninstaller.
 - `syncBeat-2.2.0-portable.exe` — a single executable, no installation.
 
+The desktop source lives in `electron/` (main process, preload bridge, room
+WebSocket client, YouTube resolution helpers, config) and `src/` (renderer:
+`app.js`, views, player, store, components, styles). `scripts/` holds the icon
+generator.
+
+### Desktop updates
+
+Packaged builds check a static feed eight seconds after launch and every hour
+after that:
+`https://syncbeat-downloads.aadritchandravanci23.workers.dev/latest.yml`.
+When the feed announces a newer `version` than the running app, a large,
+centred popup shows the version and its notes. **Download update** fetches the
+installer in the background and then offers **Restart & update** (installs
+silently, keeping preferences). Portable builds cannot replace themselves, so
+their popup opens the download page instead.
+
+The feed address lives in `package.json` under `build.publish`. It can be
+overridden at runtime with `SYNCBEAT_UPDATE_URL` (handy for testing against a
+local server), and `SYNCBEAT_FAKE_UPDATE=2.2.0` shows the popup without
+publishing anything.
+
+The download Worker serves `latest.yml` and rewrites its installer and blockmap
+links to the matching GitHub Release, so the app downloads the large file
+directly from GitHub.
+
+The current builds are **not code-signed**, so Windows SmartScreen shows an
+unknown-publisher warning. Verify the SHA-256 published on the download page
+before running if you want to be sure of the file's integrity.
+
 ## Android app
 
 `syncbeat/mobile/` is a Capacitor shell around the same renderer. ExoPlayer runs
@@ -73,11 +105,19 @@ The signed APK is written to
 `syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
 publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.2.1.apk`.
 
-Android updates itself from inside the app. On launch and every hour it reads
-the latest GitHub Release, and when a newer APK is there it shows a full-screen
-popup. The download runs in the app; Android asks once to allow syncBeat to
-install apps, then the installer opens by itself. No manual APK download is
-needed.
+### Android updates
+
+The app checks the latest GitHub Release on launch, every hour, and when it
+returns to the foreground. When the release holds a newer
+`syncbeat-android-<version>.apk`, a full-screen popup shows the version and its
+notes. **Download update** fetches the APK into the app cache; **Install
+update** opens the Android installer through `FileProvider`. Android asks once
+to allow installs from syncBeat, then the installer opens by itself when the
+user returns. No manual APK download is needed.
+
+An update needs a release asset named `syncbeat-android-<version>.apk`. An
+Android-only release must also carry the current `latest.yml`, or the Windows
+update feed stops resolving.
 
 Release signing reads `syncbeat/mobile/android/keystore.properties` and
 `syncbeat/mobile/android/keystore/syncbeat-release.p12`. Both are git-ignored.
@@ -86,36 +126,6 @@ Keep a backup: Android will not install an update signed with a different key.
 Requirements for the Android build: JDK 21, Android SDK platform 37 and
 build-tools 37, with `JAVA_HOME` and `ANDROID_HOME` set. Full notes are in
 [`syncbeat/mobile/README.md`](syncbeat/mobile/README.md).
-
-### Updates
-
-Packaged builds check a static feed eight seconds after launch and every six
-hours after that: `https://syncbeat-downloads.aadritchandravanci23.workers.dev/latest.yml`.
-When the feed announces a newer `version` than the running app, a popup appears
-with the release version. **Download update** fetches the installer in the
-background and then offers **Restart & update** (installs silently, keeping
-preferences). Portable builds cannot replace themselves, so their popup opens
-the download page instead.
-
-The feed address lives in `package.json` under `build.publish`. It can be
-overridden at runtime with `SYNCBEAT_UPDATE_URL` (handy for testing against a
-local server), and `SYNCBEAT_FAKE_UPDATE=2.2.0` shows the popup without
-publishing anything.
-
-The download Worker serves `latest.yml` and rewrites its installer and blockmap
-links to the matching GitHub Release, so the app downloads the large file
-directly from GitHub.
-
-App source layout:
-
-- `electron/` — main process, preload bridge, room WebSocket client, YouTube
-  resolution helpers, config.
-- `src/` — renderer: `app.js`, views, player, store, components, styles.
-- `scripts/` — icon generation.
-
-The current builds are **not code-signed**, so Windows SmartScreen shows an
-unknown-publisher warning. Verify the SHA-256 published on the download page
-before running if you want to be sure of the file's integrity.
 
 ## Rooms backend
 
@@ -199,12 +209,17 @@ and Bing Webmaster Tools after a domain or URL change.
    `syncBeat-Setup-<version>.exe`, `syncBeat-<version>-portable.exe`,
    `syncBeat-Setup-<version>.exe.blockmap` and `latest.yml`. Attach
    `syncbeat-android-<android-version>.apk` when the phone build changes.
-3. The download Worker maps `syncBeat-…-<version>.exe` to that tag
+3. Windows and Android can ship different versions. For an Android-only
+   release, bump `syncbeat/mobile/package.json`, the Gradle `versionCode` and
+   `versionName`, then tag the release with the Android version. Attach the APK
+   **and the current `latest.yml`**: the Worker reads that file from the latest
+   release, so without it the Windows feed returns nothing.
+4. The download Worker maps `syncBeat-…-<version>.exe` to that tag
    automatically, so no Worker redeploy is needed for a normal release. The
    Android app reads the same release: attach `syncbeat-android-<version>.apk`
    and every installed copy offers the update by itself.
-4. Update the version labels, sizes and all three SHA-256 values on
-   `website/index.html`, then deploy the site:
+5. Update the version labels, sizes and SHA-256 values on
+   `website/index.html` (Windows and Android separately), then deploy the site:
 
    ```bash
    cd website
