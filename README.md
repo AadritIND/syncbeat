@@ -22,7 +22,7 @@ Android; saved audio plays from app-private storage with no connection. When the
 deleted from the relay immediately and its code is released.
 
 - **App downloads:** https://syncbeatt.vercel.app/#download
-- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.1.10/syncbeat-android-2.1.8.apk
+- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.1.11/syncbeat-android-2.1.9.apk
 - **GitHub:** https://github.com/AadritIND/syncbeat
 - **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
@@ -51,9 +51,9 @@ npm run icons           # regenerate assets/icon.ico from the source mark
 
 The artifacts are:
 
-- `syncBeat-Setup-2.1.10.exe` — NSIS installer, start menu entry, desktop
+- `syncBeat-Setup-2.1.11.exe` — NSIS installer, start menu entry, desktop
   shortcut, uninstaller.
-- `syncBeat-2.1.10-portable.exe` — a single executable, no installation.
+- `syncBeat-2.1.11-portable.exe` — a single executable, no installation.
 
 ## Android app
 
@@ -71,7 +71,7 @@ cd android && ./gradlew.bat assembleRelease
 
 The signed APK is written to
 `syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
-publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.1.8.apk`.
+publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.1.9.apk`.
 
 Release signing reads `syncbeat/mobile/android/keystore.properties` and
 `syncbeat/mobile/android/keystore/syncbeat-release.p12`. Both are git-ignored.
@@ -93,7 +93,7 @@ the download page instead.
 
 The feed address lives in `package.json` under `build.publish`. It can be
 overridden at runtime with `SYNCBEAT_UPDATE_URL` (handy for testing against a
-local server), and `SYNCBEAT_FAKE_UPDATE=2.1.10` shows the popup without
+local server), and `SYNCBEAT_FAKE_UPDATE=2.1.11` shows the popup without
 publishing anything.
 
 The download Worker serves `latest.yml` and rewrites its installer and blockmap

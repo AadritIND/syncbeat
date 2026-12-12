@@ -1,6 +1,6 @@
 import { resolveAudio } from './native/youtube.js';
 
-const MAX_RECOVERIES = 4;
+const MAX_RECOVERIES = 6;
 const STALL_MS = 12000;
 const BUFFERING_STALL_MS = 20000;
 
@@ -43,6 +43,7 @@ export class Player {
     // continue from the same position instead of stopping the song.
     this.wantsPlay = false;
     this.recovering = false;
+    this.givenUp = false;
     this.recoveries = 0;
     this.lastRecoveryAt = 0;
     this.pollPosition = 0;
@@ -145,6 +146,7 @@ export class Player {
     this.pending = { token, startAt, autoplay };
     this.wantsPlay = Boolean(autoplay);
     this.recovering = false;
+    this.givenUp = false;
     this.recoveries = 0;
     this.skipOffline = false;
     this.readyEmitted = false;
@@ -214,11 +216,14 @@ export class Player {
   async recover(reason) {
     if (this.recovering || !this.track?.id) return;
     if (this.recoveries >= MAX_RECOVERIES) {
+      // Stop here. One message, then the player waits for a new press of play.
       this.recovering = false;
       this.loading = false;
+      this.wantsPlay = false;
+      this.givenUp = true;
       this.emit('loading', false);
       this.emit('buffering', false);
-      this.emit('error', { track: this.track, message: 'Could not play this track.' });
+      this.emit('error', { track: this.track, message: 'This track will not play. Tap play to try again.' });
       return;
     }
 
@@ -350,13 +355,23 @@ export class Player {
     }
 
     // A live stream can silently stall. Reload it from the current position.
-    if (this.wantsPlay && !this.recovering && state.playing) {
+    if (this.wantsPlay && !this.recovering && !this.givenUp && state.playing) {
       const stalledFor = Date.now() - this.progressAt;
       if (stalledFor > (state.buffering ? BUFFERING_STALL_MS : STALL_MS)) this.recover('stall');
     }
   }
 
   async play() {
+    // A new tap on play clears the failed attempts and retries the stream from
+    // the saved position.
+    if (this.givenUp) {
+      this.wantsPlay = true;
+      this.givenUp = false;
+      this.recoveries = 0;
+      this.skipOffline = true;
+      this.recover('user');
+      return;
+    }
     this.wantsPlay = true;
     if (!this.nativeLoaded) {
       if (this.pending) this.pending.autoplay = true;
@@ -397,6 +412,7 @@ export class Player {
     this.track = null;
     this.wantsPlay = false;
     this.recovering = false;
+    this.givenUp = false;
     this.recoveries = 0;
     this.skipOffline = false;
     this.readyEmitted = false;

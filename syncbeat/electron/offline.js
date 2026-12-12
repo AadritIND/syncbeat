@@ -80,7 +80,8 @@ function createOffline({ dir, youtube }) {
     return readIndex().find((entry) => entry.id === id) || null;
   }
 
-  function serve(req, res, videoId) {
+  function serve(req, res, videoId, { bypass = false } = {}) {
+    if (bypass) return false;
     if (!VALID_ID.test(String(videoId || ''))) return false;
     const entry = get(videoId);
     if (!entry) return false;
@@ -91,6 +92,19 @@ function createOffline({ dir, youtube }) {
       stat = fs.statSync(file);
       if (!stat.isFile()) return false;
     } catch {
+      return false;
+    }
+
+    // A download that stopped halfway decodes as broken audio and would block
+    // the song on every retry. Drop it and let the stream play instead.
+    const expected = Number(entry.size) || 0;
+    if (stat.size < 10240 || (expected > 0 && stat.size !== expected)) {
+      try {
+        fs.unlinkSync(file);
+      } catch {
+        /* file already gone */
+      }
+      writeIndex(readIndex().filter((item) => item.id !== entry.id));
       return false;
     }
 

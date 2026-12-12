@@ -671,6 +671,16 @@ function soloNext(auto = false) {
   loadSoloCurrent();
 }
 
+let soloBrokenSkips = 0;
+
+/** Move to the next song after the current one refused to play. */
+function skipBrokenTrack() {
+  const queue = state.solo.queue;
+  if (queue.length < 2) return;
+  state.solo.index = (state.solo.index + 1) % queue.length;
+  loadSoloCurrent();
+}
+
 function soloPrevious() {
   if (player.getPosition() > 3) {
     player.seek(0);
@@ -740,6 +750,7 @@ function bindPlayerEvents() {
     renderPlayerBar(true);
   });
   player.on('ready', ({ track }) => {
+    soloBrokenSkips = 0;
     const room = activeRoom();
     if (room?.currentTrack?.id === track?.id) {
       roomAction({ type: 'track_ready', trackId: track.id });
@@ -756,7 +767,7 @@ function bindPlayerEvents() {
       soloNext(true);
     }
   });
-  player.on('error', ({ track }) => {
+  player.on('error', ({ track, message }) => {
     const room = activeRoom();
     if (room && track?.id === room.currentTrack?.id) {
       if (lastPlayerErrorTrack !== track.id && roomRetryCount < 2) {
@@ -770,8 +781,18 @@ function bindPlayerEvents() {
       } else {
         toast('This track will not play. Skipping is a good idea.', 'error');
       }
+    } else if (track?.id && track.id === player.track?.id) {
+      // Move past a song that will not play, but stop after a few tries so a
+      // dead connection cannot run through the whole queue.
+      if (navigator.onLine !== false && state.solo.queue.length > 1 && soloBrokenSkips < 3) {
+        soloBrokenSkips += 1;
+        toast('Skipped a track that will not play.', 'error');
+        skipBrokenTrack();
+      } else {
+        toast(message || 'This track will not play. Press play to try again.', 'error');
+      }
     } else {
-      toast('Could not play that track.', 'error');
+      toast(message || 'This track will not play. Press play to try again.', 'error');
     }
   });
   player.on('playbackError', ({ message }) => toast(message, 'error'));
@@ -1508,9 +1529,20 @@ async function onUpdateAction(event) {
   if (result?.status === 'error') toast(result.error || 'Could not download the update', 'error');
 }
 
+const recentToasts = new Map();
+
 function toast(message, type = 'info') {
   if (!message) return;
+  // The same message in a row means one problem, not five. A repeated error
+  // must not build a stack of cards in the corner.
+  const now = Date.now();
+  if (now - (recentToasts.get(message) || 0) < 4000) return;
+  recentToasts.set(message, now);
+  if (recentToasts.size > 40) {
+    for (const [key, at] of recentToasts) if (now - at > 60000) recentToasts.delete(key);
+  }
   const container = $('#toasts');
+  while (container.children.length >= 3) container.firstElementChild.remove();
   const element = document.createElement('div');
   element.className = `toast ${type === 'error' ? 'error' : ''}`;
   element.innerHTML = `${icon(type === 'error' ? 'close' : 'check')}<span>${esc(message)}</span>`;

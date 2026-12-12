@@ -153,7 +153,14 @@ async function proxyStream(req, res, videoId) {
   let upstream;
   try {
     const startedAt = Date.now();
-    info = await youtube.resolveAudio(videoId);
+    try {
+      info = await youtube.resolveAudio(videoId);
+    } catch (error) {
+      // A cached visitor token or URL can go stale. Drop it, then resolve one
+      // fresh URL before reporting that the stream failed.
+      youtube.forgetStream(videoId);
+      info = await youtube.resolveAudio(videoId, { force: true });
+    }
     if (IS_DEV) console.log(`[stream] ${videoId} resolved in ${Date.now() - startedAt} ms`);
 
     // A cached stream URL can expire or get throttled. When the first request
@@ -245,7 +252,10 @@ function startAppServer() {
 
       const streamMatch = url.pathname.match(/^\/api\/stream\/([a-zA-Z0-9_-]{6,20})$/);
       if (streamMatch) {
-        if (offlineStore?.serve(req, res, streamMatch[1])) return;
+        // `?stream=1` skips the local download when the player asks for a
+        // fresh stream after a file failed to decode.
+        const bypassOffline = url.searchParams.get('stream') === '1';
+        if (offlineStore?.serve(req, res, streamMatch[1], { bypass: bypassOffline })) return;
         proxyStream(req, res, streamMatch[1]);
         return;
       }

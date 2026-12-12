@@ -3,7 +3,7 @@
  * Streams come from the app's loopback proxy, so seeking, CORS and the
  * Web Audio analyser all work without special cases.
  */
-const MAX_RECOVERIES = 6;
+const MAX_RECOVERIES = 8;
 const STALL_MS = 12000;
 const BUFFERED_STALL_MS = 25000;
 const LOAD_STALL_MS = 25000;
@@ -32,6 +32,7 @@ export class Player {
     // position instead of stopping and showing an error.
     this.wantsPlay = false;
     this.recovering = false;
+    this.givenUp = false;
     this.recoveries = 0;
     this.lastRecoveryAt = 0;
     this.lastProgressAt = performance.now();
@@ -222,11 +223,17 @@ export class Player {
   recover(reason) {
     if (!this.track?.id || this.recovering) return;
     if (this.recoveries >= MAX_RECOVERIES) {
+      // Give up quietly. Stop the watchdog so the same track cannot keep
+      // firing errors: one message is enough until the user tries again.
       this.recovering = false;
       this.loading = false;
+      this.wantsPlay = false;
+      this.givenUp = true;
+      clearTimeout(this.recoveryTimer);
+      this.recoveryTimer = null;
       this.emit('loading', false);
       this.emit('buffering', false);
-      this.emit('error', { track: this.track, message: 'Could not play this track.' });
+      this.emit('error', { track: this.track, message: 'This track will not play. Press play to try again.' });
       return;
     }
 
@@ -253,7 +260,10 @@ export class Player {
         console.warn(`[player] stream recovery ${this.recoveries} (${reason})`);
       }
       try {
-        this.audio.src = `/api/stream/${encodeURIComponent(trackId)}?retry=${Date.now()}`;
+        // After the first failed attempt, ask the server to stream the song
+        // instead of replaying a downloaded file that may be damaged.
+        const bypass = this.recoveries >= 2 ? '&stream=1' : '';
+        this.audio.src = `/api/stream/${encodeURIComponent(trackId)}?retry=${Date.now()}${bypass}`;
         this.audio.load();
       } catch {
         /* the next error or watchdog tick will retry */
@@ -263,7 +273,7 @@ export class Player {
 
   /** Watch for a stream that stopped producing audio without firing an error. */
   watchStream() {
-    if (!this.track?.id || this.recovering) return;
+    if (!this.track?.id || this.recovering || this.givenUp) return;
     if (!this.wantsPlay) return;
     const stalledFor = performance.now() - this.lastProgressAt;
 
@@ -293,6 +303,7 @@ export class Player {
     clearTimeout(this.recoveryTimer);
     this.recoveryTimer = null;
     this.recovering = false;
+    this.givenUp = false;
     this.recoveries = 0;
     this.lastRecoveryAt = 0;
     this.lastProgressAt = performance.now();
@@ -326,6 +337,14 @@ export class Player {
   async play() {
     this.ensureGraph();
     if (!this.audio.src) return;
+    // A new press on play is a fresh start: clear the old attempts and retry
+    // the stream from the saved position.
+    if (this.givenUp) {
+      this.wantsPlay = true;
+      this.resetRecovery();
+      this.recover('user');
+      return;
+    }
     this.wantsPlay = true;
     try {
       await this.audio.play();
