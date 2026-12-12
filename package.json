@@ -1,7 +1,7 @@
 {
   "name": "syncbeat",
   "productName": "syncBeat",
-  "version": "2.1.9",
+  "version": "2.1.10",
   "description": "Listen together, perfectly in sync.",
   "author": "syncBeat",
   "license": "MIT",

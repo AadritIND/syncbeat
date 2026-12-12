@@ -1,7 +1,7 @@
 import { search, suggestions, related, resolveAudio } from './youtube.js';
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 
-const APP_VERSION = '2.1.7';
+const APP_VERSION = '2.1.8';
 
 let roomUpdateHandler = null;
 let roomStatusHandler = null;
