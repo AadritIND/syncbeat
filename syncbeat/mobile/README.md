@@ -45,10 +45,24 @@ absent, Gradle produces an unsigned release APK.
 ## Install
 
 ```powershell
-adb install -r dist/syncbeat-android-2.1.9.apk
+adb install -r dist/syncbeat-android-2.2.0.apk
 ```
 
 Or open the APK on the phone and allow install from unknown sources.
+
+## In-app updates
+
+`web/native/updater.js` reads the latest GitHub Release six seconds after
+launch, then every hour, and when the app returns to the foreground. If the
+release holds a newer `syncbeat-android-<version>.apk`, a full-screen popup
+shows the version and its notes.
+
+**Download update** fetches the APK through the native bridge into the app
+cache and shows the percent. **Install update** opens the Android installer
+through `FileProvider`. On Android 8 and newer the first install asks the user
+to allow installs from syncBeat; the app opens that settings page and continues
+the install when the user returns. The APK must keep the same signing key, or
+Android refuses the update.
 
 ## Room invites
 

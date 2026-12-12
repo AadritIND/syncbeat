@@ -1,7 +1,8 @@
 import { search, suggestions, related, resolveAudio } from './youtube.js';
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
+import { createAndroidUpdater } from './updater.js';
 
-const APP_VERSION = '2.1.9';
+const APP_VERSION = '2.2.0';
 
 let roomUpdateHandler = null;
 let roomStatusHandler = null;
@@ -89,6 +90,12 @@ function callNative(method, payload) {
   return cap.nativePromise('SyncBeat', method, payload || {});
 }
 
+const updates = createAndroidUpdater({
+  appVersion: APP_VERSION,
+  callNative,
+  onChange: (snapshot) => updateStatusHandler?.(snapshot),
+});
+
 function normalizeDeepLink(raw) {
   const text = String(raw || '').trim();
   if (!text) return '';
@@ -166,13 +173,14 @@ const api = {
   },
 
   updates: {
-    status: async () => ({ status: 'none', currentVersion: APP_VERSION }),
-    check: async () => ({ status: 'none' }),
-    download: async () => ({ status: 'none' }),
-    install: async () => ({ status: 'none' }),
-    openDownload: async () => {},
+    status: async () => updates.status(),
+    check: () => updates.check(),
+    download: () => updates.download(),
+    install: () => updates.install(),
+    openDownload: () => updates.openDownload(),
     onStatus: (handler) => {
       updateStatusHandler = handler;
+      handler(updates.status());
     },
   },
 
@@ -376,6 +384,8 @@ function installNativeListeners() {
   cap.addListener('SyncBeat', 'backButton', () => {
     window.dispatchEvent(new Event('syncbeat:back'));
   });
+
+  cap.addListener('SyncBeat', 'updateProgress', (event) => updates.onProgress(event));
 }
 
 function installTouchQueueReorder() {
@@ -448,3 +458,7 @@ window.addEventListener('resize', applyInsets);
 setTimeout(() => {
   callNative('requestNotifications', {}).catch(() => {});
 }, 1800);
+
+// Look for a new APK on launch, then every hour, and when the app comes back
+// to the foreground. No manual check is needed.
+updates.start();

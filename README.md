@@ -22,7 +22,7 @@ Android; saved audio plays from app-private storage with no connection. When the
 deleted from the relay immediately and its code is released.
 
 - **App downloads:** https://syncbeatt.vercel.app/#download
-- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.1.11/syncbeat-android-2.1.9.apk
+- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.2.0/syncbeat-android-2.2.0.apk
 - **GitHub:** https://github.com/AadritIND/syncbeat
 - **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
@@ -51,9 +51,9 @@ npm run icons           # regenerate assets/icon.ico from the source mark
 
 The artifacts are:
 
-- `syncBeat-Setup-2.1.11.exe` — NSIS installer, start menu entry, desktop
+- `syncBeat-Setup-2.2.0.exe` — NSIS installer, start menu entry, desktop
   shortcut, uninstaller.
-- `syncBeat-2.1.11-portable.exe` — a single executable, no installation.
+- `syncBeat-2.2.0-portable.exe` — a single executable, no installation.
 
 ## Android app
 
@@ -71,7 +71,13 @@ cd android && ./gradlew.bat assembleRelease
 
 The signed APK is written to
 `syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
-publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.1.9.apk`.
+publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.2.0.apk`.
+
+Android updates itself from inside the app. On launch and every hour it reads
+the latest GitHub Release, and when a newer APK is there it shows a full-screen
+popup. The download runs in the app; Android asks once to allow syncBeat to
+install apps, then the installer opens by itself. No manual APK download is
+needed.
 
 Release signing reads `syncbeat/mobile/android/keystore.properties` and
 `syncbeat/mobile/android/keystore/syncbeat-release.p12`. Both are git-ignored.
@@ -93,7 +99,7 @@ the download page instead.
 
 The feed address lives in `package.json` under `build.publish`. It can be
 overridden at runtime with `SYNCBEAT_UPDATE_URL` (handy for testing against a
-local server), and `SYNCBEAT_FAKE_UPDATE=2.1.11` shows the popup without
+local server), and `SYNCBEAT_FAKE_UPDATE=2.2.0` shows the popup without
 publishing anything.
 
 The download Worker serves `latest.yml` and rewrites its installer and blockmap
@@ -195,7 +201,8 @@ and Bing Webmaster Tools after a domain or URL change.
    `syncbeat-android-<android-version>.apk` when the phone build changes.
 3. The download Worker maps `syncBeat-…-<version>.exe` to that tag
    automatically, so no Worker redeploy is needed for a normal release. The
-   Android link on the site points at the GitHub release asset directly.
+   Android app reads the same release: attach `syncbeat-android-<version>.apk`
+   and every installed copy offers the update by itself.
 4. Update the version labels, sizes and all three SHA-256 values on
    `website/index.html`, then deploy the site:
 

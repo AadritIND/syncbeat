@@ -3,6 +3,7 @@ package com.syncbeat.app;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -10,11 +11,13 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.util.Base64;
 import android.view.View;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -72,6 +75,7 @@ public class SyncBeatPlugin extends Plugin {
             .build();
     private final ExecutorService executor = Executors.newCachedThreadPool();
     private final Handler main = new Handler(Looper.getMainLooper());
+    private volatile File pendingInstall;
 
     @Override
     public void load() {
@@ -83,6 +87,24 @@ public class SyncBeatPlugin extends Plugin {
         if (instance == this) instance = null;
         executor.shutdownNow();
         super.handleOnDestroy();
+    }
+
+    /**
+     * Returning from the "install unknown apps" settings page continues the
+     * update the user already started, so the second tap is not needed.
+     */
+    @Override
+    protected void handleOnResume() {
+        File apk = pendingInstall;
+        if (apk != null && canInstallPackages()) {
+            pendingInstall = null;
+            try {
+                startInstaller(apk);
+            } catch (Exception ignored) {
+                /* the user can tap Install again */
+            }
+        }
+        super.handleOnResume();
     }
 
     /* ------------------------------------------------------------------ */
@@ -135,6 +157,167 @@ public class SyncBeatPlugin extends Plugin {
         } catch (Exception error) {
             call.reject(error.getMessage());
         }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* In-app updates                                                      */
+    /* ------------------------------------------------------------------ */
+
+    private static final String APK_NAME = "syncbeat-android-%s.apk";
+
+    private File updateDir() {
+        return new File(getContext().getCacheDir(), "updates");
+    }
+
+    private boolean canInstallPackages() {
+        return Build.VERSION.SDK_INT < 26
+                || getContext().getPackageManager().canRequestPackageInstalls();
+    }
+
+    @PluginMethod
+    public void updateDownload(PluginCall call) {
+        String url = call.getString("url", "");
+        String version = call.getString("version", "");
+        if (!url.startsWith("https://")) {
+            call.reject("Invalid update address");
+            return;
+        }
+        if (!version.matches("\\d+\\.\\d+\\.\\d+")) {
+            call.reject("Invalid version");
+            return;
+        }
+
+        executor.execute(() -> {
+            File folder = updateDir();
+            if (!folder.isDirectory() && !folder.mkdirs()) {
+                call.reject("Could not prepare the update folder");
+                return;
+            }
+            // One update file at a time: a failed or older attempt must not
+            // fill the cache or be offered to the installer by mistake.
+            File[] leftovers = folder.listFiles();
+            if (leftovers != null) {
+                for (File old : leftovers) {
+                    if (old.isFile() && !old.getName().contains(version)) old.delete();
+                }
+            }
+
+            File target = new File(folder, String.format(APK_NAME, version));
+            File part = new File(folder, String.format(APK_NAME, version) + ".part");
+
+            try {
+                OkHttpClient client = http.newBuilder()
+                        .callTimeout(0, TimeUnit.MILLISECONDS)
+                        .readTimeout(60, TimeUnit.SECONDS)
+                        .build();
+                Request request = new Request.Builder().url(url).build();
+
+                long received = 0;
+                long total = 0;
+                long lastPercent = -1;
+                try (Response response = client.newCall(request).execute()) {
+                    if (!response.isSuccessful() || response.body() == null) {
+                        throw new IOException("Download failed (HTTP " + response.code() + ")");
+                    }
+                    total = response.body().contentLength();
+                    try (InputStream input = response.body().byteStream();
+                         FileOutputStream output = new FileOutputStream(part)) {
+                        byte[] buffer = new byte[64 * 1024];
+                        int read;
+                        while ((read = input.read(buffer)) != -1) {
+                            output.write(buffer, 0, read);
+                            received += read;
+                            if (total > 0) {
+                                long percent = received * 100 / total;
+                                if (percent != lastPercent) {
+                                    lastPercent = percent;
+                                    JSObject progress = new JSObject();
+                                    progress.put("percent", percent);
+                                    main.post(() -> notifyListeners("updateProgress", progress));
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (received <= 0) throw new IOException("The downloaded file was empty");
+
+                PackageInfo info = getContext().getPackageManager()
+                        .getPackageArchiveInfo(part.getAbsolutePath(), 0);
+                if (info == null
+                        || !getContext().getPackageName().equals(info.packageName)
+                        || !version.equals(info.versionName)) {
+                    throw new IOException("The downloaded file is not a syncBeat update");
+                }
+
+                if (target.exists() && !target.delete()) {
+                    throw new IOException("Could not replace the old update");
+                }
+                if (!part.renameTo(target)) throw new IOException("Could not save the update");
+
+                JSObject result = new JSObject();
+                result.put("ok", true);
+                result.put("size", target.length());
+                call.resolve(result);
+            } catch (Exception error) {
+                part.delete();
+                call.reject(error.getMessage() == null ? "Could not download the update" : error.getMessage());
+            }
+        });
+    }
+
+    @PluginMethod
+    public void updateInstall(PluginCall call) {
+        String version = call.getString("version", "");
+        if (!version.matches("\\d+\\.\\d+\\.\\d+")) {
+            call.reject("Invalid version");
+            return;
+        }
+        File apk = new File(updateDir(), String.format(APK_NAME, version));
+        if (!apk.isFile()) {
+            call.reject("The update is not downloaded yet");
+            return;
+        }
+
+        if (!canInstallPackages()) {
+            pendingInstall = apk;
+            try {
+                Intent settings = new Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getContext().getPackageName())
+                );
+                settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(settings);
+                JSObject result = new JSObject();
+                result.put("needsPermission", true);
+                call.resolve(result);
+            } catch (Exception error) {
+                pendingInstall = null;
+                call.reject("Allow syncBeat to install apps, then tap Install again");
+            }
+            return;
+        }
+
+        try {
+            startInstaller(apk);
+            JSObject result = new JSObject();
+            result.put("installing", true);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject(error.getMessage() == null ? "Could not open the installer" : error.getMessage());
+        }
+    }
+
+    private void startInstaller(File apk) {
+        Uri uri = FileProvider.getUriForFile(
+                getContext(),
+                getContext().getPackageName() + ".fileprovider",
+                apk
+        );
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(uri, "application/vnd.android.package-archive");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(intent);
     }
 
     @PluginMethod

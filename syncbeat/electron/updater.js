@@ -15,7 +15,7 @@ const { app, shell } = require('electron');
 const DEFAULT_FEED = 'https://syncbeat-downloads.aadritchandravanci23.workers.dev';
 const DOWNLOAD_PAGE = 'https://syncbeatt.vercel.app/#download';
 const START_DELAY_MS = 8000;
-const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
 let autoUpdater = null;
 let windowRef = () => null;

@@ -1426,20 +1426,20 @@ function mountUpdatePop() {
   updateEl.className = 'update-pop';
   updateEl.hidden = true;
   updateEl.innerHTML = `
-    <div class="update-pop-head">
-      <span class="update-pop-icon">${icon('refresh')}</span>
-      <div class="update-pop-heading">
-        <div class="update-pop-title" id="update-title"></div>
-        <div class="update-pop-sub" id="update-sub"></div>
+    <div class="update-pop-scrim" data-update="later"></div>
+    <section class="update-pop-card" role="dialog" aria-modal="true" aria-labelledby="update-title">
+      <button class="icon-btn update-pop-close" data-update="later" title="Dismiss" aria-label="Dismiss">${icon('close')}</button>
+      <span class="update-pop-kicker">${icon('bolt')} New version</span>
+      <span class="update-pop-icon">${icon('download')}</span>
+      <h2 class="update-pop-title" id="update-title"></h2>
+      <div class="update-pop-sub" id="update-sub"></div>
+      <p class="update-pop-text" id="update-text"></p>
+      <div class="update-pop-progress" id="update-progress" hidden><span id="update-bar"></span></div>
+      <div class="update-pop-actions">
+        <button class="btn btn-ghost" data-update="later" id="update-later">Later</button>
+        <button class="btn btn-primary" data-update="primary" id="update-primary">Download update</button>
       </div>
-      <button class="icon-btn update-pop-close" data-update="later" title="Dismiss">${icon('close')}</button>
-    </div>
-    <p class="update-pop-text" id="update-text"></p>
-    <div class="update-pop-progress" id="update-progress" hidden><span id="update-bar"></span></div>
-    <div class="update-pop-actions">
-      <button class="btn btn-ghost btn-sm" data-update="later" id="update-later">Later</button>
-      <button class="btn btn-primary btn-sm" data-update="primary" id="update-primary">Download update</button>
-    </div>
+    </section>
   `;
   document.body.appendChild(updateEl);
   updateEl.addEventListener('click', onUpdateAction);
@@ -1449,7 +1449,9 @@ function mountUpdatePop() {
 function renderUpdatePop() {
   if (!updateState) return;
   const next = updateState;
-  const visible = next.status === 'available' || next.status === 'downloading' || next.status === 'ready';
+  const failed = next.status === 'error' && Boolean(next.version);
+  const visible =
+    next.status === 'available' || next.status === 'downloading' || next.status === 'ready' || failed;
 
   if (!visible) {
     if (updateEl) updateEl.hidden = true;
@@ -1457,7 +1459,7 @@ function renderUpdatePop() {
   }
 
   mountUpdatePop();
-  if (next.status !== 'ready' && updateDismissed && updateDismissed === next.version) {
+  if (next.status !== 'ready' && !failed && updateDismissed && updateDismissed === next.version) {
     updateEl.hidden = true;
     return;
   }
@@ -1470,12 +1472,16 @@ function renderUpdatePop() {
   const bar = updateEl.querySelector('#update-bar');
   const later = updateEl.querySelector('#update-later');
   const primary = updateEl.querySelector('#update-primary');
+  const android = api.platform === 'android';
+  const label = `syncBeat ${next.version || ''}`.trim();
 
   if (next.status === 'downloading') {
     const percent = Math.min(100, Math.max(0, Math.round(Number(next.percent) || 0)));
-    title.textContent = `Downloading syncBeat ${next.version || ''}`.trim();
-    sub.textContent = `${percent}% · playback continues`;
-    text.textContent = 'The update downloads in the background. Keep listening — install it whenever you like.';
+    title.textContent = label;
+    sub.textContent = `${percent}% downloaded`;
+    text.textContent = android
+      ? 'The new version downloads in the background. Keep listening — it is ready when the bar is full.'
+      : 'The update downloads in the background. Keep listening — install it whenever you like.';
     progress.hidden = false;
     bar.style.width = `${percent}%`;
     later.textContent = 'Hide';
@@ -1487,19 +1493,32 @@ function renderUpdatePop() {
   primary.hidden = false;
 
   if (next.status === 'ready') {
-    title.textContent = `syncBeat ${next.version || ''} is ready`.trim();
-    sub.textContent = 'Restart to install';
-    text.textContent = 'The new version is downloaded. Restart now, or it installs the next time you close syncBeat.';
+    title.textContent = `${label} is ready`;
+    sub.textContent = android ? 'Update downloaded' : 'Restart to install';
+    text.textContent = android
+      ? 'Tap Install update. If Android asks, allow syncBeat to install apps, then the installer opens by itself.'
+      : 'The new version is downloaded. Restart now, or it installs the next time you close syncBeat.';
     later.textContent = 'Not now';
-    primary.textContent = 'Restart & update';
+    primary.textContent = android ? 'Install update' : 'Restart & update';
     return;
   }
 
-  title.textContent = `syncBeat ${next.version || ''} is available`.trim();
-  sub.textContent = next.portable ? 'Portable build' : 'New release';
+  if (failed) {
+    title.textContent = 'Update failed';
+    sub.textContent = next.error || 'Could not download the update';
+    text.textContent = 'Check your connection, then try again.';
+    later.textContent = 'Later';
+    primary.textContent = 'Try again';
+    return;
+  }
+
+  title.textContent = label;
+  sub.textContent = next.portable ? 'Portable build' : android ? 'New version · Android' : 'New version · Windows';
   text.textContent =
     next.notes ||
-    'A newer build is on the update server. Download it now — it installs the next time syncBeat restarts.';
+    (android
+      ? 'A newer build is ready. Download it here and keep your rooms, playlists and settings.'
+      : 'A newer build is on the update server. Download it now — it installs the next time syncBeat restarts.');
   later.textContent = 'Later';
   primary.textContent = next.portable ? 'Open download page' : 'Download update';
 }
