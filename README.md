@@ -22,7 +22,7 @@ Android; saved audio plays from app-private storage with no connection. When the
 deleted from the relay immediately and its code is released.
 
 - **App downloads:** https://syncbeatt.vercel.app/#download
-- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.2.0/syncbeat-android-2.2.0.apk
+- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.2.1/syncbeat-android-2.2.1.apk
 - **GitHub:** https://github.com/AadritIND/syncbeat
 - **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
@@ -71,7 +71,7 @@ cd android && ./gradlew.bat assembleRelease
 
 The signed APK is written to
 `syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
-publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.2.0.apk`.
+publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.2.1.apk`.
 
 Android updates itself from inside the app. On launch and every hour it reads
 the latest GitHub Release, and when a newer APK is there it shows a full-screen
