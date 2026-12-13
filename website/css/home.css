@@ -3437,3 +3437,56 @@ html.is-ready .hero-title .rise {
     font-size: 11.5px;
   }
 }
+
+/* Mac install guide under the download steps. */
+.dl-mac-guide {
+  position: relative;
+  margin-top: clamp(26px, 3vw, 40px);
+  padding: clamp(22px, 3vw, 34px);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
+  background: var(--paper-2, #fffaf4);
+}
+
+.dl-mac-guide h3 {
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  letter-spacing: -0.04em;
+}
+
+.dl-mac-guide > p {
+  max-width: 62ch;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+  opacity: 0.7;
+}
+
+.dl-mac-guide code {
+  display: block;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--acid, #d8ff3e);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+  user-select: all;
+}
+
+.dl-mac-guide .dl-steps {
+  margin-top: 18px;
+}
+
+.dl-mac-guide .dl-mac-note {
+  margin-top: 12px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+@media (max-width: 720px) {
+  .dl-mac-guide .dl-steps {
+    grid-template-columns: 1fr;
+  }
+}

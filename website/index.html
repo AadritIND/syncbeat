@@ -123,7 +123,7 @@
                 "name": "Is syncBeat really free?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. The Windows and Android apps are free to download and use, with no account and no paid tier. Rooms run on a small hosted relay; you can also point the app at your own deployment in Preferences."
+                  "text": "Yes. The Windows, macOS and Android apps are free to download and use, with no account and no paid tier. Rooms run on a small hosted relay; you can also point the app at your own deployment in Preferences."
                 }
               },
               {
@@ -155,7 +155,7 @@
                 "name": "Can I use it on macOS or Linux?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "The Android app is available for Android 8.0 and newer. macOS and Linux are not packaged yet; the desktop app is Electron, so the pieces are portable."
+                  "text": "macOS 11 or newer works now with the DMG download. The Mac build is unsigned, so right-click the app and choose Open the first time. Linux is not packaged yet."
                 }
               },
               {
@@ -919,11 +919,12 @@
             <h2>Put a room on<br /><em class="serif">every screen.</em></h2>
             <span class="dl-sticker" aria-hidden="true">100%<b>Free</b></span>
             <p>
-              Pick your platform. No account, no trial. Install the desktop app or the Android
-              APK, and you are hosting a room in under a minute.
+              Pick your platform. No account, no trial. Install the Windows app, the Mac build
+              or the Android APK, and you are hosting a room in under a minute.
             </p>
             <div class="dl-versions">
               <span><b>Windows</b> 2.2.0</span>
+              <span><b>macOS</b> 2.2.0</span>
               <span><b>Android</b> 2.2.1</span>
               <span class="is-free">Free forever</span>
             </div>
@@ -988,6 +989,40 @@
             </a>
           </div>
 
+          <div class="dl-android dl-mac" data-reveal>
+            <div class="dl-android-copy">
+              <div class="dl-android-top">
+                <span class="dl-android-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1.8" /><path d="M1.5 19.5h21" /><path d="M10 16.5h4" /></svg>
+                </span>
+                <span class="dl-flag">macOS · DMG</span>
+              </div>
+              <h3>syncBeat for Mac</h3>
+              <p>
+                The full desktop room on Apple silicon and Intel Macs. Same queue, same PIN,
+                same second. Drag it into Applications and you are in.
+              </p>
+              <ul class="dl-android-facts">
+                <li><b>2.2.0</b><span>version</span></li>
+                <li><b>204.3 MB</b><span>DMG size</span></li>
+                <li><b>macOS 11+</b><span>minimum</span></li>
+                <li><b>Universal</b><span>Apple + Intel</span></li>
+              </ul>
+            </div>
+
+            <div class="dl-android-side">
+              <a class="btn btn-brand" href="https://github.com/AadritIND/syncbeat/releases/download/mac-v2.2.0/syncBeat-2.2.0-mac-universal.dmg" download>
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
+                Download DMG
+              </a>
+              <span class="dl-android-note">The Mac build is unsigned, so macOS warns on the first open. Right-click the app and choose Open. If it says the app is damaged, use the command in the install guide.</span>
+              <a class="dl-android-link" href="#mac-install">
+                How to install on Mac
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" /></svg>
+              </a>
+            </div>
+          </div>
+
           <div class="dl-android" data-reveal>
             <div class="dl-android-copy">
               <div class="dl-android-top">
@@ -1029,15 +1064,16 @@
             <span class="dl-dot" aria-hidden="true">✦</span>
             <span>Direct from GitHub</span>
             <span class="dl-dot" aria-hidden="true">✦</span>
-            <span>Windows unsigned · APK signed</span>
+            <span>Windows + Mac unsigned · APK signed</span>
           </div>
 
           <div class="dl-verify">
             <p class="dl-warn">
               <b>Windows will warn you.</b> This build isn't code-signed yet, so SmartScreen shows
               an unknown-publisher warning. Open <em>More info</em> → <em>Run anyway</em>, or check
-              the hash before you run it. The Android APK is signed; Android only asks you to allow
-              installs from your browser.
+              the hash before you run it. macOS also blocks the unsigned Mac build on the first open;
+              the install guide shows the one-step fix. The Android APK is signed; Android only asks
+              you to allow installs from your browser.
             </p>
             <details class="dl-hash">
               <summary>SHA-256 checksums <i aria-hidden="true">+</i></summary>
@@ -1052,6 +1088,11 @@
                 <button type="button" data-copy="f0396b10e6c6d9e4474b7e39d60e76b26295afec9f4a01e6fe81d95db34dc9f2">Copy</button>
               </div>
               <div class="hash-row">
+                <span>MAC (DMG)</span>
+                <code>4be644800d5cf0c194ae6174f0852f52198946b4822b6ab755650c655d0383fb</code>
+                <button type="button" data-copy="4be644800d5cf0c194ae6174f0852f52198946b4822b6ab755650c655d0383fb">Copy</button>
+              </div>
+              <div class="hash-row">
                 <span>ANDROID</span>
                 <code>6aa580bccee36fe8d3b9b04abf24d72e226e03e0ce3a677a822577e2b6cc1081</code>
                 <button type="button" data-copy="6aa580bccee36fe8d3b9b04abf24d72e226e03e0ce3a677a822577e2b6cc1081">Copy</button>
@@ -1064,6 +1105,18 @@
             <li class="dl-step"><span>2</span><b>Run it</b><em>More info → Run anyway. No admin needed.</em></li>
             <li class="dl-step"><span>3</span><b>Open a room</b><em>Pick a name and pass the code on.</em></li>
           </ol>
+
+          <div class="dl-mac-guide" id="mac-install">
+            <h3>Install on Mac</h3>
+            <p>The DMG is a universal build. It runs on Apple silicon and Intel Macs with macOS 11 or newer.</p>
+            <ol class="dl-steps">
+              <li class="dl-step"><span>1</span><b>Open the DMG</b><em>Double-click the download, then drag syncBeat into Applications.</em></li>
+              <li class="dl-step"><span>2</span><b>First open</b><em>In Applications, right-click syncBeat and choose Open. macOS warns because the build is unsigned.</em></li>
+              <li class="dl-step"><span>3</span><b>Damaged message</b><em>If macOS says the app is damaged, run the command below once, then open the app again.</em></li>
+            </ol>
+            <code>xattr -dr com.apple.quarantine /Applications/syncBeat.app</code>
+            <p class="dl-mac-note">Open Terminal, paste the line and press Return. You only do this once. The app needs an internet connection for search and rooms.</p>
+          </div>
         </div>
       </section>
 
@@ -1091,7 +1144,7 @@
           <div class="faq-list">
             <details open>
               <summary>Is syncBeat really free?<i aria-hidden="true">+</i></summary>
-              <p>Yes. The Windows and Android apps are free to download and use, with no account and no paid tier. Rooms run on a small hosted relay; you can also point the app at your own deployment in Preferences.</p>
+              <p>Yes. The Windows, macOS and Android apps are free to download and use, with no account and no paid tier. Rooms run on a small hosted relay; you can also point the app at your own deployment in Preferences.</p>
             </details>
             <details>
               <summary>Where does the music come from?<i aria-hidden="true">+</i></summary>
@@ -1107,7 +1160,7 @@
             </details>
             <details>
               <summary>Can I use it on macOS or Linux?<i aria-hidden="true">+</i></summary>
-              <p>The Android app is available above for Android 8.0 and newer. macOS and Linux are not packaged yet; the desktop app is Electron, so the pieces are portable.</p>
+              <p>macOS 11 or newer works now: download the DMG above. The build is unsigned, so right-click the app and choose Open the first time; the install guide covers it. Linux is not packaged yet; the desktop app is Electron, so the pieces are portable.</p>
             </details>
             <details>
               <summary>How do I install the Android app?<i aria-hidden="true">+</i></summary>
@@ -1131,7 +1184,7 @@
         <div class="foot-cta">
           <div>
             <h2>Ready to <em class="serif">press play?</em></h2>
-            <p>Free for Windows 10/11 and Android 8+. No account, no trial, no catch.</p>
+            <p>Free for Windows 10/11, macOS 11+ and Android 8+. No account, no trial, no catch.</p>
           </div>
           <a class="btn btn-brand btn-lg magnetic" href="https://github.com/AadritIND/syncbeat/releases/download/v2.2.0/syncBeat-Setup-2.2.0.exe" download>
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
@@ -1148,7 +1201,7 @@
               <span class="brand-word">sync<em>beat</em></span>
             </a>
             <p>Listen together, on the same beat.</p>
-            <span class="foot-ver">v2.2.0 · Windows x64 · Android 2.2.1</span>
+            <span class="foot-ver">v2.2.0 · Windows x64 · macOS · Android 2.2.1</span>
           </div>
 
           <nav class="foot-cols" aria-label="Footer">
@@ -1164,6 +1217,7 @@
               <span>Download</span>
               <a href="#download">Installer</a>
               <a href="https://github.com/AadritIND/syncbeat/releases/download/v2.2.0/syncBeat-2.2.0-portable.exe" download>Portable build</a>
+              <a href="https://github.com/AadritIND/syncbeat/releases/download/mac-v2.2.0/syncBeat-2.2.0-mac-universal.dmg" download>Mac DMG</a>
               <a href="https://github.com/AadritIND/syncbeat/releases/download/v2.2.1/syncbeat-android-2.2.1.apk" download>Android APK</a>
               <a href="terms.html">Terms</a>
               <a href="privacy.html">Privacy</a>
@@ -1189,5 +1243,9 @@
     <script src="js/main.js"></script>
     <script src="js/home.js"></script>
     <script src="js/motion.js"></script>
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>

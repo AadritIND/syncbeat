@@ -63,6 +63,27 @@ WebSocket client, YouTube resolution helpers, config) and `src/` (renderer:
 `app.js`, views, player, store, components, styles). `scripts/` holds the icon
 generator.
 
+### Mac app
+
+A universal Mac build is made on a GitHub macOS runner by
+`.github/workflows/mac-build.yml`. Run that workflow with a version to publish a
+pre-release tagged `mac-v<version>` with
+`syncBeat-<version>-mac-universal.dmg`. To build on a Mac:
+
+```bash
+cd syncbeat
+npm ci
+npm run dist:mac
+```
+
+The Mac build is unsigned, so users drag it to Applications, right-click the app
+and choose Open once. If macOS reports the app as damaged, clear the quarantine
+flag: `xattr -dr com.apple.quarantine /Applications/syncBeat.app`. Mac builds do
+not use the Windows update feed; a new DMG is the update.
+
+An iPhone build is not included. It needs a Mac with Xcode, a native AVPlayer
+bridge and an Apple Developer account to sign and install.
+
 ### Desktop updates
 
 Packaged builds check a static feed eight seconds after launch and every hour
