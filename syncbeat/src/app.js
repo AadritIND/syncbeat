@@ -625,14 +625,63 @@ async function extendRadioQueue(seed) {
     player.pause();
     return;
   }
+  const queueRef = state.solo.queue;
   const startedAt = state.solo.index;
+  const wasEmpty = !queueRef.length;
   const added = await fillRadioQueue(seed);
-  if (!added) return;
-  if (state.solo.index !== startedAt || player.track?.id !== seed.id) return;
-  const next = state.solo.index + 1;
+  if (!added) {
+    if (wasEmpty) player.pause();
+    return;
+  }
+  if (state.solo.queue !== queueRef) return;
+  if (!wasEmpty && state.solo.index !== startedAt) return;
+  const next = wasEmpty ? 0 : startedAt + 1;
   if (next >= state.solo.queue.length) return;
   state.solo.index = next;
   loadSoloCurrent();
+  renderDrawer();
+}
+
+/**
+ * A solo song reached its end. Take it out of the queue so the list only holds
+ * songs that are still to come, then play the song that follows it.
+ */
+function soloSongEnded() {
+  const queue = state.solo.queue;
+  if (!queue.length) return;
+  if (state.solo.repeat === 'one') {
+    player.seek(0);
+    player.play();
+    return;
+  }
+  const index = clamp(state.solo.index, 0, queue.length - 1);
+  const finished = queue[index] || player.track;
+  queue.splice(index, 1);
+  renderDrawer();
+
+  if (!queue.length) {
+    state.solo.index = 0;
+    playerBarSignature = null;
+    renderPlayerBar(true);
+    extendRadioQueue(finished);
+    return;
+  }
+
+  let next = index;
+  if (next >= queue.length) {
+    if (state.solo.repeat !== 'all') {
+      state.solo.index = queue.length;
+      extendRadioQueue(finished);
+      return;
+    }
+    next = 0;
+  }
+  if (state.solo.shuffle && queue.length > 1) {
+    next = Math.floor(Math.random() * queue.length);
+  }
+  state.solo.index = next;
+  loadSoloCurrent();
+  renderDrawer();
 }
 
 function loadSoloCurrent() {
@@ -765,7 +814,7 @@ function bindPlayerEvents() {
     if (room) {
       if (room.currentTrack) roomAction({ type: 'track_ended', trackId: room.currentTrack.id });
     } else {
-      soloNext(true);
+      soloSongEnded();
     }
   });
   player.on('error', ({ track, message }) => {
@@ -1162,22 +1211,33 @@ function renderDrawer() {
   const room = activeRoom();
   const queue = room ? room.queue : state.solo.queue;
   const current = room ? room.currentTrack : state.solo.queue[state.solo.index];
+  // A solo queue holds the playing song too. It goes under "Now playing" only,
+  // so "Up next" lists the songs that are still to come.
+  const upcoming = queue
+    .map((track, index) => ({ track, index }))
+    .filter((entry) => room || entry.index !== state.solo.index);
   const rows = [];
 
   if (current) {
     rows.push(`<div class="drawer-section-label">Now playing</div>`);
     rows.push(drawerRow(current, { playing: true, index: -1 }));
   }
-  rows.push(`<div class="drawer-section-label">Up next${queue.length ? ` · ${queue.length}` : ''}</div>`);
-  if (!queue.length) {
+  rows.push(`<div class="drawer-section-label">Up next${upcoming.length ? ` · ${upcoming.length}` : ''}</div>`);
+  if (!upcoming.length) {
     rows.push(`
       <div class="panel-empty">
         ${icon('queue')}
         <b>Queue is empty</b>
-        <span>${room ? 'Add songs from the room panel.' : 'Search for something and hit the plus icon.'}</span>
+        <span>${
+          room
+            ? 'Add songs from the room panel.'
+            : current
+              ? 'Nothing else is queued. Hit the plus icon on a song.'
+              : 'Search for something and hit the plus icon.'
+        }</span>
       </div>`);
   } else {
-    queue.forEach((track, index) => rows.push(drawerRow(track, { index })));
+    upcoming.forEach(({ track, index }) => rows.push(drawerRow(track, { index })));
   }
 
   drawer.innerHTML = `

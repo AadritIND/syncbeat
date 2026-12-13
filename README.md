@@ -11,7 +11,9 @@ This repository holds five things:
 | ------------------- | ----------------------------------------------------------------- |
 | `syncbeat/`         | The Electron desktop app (renderer + main process)                |
 | `syncbeat/mobile/`  | The Android app: Capacitor shell + Media3 playback service        |
+| `syncbeat/webapp/`  | The web app build: desktop renderer + browser bridge              |
 | `syncbeat/backend/` | The hosted room relay: Cloudflare Workers + Durable Objects       |
+| `webapp-worker/`    | Cloudflare Worker that relays YouTube search and audio for the web app |
 | `downloads-worker/` | Cloudflare Worker that accelerates installer downloads            |
 | `website/`          | The marketing and download site (static HTML/CSS/JS, no build)    |
 
@@ -22,12 +24,14 @@ Android; saved audio plays from app-private storage with no connection. When the
 deleted from the relay immediately and its code is released.
 
 - **App downloads:** https://syncbeatt.vercel.app/#download
-- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.2.1/syncbeat-android-2.2.1.apk
+- **Web app (no install):** https://syncbeatt.vercel.app/app/
+- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.2.2/syncbeat-android-2.2.2.apk
 - **GitHub:** https://github.com/AadritIND/syncbeat
 - **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
+- **Web relay:** https://syncbeat-web.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 
-Current builds: **Windows 2.2.0** and **Android 2.2.1**. Both apps update
+Current builds: **Windows 2.2.2** and **Android 2.2.2**. Both apps update
 themselves from inside the app.
 
 ## Requirements
@@ -54,9 +58,9 @@ npm run icons           # regenerate assets/icon.ico from the source mark
 
 The artifacts are:
 
-- `syncBeat-Setup-2.2.0.exe` — NSIS installer, start menu entry, desktop
+- `syncBeat-Setup-2.2.2.exe` — NSIS installer, start menu entry, desktop
   shortcut, uninstaller.
-- `syncBeat-2.2.0-portable.exe` — a single executable, no installation.
+- `syncBeat-2.2.2-portable.exe` — a single executable, no installation.
 
 The desktop source lives in `electron/` (main process, preload bridge, room
 WebSocket client, YouTube resolution helpers, config) and `src/` (renderer:
@@ -97,7 +101,7 @@ their popup opens the download page instead.
 
 The feed address lives in `package.json` under `build.publish`. It can be
 overridden at runtime with `SYNCBEAT_UPDATE_URL` (handy for testing against a
-local server), and `SYNCBEAT_FAKE_UPDATE=2.2.0` shows the popup without
+local server), and `SYNCBEAT_FAKE_UPDATE=2.2.2` shows the popup without
 publishing anything.
 
 The download Worker serves `latest.yml` and rewrites its installer and blockmap
@@ -124,7 +128,7 @@ cd android && ./gradlew.bat assembleRelease
 
 The signed APK is written to
 `syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
-publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.2.1.apk`.
+publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.2.2.apk`.
 
 ### Android updates
 
@@ -147,6 +151,30 @@ Keep a backup: Android will not install an update signed with a different key.
 Requirements for the Android build: JDK 21, Android SDK platform 37 and
 build-tools 37, with `JAVA_HOME` and `ANDROID_HOME` set. Full notes are in
 [`syncbeat/mobile/README.md`](syncbeat/mobile/README.md).
+
+## Web app
+
+The same renderer runs in a browser at **https://syncbeatt.vercel.app/app/**, for
+people who do not want to install anything. The site hero has one **Open web
+app** button that opens it.
+
+```bash
+npm run web:build     # syncbeat/src + bridge -> website/app/
+npm run web:deploy    # production web relay (Cloudflare Worker)
+npm run web:dev       # local web relay
+```
+
+```bash
+node website/server.mjs   # http://127.0.0.1:4173/app/
+```
+
+Every personal thing — favorites, playlists, history, listening stats, name,
+volume — is stored in `localStorage` on that device only. There is no account
+and nothing is uploaded. Search, suggestions and audio go through
+`webapp-worker/`, because a browser cannot call YouTube's InnerTube API directly
+and a stream URL is tied to the IP that resolved it. Rooms use the same public
+room relay as the desktop app. Offline downloads need the desktop or Android
+app.
 
 ## Rooms backend
 

@@ -6,7 +6,7 @@
     <title>Privacy policy — syncBeat</title>
     <meta
       name="description"
-      content="What syncBeat stores on your device, what the room relay sees, and what it never collects. No accounts, no analytics, no ad tracking."
+      content="What syncBeat stores on your device, what the room relay sees, and what it never collects. No accounts, no ad tracking, only cookieless aggregate page analytics."
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://syncbeatt.vercel.app/privacy.html" />
@@ -24,14 +24,14 @@
     <meta property="og:site_name" content="syncBeat" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Privacy policy — syncBeat" />
-    <meta property="og:description" content="What syncBeat stores on your device, what the room relay sees, and what it never collects. No accounts, no analytics, no ad tracking." />
+    <meta property="og:description" content="What syncBeat stores on your device, what the room relay sees, and what it never collects. No accounts, no ad tracking, only cookieless aggregate page analytics." />
     <meta property="og:url" content="https://syncbeatt.vercel.app/privacy.html" />
     <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Privacy policy — syncBeat" />
-    <meta name="twitter:description" content="No accounts, no analytics, no ad tracking. What syncBeat stores and what the room relay sees." />
+    <meta name="twitter:description" content="No accounts, no ad tracking, only cookieless aggregate page analytics. What syncBeat stores and what the room relay sees." />
     <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
 
     <script type="application/ld+json">
@@ -73,12 +73,13 @@
           </div>
           <h1 class="legal-title">Privacy <em>policy</em></h1>
           <p class="legal-sub">
-            syncBeat has no accounts, no analytics and no advertising. This page explains exactly
-            what stays on your computer and the small amount of state a room needs on the server.
+            syncBeat has no accounts and no advertising; the website uses only cookieless,
+            aggregate page analytics. This page explains exactly what stays on your computer and
+            the small amount of state a room needs on the server.
           </p>
           <div class="legal-meta">
-            <span>Effective 8 December 2026</span>
-            <span>Applies to v2.2.0</span>
+            <span>Effective 13 December 2026</span>
+            <span>Applies to v2.2.2</span>
             <span>About 5 minutes</span>
           </div>
         </div>
@@ -108,8 +109,8 @@
               <p>
                 There is no sign-in. Your library stays in local storage. A room only sends the
                 state needed to keep playback aligned: room code, display name, track, playhead,
-                queue and members. Audio never passes through our servers, and this website uses
-                no cookies and no analytics.
+                queue and members. Audio never passes through our servers. This website uses no
+                cookies and only cookieless, aggregate page analytics.
               </p>
             </div>
             <p>
@@ -201,9 +202,17 @@
           <section class="legal-section" id="cookies">
             <h2><span>06</span> Cookies and analytics</h2>
             <p>
-              This website sets no cookies. It has no analytics script, no advertising pixel, no
-              session replay and no third-party fonts loaded from a CDN — the typefaces are served
-              from this domain.
+              This website sets no cookies. It has no advertising pixel, no session replay and no
+              third-party fonts loaded from a CDN — the typefaces are served from this domain.
+            </p>
+            <p>
+              The marketing site uses Vercel Web Analytics to count page views and understand
+              which pages are useful. It is cookieless and does not create a profile of you: no
+              personal identifiers, no cross-site tracking and no fingerprinting. Vercel records
+              the page URL, the referring site, coarse location (such as country or region),
+              device type and browser version, and reports only aggregate numbers. Visitors are
+              identified by a short-lived hash derived from the request, discarded within 24
+              hours, and the IP address is not stored with the analytics data.
             </p>
             <p>
               The desktop app does not set cookies for tracking either. Its local storage is used
@@ -222,14 +231,21 @@
             </p>
             <h3>Cloudflare</h3>
             <p>
-              The hosted room relay and this website run on Cloudflare Workers. Cloudflare
-              processes requests on our behalf and may keep standard operational logs. A custom
-              relay you deploy yourself is governed by your own arrangement with your provider.
+              The hosted room relay runs on Cloudflare Workers. Cloudflare processes relay
+              connections on our behalf and may keep standard operational logs. A custom relay
+              you deploy yourself is governed by your own arrangement with your provider.
+            </p>
+            <h3>Vercel</h3>
+            <p>
+              This website is hosted by Vercel, which also provides the aggregate page analytics
+              described above. Vercel processes page requests and analytics data on our behalf
+              under its own privacy terms. The analytics are cookieless and are not used for
+              advertising or cross-site tracking.
             </p>
             <h3>No one else</h3>
             <p>
-              There are no other processors: no email platform, no CRM, no payment processor, no
-              analytics vendor. If that changes, this page changes with it.
+              There are no other processors: no email platform, no CRM, no payment processor and
+              no advertising network. If that changes, this page changes with it.
             </p>
           </section>
 
@@ -306,5 +322,9 @@
     </footer>
 
     <script src="js/main.js"></script>
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>

@@ -1,0 +1,31 @@
+/* Web-only shell tweaks. The page runs in a browser tab, not an app window. */
+
+html[data-platform='web'] .tb-controls,
+html[data-platform='web'] .tb-drag {
+  display: none;
+}
+
+html[data-platform='web'] .titlebar {
+  padding-right: 16px;
+}
+
+html[data-platform='web'] .tb-brand {
+  cursor: default;
+}
+
+/* The browser owns scrolling; keep the app shell at the viewport size. */
+html[data-platform='web'],
+html[data-platform='web'] body {
+  height: 100%;
+  overflow: hidden;
+}
+
+html[data-platform='web'] #app {
+  height: 100dvh;
+}
+
+@media (max-width: 760px) {
+  html[data-platform='web'] .titlebar {
+    padding-left: 14px;
+  }
+}

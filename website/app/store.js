@@ -1,0 +1,208 @@
+import { emptyListening, normalizeListening, recordListening as applyListening } from './listening.js';
+
+const KEY = 'syncbeat:v2';
+
+const DEFAULTS = {
+  name: '',
+  accent: 'ember',
+  volume: 0.8,
+  muted: false,
+  favorites: [],
+  history: [],
+  searches: [],
+  playlists: [],
+  serverUrl: '',
+  shuffle: false,
+  repeat: 'off',
+  onboarded: false,
+  skippedUpdate: '',
+  listening: emptyListening(),
+  savedAt: 0,
+};
+
+function normalize(raw) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const data = { ...DEFAULTS };
+
+  // Only copy known keys so IPC-only fields (window bounds, client id) never
+  // leak into the renderer store.
+  for (const key of Object.keys(DEFAULTS)) {
+    if (Object.prototype.hasOwnProperty.call(source, key)) data[key] = source[key];
+  }
+
+  delete data.recentRooms;
+  data.name = typeof data.name === 'string' ? data.name.slice(0, 24) : '';
+  data.accent = ['ember', 'cobalt', 'moss'].includes(data.accent) ? data.accent : 'ember';
+  data.favorites = Array.isArray(data.favorites) ? data.favorites : [];
+  data.history = Array.isArray(data.history) ? data.history : [];
+  data.searches = Array.isArray(data.searches) ? data.searches : [];
+  data.playlists = Array.isArray(data.playlists) ? data.playlists : [];
+  data.listening = normalizeListening(data.listening);
+  data.savedAt = Number(data.savedAt) || 0;
+
+  if (![0.3, 0.5, 0.8, 1].includes(Number(data.volume))) {
+    data.volume = Number(data.volume) || 0.8;
+  } else {
+    data.volume = Number(data.volume);
+  }
+
+  return data;
+}
+
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    return normalize(raw);
+  } catch {
+    return normalize({});
+  }
+}
+
+function persistBridge() {
+  return typeof window !== 'undefined' ? window.syncbeat?.store : null;
+}
+
+class Store {
+  constructor() {
+    this.data = load();
+  }
+
+  /**
+   * The app is served from a random loopback port on every launch, so the
+   * origin (and its localStorage) changes. The main process owns a stable JSON
+   * file; load it before the first render and keep it in sync from then on.
+   */
+  async hydrate() {
+    const bridge = persistBridge();
+    if (bridge?.get) {
+      try {
+        const saved = await bridge.get();
+        // `savedAt` marks a snapshot written by this store. Older JSON files
+        // only hold window/client settings and must not wipe local data.
+        if (saved && Number(saved.savedAt) > 0) {
+          this.data = normalize(saved);
+        }
+      } catch {
+        /* keep the localStorage copy */
+      }
+    }
+
+    this.save();
+    return this.data;
+  }
+
+  save() {
+    this.data.savedAt = Date.now();
+
+    try {
+      localStorage.setItem(KEY, JSON.stringify(this.data));
+    } catch {
+      /* storage full or unavailable */
+    }
+
+    const bridge = persistBridge();
+    if (bridge?.set) {
+      Promise.resolve(bridge.set({ ...this.data })).catch(() => {});
+    }
+  }
+
+  set(patch) {
+    Object.assign(this.data, patch);
+    this.save();
+  }
+
+  /* ---- favorites ---- */
+
+  isFavorite(id) {
+    return this.data.favorites.some((track) => track.id === id);
+  }
+
+  toggleFavorite(track) {
+    const exists = this.isFavorite(track.id);
+    if (exists) {
+      this.data.favorites = this.data.favorites.filter((item) => item.id !== track.id);
+    } else {
+      this.data.favorites = [track, ...this.data.favorites].slice(0, 200);
+    }
+    this.save();
+    return !exists;
+  }
+
+  /* ---- history ---- */
+
+  addHistory(track) {
+    if (!track?.id) return;
+    const rest = this.data.history.filter((item) => item.id !== track.id);
+    this.data.history = [track, ...rest].slice(0, 80);
+    this.save();
+  }
+
+  clearHistory() {
+    this.data.history = [];
+    this.save();
+  }
+
+  /* ---- listening receipts ---- */
+
+  recordListening(entry) {
+    applyListening(this.data.listening, entry);
+    this.save();
+  }
+
+  /* ---- searches ---- */
+
+  addSearch(query) {
+    const clean = String(query || '').trim();
+    if (clean.length < 2) return;
+    const rest = this.data.searches.filter((item) => item.toLowerCase() !== clean.toLowerCase());
+    this.data.searches = [clean, ...rest].slice(0, 8);
+    this.save();
+  }
+
+  clearSearches() {
+    this.data.searches = [];
+    this.save();
+  }
+
+  /* ---- playlists ---- */
+
+  createPlaylist(name) {
+    const clean = String(name || '').trim().slice(0, 40) || 'New playlist';
+    const playlist = {
+      id: `pl_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      name: clean,
+      tracks: [],
+      createdAt: Date.now(),
+    };
+    this.data.playlists = [playlist, ...this.data.playlists];
+    this.save();
+    return playlist;
+  }
+
+  playlist(id) {
+    return this.data.playlists.find((item) => item.id === id) || null;
+  }
+
+  deletePlaylist(id) {
+    this.data.playlists = this.data.playlists.filter((item) => item.id !== id);
+    this.save();
+  }
+
+  addToPlaylist(id, track) {
+    const playlist = this.playlist(id);
+    if (!playlist) return false;
+    if (playlist.tracks.some((item) => item.id === track.id)) return false;
+    playlist.tracks = [...playlist.tracks, track].slice(0, 300);
+    this.save();
+    return true;
+  }
+
+  removeFromPlaylist(id, trackId) {
+    const playlist = this.playlist(id);
+    if (!playlist) return;
+    playlist.tracks = playlist.tracks.filter((item) => item.id !== trackId);
+    this.save();
+  }
+}
+
+export const store = new Store();

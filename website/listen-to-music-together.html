@@ -324,8 +324,9 @@
             </p>
             <p>
               Audio never passes through the relay. Each device streams from YouTube directly, and
-              the relay does not record what you listen to. The website itself sets no cookies and
-              loads no analytics scripts; the typefaces and images are served from this domain.
+              the relay does not record what you listen to. The website itself sets no cookies
+              and uses only cookieless, aggregate page analytics; the typefaces and images are
+              served from this domain.
             </p>
             <ul>
               <li><strong>50 listeners</strong> per room.</li>
@@ -410,5 +411,9 @@
     </footer>
 
     <script src="js/main.js"></script>
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>

@@ -8,7 +8,10 @@
   "main": "electron/main.js",
   "scripts": {
     "downloads:deploy": "npx --yes wrangler deploy --config downloads-worker/wrangler.toml",
-    "downloads:dev": "npx --yes wrangler dev --config downloads-worker/wrangler.toml"
+    "downloads:dev": "npx --yes wrangler dev --config downloads-worker/wrangler.toml",
+    "web:build": "node syncbeat/webapp/build.mjs",
+    "web:deploy": "npx --yes wrangler deploy --config webapp-worker/wrangler.toml",
+    "web:dev": "npx --yes wrangler dev --config webapp-worker/wrangler.toml"
   },
   "dependencies": {
     "qrcode": "^1.5.4",
