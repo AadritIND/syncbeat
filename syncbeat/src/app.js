@@ -140,6 +140,7 @@ function boot() {
     state.appInfo = info || state.appInfo;
     ctx.appInfo = state.appInfo;
     ctx.apiOrigin = info?.origin || '';
+    document.documentElement.dataset.platform = info?.platform || 'win32';
     updateShell();
   });
 

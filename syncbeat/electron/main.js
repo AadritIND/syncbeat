@@ -23,12 +23,13 @@ const { RoomClient } = require('./roomClient');
 const { DEFAULT_ROOM_SERVER, isPrivateServerUrl, resolveRoomServer } = require('./config');
 
 const IS_DEV = !app.isPackaged;
+const IS_MAC = process.platform === 'darwin';
 const SRC_DIR = path.join(__dirname, '..', 'src');
 const ASSETS_DIR = path.join(__dirname, '..', 'assets');
 const ICON_PATH = path.join(ASSETS_DIR, 'icon.png');
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
-app.setAppUserModelId('com.syncbeat.app');
+if (process.platform === 'win32') app.setAppUserModelId('com.syncbeat.app');
 app.setName('syncBeat');
 
 let mainWindow = null;
@@ -612,7 +613,10 @@ function createWindow() {
     minHeight: 700,
     show: false,
     paintWhenInitiallyHidden: true,
-    frame: false,
+    frame: IS_MAC,
+    ...(IS_MAC
+      ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 22 } }
+      : {}),
     backgroundColor: '#080a12',
     title: 'syncBeat',
     icon: fs.existsSync(ICON_PATH) ? nativeImage.createFromPath(ICON_PATH) : undefined,

@@ -10,6 +10,7 @@
     "start": "electron .",
     "icons": "node scripts/make-icons.mjs",
     "dist": "electron-builder --win portable nsis",
+    "dist:mac": "electron-builder --mac",
     "dist:portable": "electron-builder --win portable",
     "backend:dev": "npx wrangler dev --config backend/wrangler.toml",
     "backend:deploy": "npx wrangler deploy --config backend/wrangler.toml",
@@ -66,6 +67,27 @@
     },
     "portable": {
       "artifactName": "syncBeat-${version}-portable.exe"
+    },
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "assets/icon.png",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["universal"]
+        },
+        {
+          "target": "zip",
+          "arch": ["universal"]
+        }
+      ],
+      "artifactName": "syncBeat-${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "LSMinimumSystemVersion": "11.0"
+      }
     },
     "nsis": {
       "oneClick": false,

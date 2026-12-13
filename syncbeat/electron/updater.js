@@ -123,6 +123,12 @@ function start({ getWindow } = {}) {
   if (getWindow) windowRef = getWindow;
   if (enabled) return snapshot();
 
+  // The Mac build has no update feed yet. Mac users install a new DMG.
+  if (process.platform !== 'win32') {
+    publish({ status: 'unsupported', enabled: false });
+    return snapshot();
+  }
+
   portable = Boolean(process.env.PORTABLE_EXECUTABLE_DIR || process.env.PORTABLE_EXECUTABLE_FILE);
   const override = String(process.env.SYNCBEAT_UPDATE_URL || '').trim();
   const feed = override || DEFAULT_FEED;

@@ -1,0 +1,67 @@
+name: Build macOS app
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version for the release tag (mac-v<version>)
+        required: true
+        default: "2.2.0"
+  push:
+    tags:
+      - "mac-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: syncbeat/package-lock.json
+
+      - name: Install dependencies
+        working-directory: syncbeat
+        run: npm ci
+
+      - name: Build unsigned universal DMG
+        working-directory: syncbeat
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --mac --publish never
+
+      - name: Show artifacts
+        run: ls -lah syncbeat/dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: syncbeat-mac
+          if-no-files-found: error
+          path: |
+            syncbeat/dist/*.dmg
+            syncbeat/dist/*.zip
+            syncbeat/dist/*.blockmap
+            syncbeat/dist/latest-mac.yml
+
+      - name: Publish pre-release
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/mac-v')
+        working-directory: syncbeat
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          if [ -z "$VERSION" ]; then VERSION="${GITHUB_REF_NAME#mac-v}"; fi
+          TAG="mac-v${VERSION}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease \
+              --title "syncBeat for Mac ${VERSION}" \
+              --notes "Unsigned universal build for Mac. Download the DMG, drag syncBeat to Applications, then right-click the app and choose Open the first time. If macOS says the app is damaged, run: xattr -dr com.apple.quarantine /Applications/syncBeat.app"
+          fi
+          shopt -s nullglob
+          gh release upload "$TAG" dist/*.dmg dist/*.zip --clobber

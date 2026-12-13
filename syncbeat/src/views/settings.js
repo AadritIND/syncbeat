@@ -127,7 +127,8 @@ export function openSettings() {
     checkButton.textContent = 'Checking…';
     try {
       const result = await ctx.api.updates.check();
-      if (!result?.enabled) ctx.toast?.('Update checks run in the installed build.');
+      if (result?.status === 'unsupported') ctx.toast?.('Mac builds install from a fresh download.');
+      else if (!result?.enabled) ctx.toast?.('Update checks run in the installed build.');
       else if (result.status === 'available') ctx.toast?.(`syncBeat ${result.version} is available`);
       else if (result.status === 'current') ctx.toast?.("You're on the latest version");
       else if (result.status === 'error') ctx.toast?.(result.error || 'Could not check for updates', 'error');
