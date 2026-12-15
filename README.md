@@ -2,7 +2,7 @@
 
 Listen together, perfectly in sync. syncBeat turns a song into a room: one
 person hosts, everyone else joins with a six-character code (or a link, or a QR),
-and every player locks to the same second. The app runs on Windows desktop and
+and every player locks to the same second. The app runs on Windows, Mac and
 Android.
 
 This repository holds five things:
@@ -31,8 +31,9 @@ deleted from the relay immediately and its code is released.
 - **Web relay:** https://syncbeat-web.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 
-Current builds: **Windows 2.2.3** and **Android 2.2.3**. Both apps update
-themselves from inside the app.
+Current builds: **Windows 2.2.3**, **Mac 2.2.3** and **Android 2.2.3**.
+Windows and Android update themselves from inside the app; the Mac build is a
+fresh DMG.
 
 ## Requirements
 
