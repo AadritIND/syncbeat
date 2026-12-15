@@ -63,7 +63,20 @@ const server = createServer((req, res) => {
 
   stat(filePath, (error, info) => {
     if (error || !info.isFile()) {
-      fail(res, 404, 'Not found');
+      // Unknown paths get the branded 404 page, with a real 404 status.
+      res.writeHead(404, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-cache',
+      });
+
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+
+      createReadStream(join(root, '404.html'))
+        .on('error', () => res.end('Not found'))
+        .pipe(res);
       return;
     }
 
