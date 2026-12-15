@@ -38,6 +38,8 @@ export class Player {
     this.lastProgressAt = performance.now();
     this.lastProgressPosition = 0;
     this.recoveryTimer = null;
+    this.hasPlayed = false;
+    this.lastResumeAt = 0;
     this.gestureCleanup = null;
     this.watchdog = setInterval(() => this.watchStream(), 2000);
 
@@ -51,6 +53,7 @@ export class Player {
     this.audio.addEventListener('waiting', () => this.emit('buffering', true));
     this.audio.addEventListener('playing', () => {
       this.lastProgressAt = performance.now();
+      this.hasPlayed = true;
       this.emit('buffering', false);
     });
     this.audio.addEventListener('timeupdate', () => this.handleTimeUpdate());
@@ -150,6 +153,8 @@ export class Player {
     this.loading = true;
     this.pending = { token, startAt, autoplay };
     this.wantsPlay = Boolean(autoplay);
+    this.hasPlayed = false;
+    this.lastResumeAt = 0;
     this.resetRecovery();
     this.emit('loading', true);
     this.audio.src = `/api/stream/${encodeURIComponent(track.id)}`;
@@ -163,6 +168,7 @@ export class Player {
     this.loading = false;
     this.track = null;
     this.wantsPlay = false;
+    this.hasPlayed = false;
     this.resetRecovery();
     this.emit('loading', false);
     try {
@@ -222,22 +228,26 @@ export class Player {
   /** Reload the same track from its current position after a stream failure. */
   recover(reason) {
     if (!this.track?.id || this.recovering) return;
+    const trackId = this.track.id;
     if (this.recoveries >= MAX_RECOVERIES) {
-      // Give up quietly. Stop the watchdog so the same track cannot keep
-      // firing errors: one message is enough until the user tries again.
-      this.recovering = false;
-      this.loading = false;
-      this.wantsPlay = false;
-      this.givenUp = true;
+      // A long outage (sleep, Wi-Fi drop, expired URL) must not leave the
+      // song stopped for good. Keep trying slowly and silently until the
+      // stream comes back or the user picks another song.
+      this.recovering = true;
+      this.loading = true;
+      this.wantsPlay = true;
+      this.givenUp = false;
+      this.emit('loading', true);
+      this.emit('buffering', true);
       clearTimeout(this.recoveryTimer);
-      this.recoveryTimer = null;
-      this.emit('loading', false);
-      this.emit('buffering', false);
-      this.emit('error', { track: this.track, message: 'This track will not play. Press play to try again.' });
+      this.recoveryTimer = setTimeout(() => {
+        this.recovering = false;
+        if (this.track?.id !== trackId) return;
+        this.recoveries = 0;
+        this.recover('slow');
+      }, 15000);
       return;
     }
-
-    const trackId = this.track.id;
     const position = Math.max(0, this.getPosition());
     const resumeAfter = this.wantsPlay;
     this.recovering = true;
@@ -279,6 +289,15 @@ export class Player {
 
     if (this.pending) {
       if (stalledFor > LOAD_STALL_MS) this.recover('load');
+      return;
+    }
+    // The system can pause the element on its own (audio device change,
+    // sleep, focus loss). The user did not ask for a pause, so resume.
+    if (this.audio.paused && !this.audio.ended && this.hasPlayed) {
+      if (performance.now() - this.lastResumeAt > 5000) {
+        this.lastResumeAt = performance.now();
+        this.play();
+      }
       return;
     }
     if (this.audio.paused || this.audio.ended) return;
@@ -337,6 +356,7 @@ export class Player {
   async play() {
     this.ensureGraph();
     if (!this.audio.src) return;
+    this.lastResumeAt = performance.now();
     // A new press on play is a fresh start: clear the old attempts and retry
     // the stream from the saved position.
     if (this.givenUp) {

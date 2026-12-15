@@ -609,7 +609,9 @@ async function fillRadioQueue(seed) {
     known.add(player.track?.id);
     const fresh = tracks.filter((item) => item?.id && !known.has(item.id)).slice(0, 20);
     if (!fresh.length) return 0;
-    state.solo.queue = [...state.solo.queue, ...fresh];
+    // Append in place. `extendRadioQueue` holds this same array to check that
+    // the user did not start another song while the radio was loading.
+    state.solo.queue.push(...fresh);
     renderDrawer();
     return fresh.length;
   } catch {
@@ -635,7 +637,8 @@ async function extendRadioQueue(seed) {
   }
   if (state.solo.queue !== queueRef) return;
   if (!wasEmpty && state.solo.index !== startedAt) return;
-  const next = wasEmpty ? 0 : startedAt + 1;
+  // The new tracks start at `startedAt`; the old code skipped the first one.
+  const next = wasEmpty ? 0 : startedAt;
   if (next >= state.solo.queue.length) return;
   state.solo.index = next;
   loadSoloCurrent();

@@ -762,6 +762,7 @@ public class SyncBeatPlugin extends Plugin {
             state.put("position", player.getCurrentPosition() / 1000.0);
             state.put("duration", player.getDuration() > 0 ? player.getDuration() / 1000.0 : 0);
             state.put("playing", player.isPlaying());
+            state.put("playWhenReady", player.getPlayWhenReady());
             state.put("buffering", player.getPlaybackState() == Player.STATE_BUFFERING);
             state.put("ready", player.getPlaybackState() == Player.STATE_READY);
             state.put("ended", player.getPlaybackState() == Player.STATE_ENDED);

@@ -49,6 +49,8 @@ export class Player {
     this.pollPosition = 0;
     this.progressAt = Date.now();
     this.skipOffline = false;
+    this.hasPlayed = false;
+    this.lastResumeAt = 0;
 
     this.pollTimer = setInterval(() => this.poll(), 260);
     window.addEventListener('syncbeat:back', () => {});
@@ -154,6 +156,8 @@ export class Player {
     this.lastError = '';
     this.lastPlaying = false;
     this.lastBuffering = false;
+    this.hasPlayed = false;
+    this.lastResumeAt = 0;
     this.nativeLoaded = false;
     this.nativeDuration = 0;
     this.lastPosition = Math.max(0, Number(startAt) || 0);
@@ -215,15 +219,25 @@ export class Player {
   /** Resolve a fresh stream URL and continue the current song. */
   async recover(reason) {
     if (this.recovering || !this.track?.id) return;
+    const token = this.generation;
     if (this.recoveries >= MAX_RECOVERIES) {
-      // Stop here. One message, then the player waits for a new press of play.
+      // A long outage (sleep, Wi-Fi drop, expired URL) must not leave the
+      // song stopped for good. Keep trying slowly and silently until the
+      // stream comes back or the user picks another song.
+      this.recovering = true;
+      this.loading = true;
+      this.wantsPlay = true;
+      this.givenUp = false;
+      this.emit('loading', true);
+      this.emit('buffering', true);
+      await delay(15000);
+      if (token !== this.generation) {
+        this.recovering = false;
+        return;
+      }
       this.recovering = false;
-      this.loading = false;
-      this.wantsPlay = false;
-      this.givenUp = true;
-      this.emit('loading', false);
-      this.emit('buffering', false);
-      this.emit('error', { track: this.track, message: 'This track will not play. Tap play to try again.' });
+      this.recoveries = 0;
+      this.recover('slow');
       return;
     }
 
@@ -234,7 +248,6 @@ export class Player {
     this.emit('loading', true);
     this.emit('buffering', true);
 
-    const token = this.generation;
     const track = this.track;
     const position = Math.max(0, this.getPosition());
     const wait = Math.min(4000, 400 * 2 ** (this.recoveries - 1));
@@ -338,7 +351,30 @@ export class Player {
 
     if (Boolean(state.playing) !== this.lastPlaying) {
       this.lastPlaying = Boolean(state.playing);
+      if (this.lastPlaying) this.hasPlayed = true;
       this.emit('state', { playing: this.lastPlaying });
+    }
+
+    // The lock-screen notification can pause the native player without the
+    // web layer knowing. `playWhenReady` is the user's intent, so follow it.
+    if (this.hasPlayed && !this.loading && !this.recovering && !state.ended) {
+      if (this.wantsPlay && state.playWhenReady === false) {
+        this.wantsPlay = false;
+      } else if (
+        this.wantsPlay &&
+        state.playWhenReady === true &&
+        state.ready &&
+        !state.playing &&
+        !state.buffering &&
+        !state.error
+      ) {
+        // A system pause (audio focus, device change) keeps the user's intent
+        // to play. Resume it without waiting for a tap.
+        if (Date.now() - this.lastResumeAt > 5000) {
+          this.lastResumeAt = Date.now();
+          this.media()?.play().catch(() => {});
+        }
+      }
     }
 
     if (Boolean(state.buffering) !== this.lastBuffering) {
@@ -421,6 +457,8 @@ export class Player {
     this.lastBuffering = false;
     this.lastPosition = 0;
     this.nativeDuration = 0;
+    this.hasPlayed = false;
+    this.lastResumeAt = 0;
     this.emit('loading', false);
     this.media()?.stop().catch(() => {});
     this.emit('track', { track: null, source: this.source });

@@ -12,7 +12,7 @@ import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
  * device only.
  */
 
-const APP_VERSION = '2.2.2';
+const APP_VERSION = '2.2.3';
 const STORE_KEY = 'syncbeat:v2';
 const SESSION_KEY = 'syncbeat:activeRoom';
 const SESSION_TTL_MS = 30 * 60 * 1000;
