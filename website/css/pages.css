@@ -1,0 +1,332 @@
+/* ================================================================
+   syncBeat — new pages and home highlights
+   The home page keeps the hero and the download. The long feature
+   sections live on features.html; these styles cover the short
+   highlights that link to them.
+   ================================================================ */
+
+/* What's new ---------------------------------------------------- */
+
+.whats-new {
+  padding: clamp(76px, 9vw, 132px) 0;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+
+.news-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.8vw, 24px);
+}
+
+.news-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 2.4vw, 30px);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
+  background: var(--paper-2);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.news-card:nth-child(2) {
+  background: var(--acid);
+}
+
+.news-card:nth-child(3) {
+  background: var(--pink);
+}
+
+.news-num {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--brand);
+}
+
+.news-card h3 {
+  margin-top: 14px;
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 760;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.news-card p {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.news-card .link {
+  margin-top: auto;
+  padding-top: 18px;
+  align-self: flex-start;
+}
+
+/* How it works -------------------------------------------------- */
+
+.how {
+  padding: clamp(76px, 9vw, 132px) 0;
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+
+.how .head h2 {
+  color: var(--paper);
+}
+
+.how .head h2 .serif {
+  color: var(--acid);
+}
+
+.how .head p {
+  color: rgba(244, 239, 228, 0.62);
+}
+
+.how .head-index {
+  color: rgba(244, 239, 228, 0.45);
+}
+
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 18px);
+}
+
+.how-step {
+  padding: clamp(18px, 2vw, 24px);
+  border: 1.5px solid rgba(244, 239, 228, 0.28);
+  border-radius: var(--r);
+  background: rgba(244, 239, 228, 0.04);
+}
+
+.how-step span {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--acid);
+}
+
+.how-step h3 {
+  margin-top: 12px;
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 720;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--paper);
+}
+
+.how-step p {
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(244, 239, 228, 0.62);
+}
+
+.how .link-arrow {
+  margin-top: 28px;
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+  box-shadow: 2px 2px 0 var(--acid);
+}
+
+.how .link-arrow:hover {
+  background: var(--acid);
+}
+
+/* Features preview ---------------------------------------------- */
+
+.features-preview {
+  padding: clamp(76px, 9vw, 132px) 0;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.8vw, 24px);
+}
+
+.preview-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 2.4vw, 30px);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
+  background: var(--paper-2);
+  box-shadow: 6px 6px 0 var(--ink);
+  color: var(--ink);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.preview-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.preview-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.preview-icon .ic {
+  width: 18px;
+  height: 18px;
+}
+
+.preview-card h3 {
+  margin-top: 16px;
+  font-size: clamp(21px, 2.1vw, 28px);
+  font-weight: 760;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.preview-card p {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.preview-card .link {
+  margin-top: auto;
+  padding-top: 18px;
+  align-self: flex-start;
+}
+
+/* Screens preview ----------------------------------------------- */
+
+.screens-preview {
+  padding: clamp(76px, 9vw, 132px) 0;
+  background: var(--paper-2);
+  border-top: 2px solid var(--ink);
+}
+
+.shot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.8vw, 24px);
+}
+
+.shot-card {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  box-shadow: 6px 6px 0 var(--ink);
+  overflow: hidden;
+}
+
+.shot-card img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-bottom: 2px solid var(--ink);
+}
+
+.shot-card figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px 16px;
+}
+
+.shot-card figcaption b {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.shot-card figcaption span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Features page hero -------------------------------------------- */
+
+.features-hero {
+  position: relative;
+  padding: calc(var(--nav-h) + clamp(44px, 6vw, 82px)) 0 clamp(28px, 4vw, 44px);
+  overflow: hidden;
+}
+
+.features-hero::before {
+  content: '';
+  position: absolute;
+  right: -6%;
+  top: -30%;
+  width: 40vw;
+  height: 40vw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 77, 35, 0.16), transparent 66%);
+  pointer-events: none;
+}
+
+.features-hero .shell {
+  position: relative;
+}
+
+.features-hero .head {
+  margin-bottom: 0;
+}
+
+.features-hero .head h1 {
+  max-width: 16ch;
+  font-size: clamp(2.6rem, 5.6vw, 5.2rem);
+  font-weight: 760;
+  font-stretch: 92%;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+
+.features-hero .head h1 .serif {
+  color: var(--brand);
+}
+
+.features-hero .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* Responsive ---------------------------------------------------- */
+
+@media (max-width: 980px) {
+  .news-grid,
+  .preview-grid,
+  .shot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .how-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .news-grid,
+  .preview-grid,
+  .shot-grid,
+  .how-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .news-card,
+  .preview-card,
+  .shot-card {
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+}

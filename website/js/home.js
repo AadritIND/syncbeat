@@ -386,7 +386,7 @@
     } else if (/iPhone|iPad/i.test(ua)) {
       text = 'iOS not packaged · Android APK below';
     } else if (/Macintosh|Mac OS X/i.test(ua)) {
-      text = 'Windows and Android builds · macOS not packaged';
+      text = 'macOS detected · DMG below';
     }
 
     detect.textContent = text;

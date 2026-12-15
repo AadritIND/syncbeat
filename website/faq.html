@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FAQ — syncBeat</title>
+    <meta
+      name="description"
+      content="syncBeat FAQ: free rooms, the music source, networks, Windows warnings, macOS, Android installs, room limits and accounts."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://syncbeatt.vercel.app/faq.html" />
+    <meta name="theme-color" content="#f4efe4" />
+    <meta name="application-name" content="syncBeat" />
+    <meta name="author" content="syncBeat" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icon-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/core.css" />
+    <link rel="stylesheet" href="css/legal.css" />
+    <link rel="stylesheet" href="css/guide.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="syncBeat" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="FAQ — syncBeat" />
+    <meta property="og:description" content="Free rooms, the music source, networks, Windows warnings, macOS, Android installs, room limits and accounts." />
+    <meta property="og:url" content="https://syncbeatt.vercel.app/faq.html" />
+    <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="syncBeat — room sync song player for Windows, Mac and Android" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FAQ — syncBeat" />
+    <meta name="twitter:description" content="Free rooms, the music source, networks, Windows warnings, macOS, Android installs, room limits and accounts." />
+    <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://syncbeatt.vercel.app/faq.html#webpage",
+            "url": "https://syncbeatt.vercel.app/faq.html",
+            "name": "FAQ — syncBeat",
+            "description": "syncBeat FAQ: free rooms, the music source, networks, Windows warnings, macOS, Android installs, room limits and accounts.",
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "syncBeat",
+              "url": "https://syncbeatt.vercel.app/"
+            },
+            "inLanguage": "en",
+            "datePublished": "2026-12-15",
+            "dateModified": "2026-12-15",
+            "breadcrumb": { "@id": "https://syncbeatt.vercel.app/faq.html#breadcrumb" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://syncbeatt.vercel.app/faq.html#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://syncbeatt.vercel.app/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "FAQ",
+                "item": "https://syncbeatt.vercel.app/faq.html"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://syncbeatt.vercel.app/faq.html#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is syncBeat really free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. The Windows, macOS and Android apps are free to download and use, with no account and no paid tier. Rooms run on a small hosted relay; you can also point the app at your own deployment in Preferences."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Where does the music come from?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "syncBeat streams audio from YouTube. The room server only keeps state — track, position, queue, members and the PIN gate. Audio never passes through the relay, and nothing is recorded."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do rooms work across different networks?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. A six-character code resolves to the same room for everyone, on any Wi-Fi or mobile hotspot. There is no port forwarding, no VPN and no LAN-only mode."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does Windows warn me when I install it?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The current build is not code-signed. SmartScreen shows a generic warning for unsigned apps; open More info and choose Run anyway. You can verify the SHA-256 hash before running it."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use it on macOS or Linux?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "macOS 11 or newer works now with the DMG download. The Mac build is unsigned, so right-click the app and choose Open the first time. Linux is not packaged yet."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I install the Android app?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Download the APK, open it on your phone, and allow installs from that source when Android asks. The APK is signed. Join a room with the same six-character code as the desktop app. Android 8.0 or newer is required."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What are the room limits?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "50 listeners per room, 100 tracks in the queue, a 20-track history and six-character codes. An empty room is deleted from the relay 15 minutes after the last listener leaves; dropped members have 45 seconds to reconnect."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I need to sign in anywhere?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. There is no account system at all. Your name, favorites, history and playlists are saved on your own machine and kept between launches."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+
+  <body class="legal">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
+
+    <header class="legal-nav">
+      <a class="brand" href="index.html" aria-label="syncBeat home">
+        <img class="brand-mark" src="assets/logo-mark.svg" alt="" />
+        <span class="brand-word">sync<em>beat</em></span>
+      </a>
+      <div class="legal-nav-end">
+        <a class="legal-back" href="index.html">← Back to syncBeat</a>
+        <a class="btn btn-brand btn-sm" href="index.html#download">Download</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="legal-hero guide-hero">
+        <div class="shell">
+          <div class="legal-kicker">
+            <span class="tag">FAQ</span>
+          </div>
+          <h1 class="legal-title">Questions, <em>answered.</em></h1>
+          <p class="legal-sub">
+            Free rooms, the music source, networks, Windows warnings, macOS, Android installs,
+            room limits and accounts. Short answers, no account needed.
+          </p>
+          <div class="legal-meta">
+            <span>Updated 15 December 2026</span>
+            <span>4 min read</span>
+            <span>Free · no account</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="shell legal-body">
+        <aside class="legal-toc" aria-label="On this page">
+          <span class="mono">ON THIS PAGE</span>
+          <a href="#free">01 · Free</a>
+          <a href="#music">02 · Music source</a>
+          <a href="#networks">03 · Networks</a>
+          <a href="#windows">04 · Windows warning</a>
+          <a href="#macos">05 · macOS and Linux</a>
+          <a href="#android">06 · Android install</a>
+          <a href="#limits">07 · Room limits</a>
+          <a href="#account">08 · Account</a>
+          <a href="#download">09 · Download</a>
+        </aside>
+
+        <div class="legal-main">
+          <section class="legal-section" id="free">
+            <h2><span>01</span> Is syncBeat really free?</h2>
+            <div class="legal-faq">
+              <details open>
+                <summary>Is there a paid tier or a trial?</summary>
+                <p>
+                  No. The Windows, macOS and Android apps are free to download and use, with no
+                  account and no paid tier. Rooms run on a small hosted relay; you can also point
+                  the app at your own deployment in Preferences.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="legal-section" id="music">
+            <h2><span>02</span> Where does the music come from?</h2>
+            <div class="legal-faq">
+              <details open>
+                <summary>Does syncBeat host the songs?</summary>
+                <p>
+                  syncBeat streams audio from YouTube. The room server only keeps state — track,
+                  position, queue, members and the PIN gate. Audio never passes through the relay,
+                  and nothing is recorded.
+                </p>
+              </details>
+              <details>
+                <summary>Can I import my own MP3 files?</summary>
+                <p>
+                  syncBeat is built around YouTube streaming, not a general local-file library.
+                  Its saved library covers favorites, playlists and songs downloaded inside the
+                  app.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="legal-section" id="networks">
+            <h2><span>03</span> Do rooms work across different networks?</h2>
+            <div class="legal-faq">
+              <details open>
+                <summary>Do we need to be on the same Wi-Fi?</summary>
+                <p>
+                  No. A six-character code resolves to the same room for everyone, on any Wi-Fi or
+                  mobile hotspot. There is no port forwarding, no VPN and no LAN-only mode.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="legal-section" id="windows">
+            <h2><span>04</span> Why does Windows warn me when I install it?</h2>
+            <div class="legal-faq">
+              <details open>
+                <summary>Is the installer safe?</summary>
+                <p>
+                  The current build is not code-signed. SmartScreen shows a generic warning for
+                  unsigned apps; open <em>More info</em> and choose <em>Run anyway</em>. You can
+                  verify the SHA-256 hash before running it. The hashes are on the download
+                  section of the home page.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="legal-section" id="macos">
+            <h2><span>05</span> Can I use it on macOS or Linux?</h2>
+            <div class="legal-faq">
+              <details open>
+                <summary>Is there a Mac build?</summary>
+                <p>
+                  macOS 11 or newer works now with the DMG download. The Mac build is unsigned, so
+                  right-click the app and choose <em>Open</em> the first time. If macOS says the
+                  app is damaged, the <a href="mac-install.html">Mac install guide</a> has the
+                  one-line fix.
+                </p>
+              </details>
+              <details>
+                <summary>What about Linux?</summary>
+                <p>
+                  Linux is not packaged yet. The web app works in a modern browser on Linux, but
+                  offline songs and the desktop integrations are not available there.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="legal-section" id="android">
+            <h2><span>06</span> How do I install the Android app?</h2>
+            <div class="legal-faq">
+              <details open>
+                <summary>How do I open the APK?</summary>
+                <p>
+                  Download the APK, open it on your phone, and allow installs from that source
+                  when Android asks. The APK is signed. Join a room with the same six-character
+                  code as the desktop app. Android 8.0 or newer is required.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="legal-section" id="limits">
+            <h2><span>07</span> What are the room limits?</h2>
+            <div class="legal-faq">
+              <details open>
+                <summary>How many people and songs can a room hold?</summary>
+                <p>
+                  50 listeners per room, 100 tracks in the queue, a 20-track history and
+                  six-character codes. An empty room is deleted from the relay 15 minutes after
+                  the last listener leaves; dropped members have 45 seconds to reconnect.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="legal-section" id="account">
+            <h2><span>08</span> Do I need to sign in anywhere?</h2>
+            <div class="legal-faq">
+              <details open>
+                <summary>Is there an account?</summary>
+                <p>
+                  No. There is no account system at all. Your name, favorites, history and
+                  playlists are saved on your own machine and kept between launches.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="legal-end" id="download">
+            <h2><span>09</span> Still have a question?</h2>
+            <p>
+              Read the guides for the player, the room sync and the first listening party. Or
+              download syncBeat and try a room with one friend.
+            </p>
+            <div class="guide-links">
+              <a class="guide-link" href="song-player.html">
+                <span>PLAYER</span>
+                <b>Song player guide</b>
+                <em>Search, queue, library and offline songs.</em>
+              </a>
+              <a class="guide-link" href="room-sync-song-player.html">
+                <span>ROOM SYNC</span>
+                <b>Room sync guide</b>
+                <em>How one shared playhead keeps a group together.</em>
+              </a>
+              <a class="guide-link" href="listen-to-music-together.html">
+                <span>LISTENING</span>
+                <b>Listen together</b>
+                <em>Set up a remote listening party in under a minute.</em>
+              </a>
+            </div>
+            <a class="link-arrow" href="index.html#download">Download syncBeat <span aria-hidden="true">→</span></a>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="legal-foot">
+      <div class="shell legal-foot-inner">
+        <span class="mono">© 2026 SYNCBEAT · FAQ</span>
+        <div class="legal-foot-links">
+          <a href="index.html">Home</a>
+          <a href="features.html">Features</a>
+          <a href="whats-new.html">What's new</a>
+          <a href="faq.html">FAQ</a>
+          <a href="index.html#download">Download</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/cookies.js"></script>
+  </body>
+</html>
