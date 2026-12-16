@@ -382,6 +382,36 @@
   color: var(--paper);
 }
 
+.whats-new .link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: clamp(26px, 3vw, 38px);
+  height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease), gap 0.2s var(--ease);
+}
+
+.whats-new .link-arrow span {
+  transition: transform 0.22s var(--ease);
+}
+
+.whats-new .link-arrow:hover {
+  background: var(--acid);
+  gap: 10px;
+}
+
+.whats-new .link-arrow:hover span {
+  transform: translateX(3px);
+}
+
 /* Full-section polish ------------------------------------------- */
 
 .showcase-copy .showcase-kicker {
