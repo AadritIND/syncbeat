@@ -20,6 +20,7 @@ import {
 import { useApp } from '../lib/AppContext.jsx';
 import { cleanCodeInput, plural } from '../lib/util.js';
 import Modal from './Modal.jsx';
+import BrandMark from './BrandMark.jsx';
 import Cover from './Cover.jsx';
 import { EmptyState, IconButton, Spinner } from './ui.jsx';
 
@@ -527,12 +528,7 @@ export function SettingsModal({ onClose }) {
         </div>
 
         <div className="about-block">
-          <span className="brand-mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
+          <BrandMark className="brand-mark-md" />
           <div className="about-copy">
             <b>SyncBeat</b>
             <span>v{version} · Listen together, perfectly in sync.</span>

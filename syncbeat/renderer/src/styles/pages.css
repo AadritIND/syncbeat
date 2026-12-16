@@ -324,16 +324,11 @@
 .hero-vinyl .brand-mark {
   position: relative;
   z-index: 1;
-}
-
-.hero-vinyl-hole {
-  position: absolute;
-  z-index: 2;
-  width: 18px;
-  height: 18px;
-  border: 3px solid var(--accent);
-  border-radius: 50%;
-  background: var(--bg);
+  width: 58%;
+  height: auto;
+  max-width: 112px;
+  border-radius: 24%;
+  box-shadow: var(--shadow-card);
 }
 
 .hero-now-info {
@@ -1812,6 +1807,13 @@
 
 .room-vinyl.is-empty .room-vinyl-hole {
   display: none;
+}
+
+.room-vinyl.is-empty .brand-mark {
+  width: 58%;
+  height: 58%;
+  border-radius: 22%;
+  box-shadow: var(--shadow-soft);
 }
 
 @keyframes spinDisc {

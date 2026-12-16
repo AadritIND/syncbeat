@@ -12,6 +12,7 @@ import {
 import { useApp } from '../lib/AppContext.jsx';
 import { cleanCodeInput, fmtTime, greeting, plural } from '../lib/util.js';
 import ActiveRoomCard from '../components/ActiveRoomCard.jsx';
+import BrandMark from '../components/BrandMark.jsx';
 import Cover from '../components/Cover.jsx';
 import MoodGrid from '../components/MoodGrid.jsx';
 import PlaylistCard from '../components/PlaylistCard.jsx';
@@ -55,13 +56,7 @@ function HeroVisual({ current, featured, backCovers, room, isPlaying }) {
           ) : (
             <div className="hero-vinyl">
               <span className="hero-vinyl-rings" />
-              <span className="brand-mark brand-mark-lg">
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="hero-vinyl-hole" />
+              <BrandMark className="brand-mark-lg" />
             </div>
           )}
         </div>

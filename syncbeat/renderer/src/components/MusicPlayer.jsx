@@ -17,6 +17,7 @@ import {
 import { useApp } from '../lib/AppContext.jsx';
 import { useNow } from '../lib/hooks.js';
 import { fmtTime } from '../lib/util.js';
+import BrandMark from './BrandMark.jsx';
 import Cover from './Cover.jsx';
 import SeekBar from './SeekBar.jsx';
 import VolumeControl from './VolumeControl.jsx';
@@ -65,7 +66,13 @@ export default function MusicPlayer() {
   return (
     <footer className={`playerbar ${track ? 'has-track' : ''} ${app.playerState.loading ? 'is-loading' : ''}`} id="playerbar">
       <div className="pb-left">
-        <Cover track={track} size="lg" className="pb-art" />
+        {track ? (
+          <Cover track={track} size="lg" className="pb-art" />
+        ) : (
+          <span className="pb-art pb-art-brand" aria-hidden="true">
+            <BrandMark />
+          </span>
+        )}
         <div className="pb-meta">
           <div className={`pb-title ${track ? '' : 'is-idle'}`} title={track?.title}>
             {track ? track.title : 'Nothing playing'}

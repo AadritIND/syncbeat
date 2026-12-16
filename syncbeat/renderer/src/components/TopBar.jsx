@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Copy, Menu, Minus, Search, Square, X } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 import { initials, avatarColor } from '../lib/util.js';
+import BrandMark from './BrandMark.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
 export default function TopBar({ onMenu }) {
@@ -37,12 +38,7 @@ export default function TopBar({ onMenu }) {
       </button>
 
       <button type="button" className="brand" onClick={() => navigate('home')} aria-label="SyncBeat home">
-        <span className="brand-mark" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
+        <BrandMark />
         <span className="brand-word">SyncBeat</span>
       </button>
 

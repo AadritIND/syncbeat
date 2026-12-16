@@ -8,7 +8,6 @@ import {
   ListMusic,
   Lock,
   LogOut,
-  Music2,
   Pause,
   Play,
   Plus,
@@ -27,6 +26,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
+import BrandMark from '../components/BrandMark.jsx';
 import { useNow } from '../lib/hooks.js';
 import { avatarColor, cleanCodeInput, durationOf, fmtTime, initials, plural } from '../lib/util.js';
 import Cover from '../components/Cover.jsx';
@@ -698,7 +698,7 @@ export default function RoomPage() {
           <section className="panel room-stage" id="room-stage">
             <div className="room-stage-art-wrap">
               <div className={`room-vinyl ${track ? '' : 'is-empty'} ${isPlaying && track ? 'is-spinning' : ''}`}>
-                {track ? <Cover track={track} size="fill" /> : <Music2 size={42} strokeWidth={1.3} />}
+                {track ? <Cover track={track} size="fill" /> : <BrandMark />}
                 <span className="room-vinyl-hole" />
               </div>
               <div className="room-stage-badges">

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { Download, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
+import BrandMark from './BrandMark.jsx';
 import { IconButton } from './ui.jsx';
 
 export default function UpdatePopup() {
@@ -66,9 +67,7 @@ export default function UpdatePopup() {
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="update-top">
-            <span className="update-icon">
-              <Download size={18} strokeWidth={1.8} />
-            </span>
+            <BrandMark className="brand-mark-md" />
             <IconButton label="Dismiss" onClick={() => app.dismissUpdate()}>
               <X size={17} />
             </IconButton>
