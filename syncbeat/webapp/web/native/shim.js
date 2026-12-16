@@ -13,7 +13,7 @@ import { API_BASE } from '../config.js';
  * device only.
  */
 
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.4.0';
 
 // The bundled player prefixes every /api/stream/ URL with this base.
 window.SYNCBEAT_STREAM_BASE = API_BASE;
