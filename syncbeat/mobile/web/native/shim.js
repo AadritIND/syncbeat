@@ -2,7 +2,7 @@ import { search, suggestions, related, resolveAudio } from './youtube.js';
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 import { createAndroidUpdater } from './updater.js';
 
-const APP_VERSION = '2.2.3';
+const APP_VERSION = '2.3.0';
 
 let roomUpdateHandler = null;
 let roomStatusHandler = null;
@@ -394,14 +394,14 @@ function installTouchQueueReorder() {
   document.addEventListener(
     'pointerdown',
     (event) => {
-      const grip = event.target.closest('.grip');
+      const grip = event.target.closest('.room-queue-grip');
       if (!grip || drag) return;
-      const row = grip.closest('.queue-row[data-queue-index]');
-      const panel = row?.closest('#room-panel');
+      const row = grip.closest('.room-queue-row[data-queue-index]');
+      const panel = row?.closest('#room-queue-list');
       if (!row || !panel) return;
 
       event.preventDefault();
-      const rows = [...panel.querySelectorAll('.queue-row[data-queue-index]')];
+      const rows = [...panel.querySelectorAll('.room-queue-row[data-queue-index]')];
       const from = Number(row.dataset.queueIndex);
       let target = from;
       drag = { row };
@@ -433,7 +433,7 @@ function installTouchQueueReorder() {
         for (const candidate of rows) candidate.classList.remove('drag-over');
         drag = null;
         if (target !== from) {
-          window.__syncbeat?.ctx?.roomAction?.({ type: 'reorder_queue', oldIndex: from, newIndex: target });
+          window.__syncbeat?.roomAction?.({ type: 'reorder_queue', oldIndex: from, newIndex: target });
         }
       };
 

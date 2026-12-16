@@ -1,16 +1,18 @@
 {
   "name": "syncbeat",
   "productName": "syncBeat",
-  "version": "2.2.3",
+  "version": "2.3.0",
   "description": "Listen together, perfectly in sync.",
   "author": "syncBeat",
   "license": "MIT",
   "main": "electron/main.js",
   "scripts": {
-    "start": "electron .",
+    "ui:build": "vite build --config renderer/vite.config.mjs",
+    "start": "npm run ui:build && electron .",
+    "start:app": "electron .",
     "icons": "node scripts/make-icons.mjs",
-    "dist": "electron-builder --win portable nsis",
-    "dist:mac": "electron-builder --mac",
+    "dist": "npm run ui:build && electron-builder --win portable nsis",
+    "dist:mac": "npm run ui:build && electron-builder --mac",
     "dist:portable": "electron-builder --win portable",
     "backend:dev": "npx wrangler dev --config backend/wrangler.toml",
     "backend:deploy": "npx wrangler deploy --config backend/wrangler.toml",
@@ -18,13 +20,19 @@
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
+    "lucide-react": "^1.93.0",
+    "motion": "^15.0.3",
     "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "ws": "^8.18.0"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
     "electron": "^38.2.0",
     "electron-builder": "^26.0.12",
-    "sharp": "^0.34.3"
+    "sharp": "^0.34.3",
+    "vite": "^8.4.4"
   },
   "build": {
     "appId": "com.syncbeat.app",
@@ -36,6 +44,7 @@
     },
     "files": [
       "electron/**/*",
+      "ui-dist/**/*",
       "src/**/*",
       "assets/**/*",
       "package.json"
@@ -77,11 +86,15 @@
       "target": [
         {
           "target": "dmg",
-          "arch": ["universal"]
+          "arch": [
+            "universal"
+          ]
         },
         {
           "target": "zip",
-          "arch": ["universal"]
+          "arch": [
+            "universal"
+          ]
         }
       ],
       "artifactName": "syncBeat-${version}-mac-${arch}.${ext}",

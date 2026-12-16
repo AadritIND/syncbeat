@@ -1,0 +1,125 @@
+import { useEffect, useState } from 'react';
+import { Copy, Menu, Minus, Search, Square, X } from 'lucide-react';
+import { useApp } from '../lib/AppContext.jsx';
+import { initials, avatarColor } from '../lib/util.js';
+import ThemeToggle from './ThemeToggle.jsx';
+
+export default function TopBar({ onMenu }) {
+  const app = useApp();
+  const [query, setQuery] = useState('');
+  const [maximized, setMaximized] = useState(false);
+  const { api, storeData, room, navigate } = app;
+
+  useEffect(() => {
+    api.window.onState(({ maximized: next }) => setMaximized(Boolean(next)));
+  }, [api]);
+
+  const displayName = String(storeData.name || '').trim() || 'Listener';
+
+  const submit = (event) => {
+    event.preventDefault();
+    const clean = query.trim();
+    if (clean) {
+      navigate('search', { query: clean });
+      setQuery('');
+    } else {
+      navigate('search', { focus: true });
+    }
+  };
+
+  return (
+    <header className="topbar" onDoubleClick={(event) => {
+      if (event.target.closest('button, input, form')) return;
+      api.window.maximize();
+    }}>
+      <button type="button" className="menu-btn" onClick={onMenu} aria-label="Open navigation">
+        <Menu size={19} strokeWidth={1.9} />
+      </button>
+
+      <button type="button" className="brand" onClick={() => navigate('home')} aria-label="SyncBeat home">
+        <span className="brand-mark" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="brand-word">SyncBeat</span>
+      </button>
+
+      <form className="global-search" onSubmit={submit} role="search">
+        <Search size={15} strokeWidth={1.9} aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search songs and artists"
+          aria-label="Search songs and artists"
+          autoComplete="off"
+          spellCheck="false"
+        />
+        <kbd>Ctrl K</kbd>
+      </form>
+
+      <div className="topbar-drag" />
+
+      {room ? (
+        <button type="button" className="top-live" onClick={() => navigate('room')} title={`Room ${room.code}`}>
+          <span className="live-dot" />
+          <span>Room {room.code}</span>
+        </button>
+      ) : null}
+
+      <ThemeToggle side="bottom" />
+
+      <button
+        type="button"
+        className="profile-btn"
+        id="profile"
+        onClick={() => app.openModal('settings')}
+        title="Profile and settings"
+      >
+        <span className="avatar" style={{ background: avatarColor(displayName) }}>
+          {initials(displayName)}
+        </span>
+        <span className="profile-copy">
+          <span className="profile-name">{displayName}</span>
+          <span className="profile-sub">{room ? 'In a listening room' : 'This device'}</span>
+        </span>
+      </button>
+
+      <div className="window-controls">
+        <button
+          type="button"
+          className="win-btn"
+          data-window="minimize"
+          aria-label="Minimize"
+          title="Minimize"
+          onClick={() => api.window.minimize()}
+        >
+          <Minus size={15} strokeWidth={1.8} />
+        </button>
+        <button
+          type="button"
+          className="win-btn"
+          data-window="maximize"
+          id="btn-maximize"
+          aria-label={maximized ? 'Restore' : 'Maximize'}
+          title={maximized ? 'Restore' : 'Maximize'}
+          onClick={() => api.window.maximize()}
+        >
+          {maximized ? <Copy size={13} strokeWidth={1.8} /> : <Square size={13} strokeWidth={1.8} />}
+        </button>
+        <button
+          type="button"
+          className="win-btn win-close"
+          data-window="close"
+          aria-label="Close"
+          title="Close"
+          onClick={() => api.window.close()}
+        >
+          <X size={16} strokeWidth={1.8} />
+        </button>
+      </div>
+    </header>
+  );
+}

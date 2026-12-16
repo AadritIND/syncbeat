@@ -1,4 +1,5 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -7,64 +8,33 @@ const mobileDir = path.dirname(here);
 const appDir = path.dirname(mobileDir);
 const wwwDir = path.join(mobileDir, 'www');
 const webDir = path.join(mobileDir, 'web');
-const srcDir = path.join(appDir, 'src');
+const nativeDir = path.join(webDir, 'native');
 const assetsDir = path.join(appDir, 'assets');
 
 await rm(wwwDir, { recursive: true, force: true });
 await mkdir(wwwDir, { recursive: true });
 
-// Start from the real desktop renderer so a desktop fix is a mobile fix.
-await cp(srcDir, wwwDir, { recursive: true });
-await cp(webDir, wwwDir, { recursive: true });
+// Build the React renderer for Android. Vite swaps the HTML audio player for
+// the native Media3 player (see renderer/vite.config.mjs).
+const viteBin = path.join(appDir, 'node_modules', 'vite', 'bin', 'vite.js');
+const build = spawnSync(
+  process.execPath,
+  [viteBin, 'build', '--config', path.join(appDir, 'renderer', 'vite.config.mjs')],
+  { cwd: appDir, env: { ...process.env, SYNCBEAT_TARGET: 'mobile' }, stdio: 'inherit' }
+);
+if (build.status !== 0) process.exit(build.status || 1);
+
+// Native bridge files (Capacitor shim, OkHttp adapter, room client, updater).
+await mkdir(path.join(wwwDir, 'native'), { recursive: true });
+for (const file of ['shim.js', 'http.js', 'roomClient.js', 'updater.js']) {
+  await cp(path.join(nativeDir, file), path.join(wwwDir, 'native', file));
+}
 await cp(assetsDir, path.join(wwwDir, 'assets'), { recursive: true });
-
-/* ------------------------------------------------------------------ */
-/* index.html: phone viewport, mobile stylesheet, native shim          */
-/* ------------------------------------------------------------------ */
-
-let html = await readFile(path.join(wwwDir, 'index.html'), 'utf8');
-
-html = html.replace(
-  '<meta charset="utf-8" />',
-  `<meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
-    <meta name="theme-color" content="#f6efe4" />
-    <meta name="color-scheme" content="light" />`
-);
-
-html = html.replace(
-  "connect-src 'self' https:;",
-  "connect-src 'self' https: wss: ws:;"
-);
-
-html = html.replace(
-  '    <link rel="stylesheet" href="theme.css" />',
-  `    <link rel="stylesheet" href="theme.css" />
-    <link rel="stylesheet" href="mobile.css" />`
-);
-
-html = html.replace(
-  '<script type="module" src="app.js"></script>',
-  `<script type="module" src="native/shim.js"></script>
-    <script type="module" src="app.js"></script>`
-);
-
-html = html.replace(
-  '<html lang="en" data-accent="ember">',
-  '<html lang="en" data-accent="ember" data-android="true">'
-);
-
-await writeFile(path.join(wwwDir, 'index.html'), html, 'utf8');
-
-/* ------------------------------------------------------------------ */
-/* youtube.js: Node fetch -> native OkHttp fetch                       */
-/* ------------------------------------------------------------------ */
 
 let youtube = await readFile(path.join(appDir, 'electron', 'youtube.js'), 'utf8');
 youtube = youtube.replace(/^'use strict';\s*/, '');
 youtube = youtube.replaceAll('await fetch(', 'await httpFetch(');
 youtube = youtube.replace(/module\.exports = \{[\s\S]*$/m, 'export { search, suggestions, related, resolveAudio, forgetStream };\n');
-
 await writeFile(
   path.join(wwwDir, 'native', 'youtube.js'),
   `import { httpFetch } from './http.js';\n\n${youtube}`,
@@ -72,85 +42,28 @@ await writeFile(
 );
 
 /* ------------------------------------------------------------------ */
-/* app.js: deep links, Android back, always-on debug handle            */
+/* index.html: phone viewport, CSP, native shim before the app bundle  */
 /* ------------------------------------------------------------------ */
 
-let app = await readFile(path.join(wwwDir, 'app.js'), 'utf8');
+let html = await readFile(path.join(wwwDir, 'index.html'), 'utf8');
 
-if (!app.includes('syncbeat:join')) {
-  app += `
+html = html.replace(
+  '<meta name="viewport" content="width=device-width, initial-scale=1" />',
+  `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#101110" />`
+);
 
-/* ----------------------------------------------------------------
-   Android shell glue
-   ---------------------------------------------------------------- */
+html = html.replace(
+  "connect-src 'self' https:;",
+  "connect-src 'self' https: wss: ws:;"
+);
 
-window.__syncbeat = { state, player, navigate, ctx, store };
-
-function androidRoomCode(raw) {
-  const text = String(raw || '').trim();
-  if (!text) return '';
-  let code = '';
-  try {
-    const url = new URL(text);
-    code = url.searchParams.get('room') || '';
-    if (!code) {
-      const segments = url.pathname.split('/').filter(Boolean);
-      code = segments.pop() || '';
-    }
-    if (!code && /^[a-z0-9]{4,8}$/i.test(url.hostname)) code = url.hostname;
-  } catch {
-    code = text;
-  }
-  return code.replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase();
+if (!html.includes('native/shim.js')) {
+  const shimTag = '    <script type="module" src="native/shim.js"></script>\n';
+  const index = html.indexOf('<script type="module"');
+  html = index >= 0 ? `${html.slice(0, index)}${shimTag}${html.slice(index)}` : html.replace('</head>', `${shimTag}</head>`);
 }
 
-function androidHandleJoin(raw) {
-  const target = String(raw || '').trim();
-  if (!target) return;
-  const current = activeRoom();
-  // Opening your own invite must not tear down the room you are hosting.
-  if (current && androidRoomCode(target) === String(current.code || '').toUpperCase()) {
-    state.pendingJoin = null;
-    if (state.view !== 'room') navigate('room');
-    return;
-  }
-  joinRoom(target);
-}
-
-window.addEventListener('syncbeat:join', (event) => {
-  androidHandleJoin(event.detail?.url || event.detail?.code || '');
-});
-
-window.addEventListener('syncbeat:back', () => {
-  if (modalStack.length) {
-    closeModal();
-    return;
-  }
-  if (state.drawerOpen) {
-    setDrawer(false);
-    return;
-  }
-  if (state.view !== 'home') {
-    navigate('home');
-    return;
-  }
-  api.window.minimize();
-});
-
-api.consumeLaunchUrl?.()
-  .then((url) => {
-    if (url) {
-      androidHandleJoin(url);
-      return;
-    }
-    // Android may have reloaded the WebView while the app was frozen. Pick
-    // the listening room back up instead of dropping the user on the home tab.
-    api.room.resume?.().catch(() => {});
-  })
-  .catch(() => {});
-`;
-}
-
-await writeFile(path.join(wwwDir, 'app.js'), app, 'utf8');
+await writeFile(path.join(wwwDir, 'index.html'), html, 'utf8');
 
 console.log(`syncBeat mobile web bundle ready: ${wwwDir}`);

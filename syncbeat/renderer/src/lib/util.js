@@ -1,39 +1,7 @@
-export const $ = (selector, root = document) => root.querySelector(selector);
-export const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-
-export function icon(name, className = '') {
-  return `<svg class="ic ${className}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-}
-
-export function esc(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (character) => {
-    switch (character) {
-      case '&':
-        return '&amp;';
-      case '<':
-        return '&lt;';
-      case '>':
-        return '&gt;';
-      case '"':
-        return '&quot;';
-      default:
-        return '&#39;';
-    }
-  });
-}
-
 export function art(track) {
   const raw = String(track?.thumbnail || '');
   if (/^https:\/\//.test(raw)) return raw;
   return track?.id ? `https://i.ytimg.com/vi/${encodeURIComponent(track.id)}/hqdefault.jpg` : '';
-}
-
-export function artwork(track, className = '') {
-  const source = art(track);
-  if (!source) {
-    return `<div class="art ${className} art-fallback">${icon('music')}</div>`;
-  }
-  return `<img class="art ${className}" src="${esc(source)}" alt="" draggable="false" />`;
 }
 
 export function fmtTime(seconds) {
@@ -41,7 +9,9 @@ export function fmtTime(seconds) {
   const hours = Math.floor(value / 3600);
   const minutes = Math.floor((value % 3600) / 60);
   const secs = value % 60;
-  if (hours > 0) return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  if (hours > 0) {
+    return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
   return `${minutes}:${String(secs).padStart(2, '0')}`;
 }
 
@@ -61,33 +31,19 @@ export function initials(name) {
     .join('');
 }
 
-const AVATAR_GRADIENTS = ['#ff7a5c', '#0ea394', '#3f9dff', '#ffb43f', '#c9553c', '#4f8f83'];
+const AVATAR_COLORS = ['#A5C45A', '#6E9C8F', '#B58C63', '#7C8FB8', '#B27A72', '#8A9F5E'];
 
-export function avatarGradient(seed) {
+export function avatarColor(seed) {
   const text = String(seed || '');
   let hash = 0;
   for (let index = 0; index < text.length; index += 1) {
     hash = (hash * 31 + text.charCodeAt(index)) >>> 0;
   }
-  return AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length];
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 }
 
 export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
-}
-
-export function debounce(fn, wait = 200) {
-  let timer = null;
-  const wrapped = (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), wait);
-  };
-  wrapped.cancel = () => clearTimeout(timer);
-  return wrapped;
-}
-
-export function uid(prefix = 'id') {
-  return `${prefix}_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
 }
 
 export function plural(count, word, pluralWord = `${word}s`) {
@@ -108,10 +64,6 @@ export function isTypingTarget(target) {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
-/**
- * True for loopback / LAN room-server URLs stored by older builds. Those can
- * only be reached from the same network, so syncBeat Cloud replaces them.
- */
 export function isPrivateServerUrl(value) {
   const raw = String(value || '').trim();
   if (!raw) return false;
@@ -135,49 +87,88 @@ export function isPrivateServerUrl(value) {
   return false;
 }
 
+export function parseJoinTarget(raw) {
+  const text = String(raw || '').trim();
+  let code = text;
+  let server = '';
+  try {
+    const url = new URL(text);
+    if (['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol)) {
+      const secure = url.protocol === 'https:' || url.protocol === 'wss:';
+      server = `${secure ? 'https:' : 'http:'}//${url.host}`;
+      code = url.searchParams.get('room') || '';
+    }
+  } catch {
+    const match = text.match(/[?&]room=([^&\s]+)/i);
+    if (match) code = decodeURIComponent(match[1]);
+  }
+  return { code: cleanCodeInput(code), server: server.replace(/\/$/, '') };
+}
+
+export function cleanCodeInput(raw) {
+  let value = String(raw || '').trim();
+  if (!value) return '';
+  const match = value.match(/[?&]room=([^&\s]+)/i);
+  if (match) value = decodeURIComponent(match[1]);
+  value = value.replace(/\s+/g, '');
+  const direct = value.match(/^[a-zA-Z0-9]{4,8}$/);
+  if (direct) return direct[0].toUpperCase();
+  return value.slice(0, 8).toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
 export function moodPalettes() {
   return [
     {
       query: 'late night r&b mix',
       title: 'After hours',
       subtitle: 'Slow burns, low light',
-      className: 'mood-amber',
-      glyph: 'moon',
+      tone: 'amber',
+      icon: 'moon',
     },
     {
       query: 'lo-fi beats to study to',
       title: 'Deep focus',
       subtitle: 'Lo-fi, no vocals',
-      className: 'mood-sage',
-      glyph: 'disc',
+      tone: 'sage',
+      icon: 'disc',
     },
     {
       query: 'workout motivation music',
       title: 'Full send',
       subtitle: 'Fast, loud, relentless',
-      className: 'mood-clay',
-      glyph: 'bolt',
+      tone: 'clay',
+      icon: 'bolt',
     },
     {
       query: 'indie chill playlist',
       title: 'Indie dusk',
       subtitle: 'Guitars with air in them',
-      className: 'mood-sky',
-      glyph: 'radio',
+      tone: 'sky',
+      icon: 'radio',
     },
     {
       query: 'punjabi hits 2025',
       title: 'Desi heat',
       subtitle: 'Punjabi and Bollywood',
-      className: 'mood-olive',
-      glyph: 'music',
+      tone: 'olive',
+      icon: 'music',
     },
     {
       query: '2000s pop hits',
       title: 'Y2K replay',
       subtitle: 'The singles, untouched',
-      className: 'mood-ink',
-      glyph: 'headphones',
+      tone: 'ink',
+      icon: 'headphones',
     },
   ];
 }
+
+export const TRENDING = [
+  'Blinding Lights',
+  'Arijit Singh',
+  'lo-fi beats',
+  'Arctic Monkeys',
+  'Punjabi hits',
+  'Taylor Swift',
+  'Daft Punk',
+];

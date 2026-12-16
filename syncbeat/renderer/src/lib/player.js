@@ -3,8 +3,6 @@
  * Streams come from the app's loopback proxy, so seeking, CORS and the
  * Web Audio analyser all work without special cases.
  */
-import { API_BASE } from './config.js';
-
 const MAX_RECOVERIES = 8;
 const STALL_MS = 12000;
 const BUFFERED_STALL_MS = 25000;
@@ -104,6 +102,14 @@ export class Player {
     return !this.audio.paused && !this.audio.ended;
   }
 
+  get volume() {
+    return this.audio.volume;
+  }
+
+  get muted() {
+    return this.audio.muted;
+  }
+
   get buffered() {
     return this.audio.readyState < 3;
   }
@@ -147,6 +153,14 @@ export class Player {
     }
   }
 
+  streamUrl(path) {
+    const base =
+      typeof window !== 'undefined' && typeof window.SYNCBEAT_STREAM_BASE === 'string'
+        ? window.SYNCBEAT_STREAM_BASE.replace(/\/+$/, '')
+        : '';
+    return `${base}${path}`;
+  }
+
   load(track, { startAt = 0, autoplay = true, source = 'solo' } = {}) {
     if (!track?.id) return;
     const token = ++this.generation;
@@ -159,7 +173,7 @@ export class Player {
     this.lastResumeAt = 0;
     this.resetRecovery();
     this.emit('loading', true);
-    this.audio.src = `${API_BASE}/api/stream/${encodeURIComponent(track.id)}`;
+    this.audio.src = this.streamUrl(`/api/stream/${encodeURIComponent(track.id)}`);
     this.audio.load();
     this.emit('track', { track, source, token });
   }
@@ -275,7 +289,7 @@ export class Player {
         // After the first failed attempt, ask the server to stream the song
         // instead of replaying a downloaded file that may be damaged.
         const bypass = this.recoveries >= 2 ? '&stream=1' : '';
-        this.audio.src = `${API_BASE}/api/stream/${encodeURIComponent(trackId)}?retry=${Date.now()}${bypass}`;
+        this.audio.src = this.streamUrl(`/api/stream/${encodeURIComponent(trackId)}?retry=${Date.now()}${bypass}`);
         this.audio.load();
       } catch {
         /* the next error or watchdog tick will retry */

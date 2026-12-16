@@ -4,6 +4,7 @@ const KEY = 'syncbeat:v2';
 
 const DEFAULTS = {
   name: '',
+  theme: 'dark',
   accent: 'ember',
   volume: 0.8,
   muted: false,
@@ -30,8 +31,8 @@ function normalize(raw) {
     if (Object.prototype.hasOwnProperty.call(source, key)) data[key] = source[key];
   }
 
-  delete data.recentRooms;
   data.name = typeof data.name === 'string' ? data.name.slice(0, 24) : '';
+  data.theme = ['dark', 'light', 'system'].includes(data.theme) ? data.theme : 'dark';
   data.accent = ['ember', 'cobalt', 'moss'].includes(data.accent) ? data.accent : 'ember';
   data.favorites = Array.isArray(data.favorites) ? data.favorites : [];
   data.history = Array.isArray(data.history) ? data.history : [];
@@ -65,6 +66,29 @@ function persistBridge() {
 class Store {
   constructor() {
     this.data = load();
+    this.version = 0;
+    this.listeners = new Set();
+    this.subscribe = this.subscribe.bind(this);
+    this.getVersion = this.getVersion.bind(this);
+  }
+
+  subscribe(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  getVersion() {
+    return this.version;
+  }
+
+  notify() {
+    for (const listener of this.listeners) {
+      try {
+        listener();
+      } catch {
+        /* ignore listener errors */
+      }
+    }
   }
 
   /**
@@ -93,6 +117,7 @@ class Store {
 
   save() {
     this.data.savedAt = Date.now();
+    this.version += 1;
 
     try {
       localStorage.setItem(KEY, JSON.stringify(this.data));
@@ -104,6 +129,7 @@ class Store {
     if (bridge?.set) {
       Promise.resolve(bridge.set({ ...this.data })).catch(() => {});
     }
+    this.notify();
   }
 
   set(patch) {
@@ -142,7 +168,7 @@ class Store {
     this.save();
   }
 
-  /* ---- listening receipts ---- */
+  /* ---- listening stats ---- */
 
   recordListening(entry) {
     applyListening(this.data.listening, entry);
@@ -181,6 +207,16 @@ class Store {
 
   playlist(id) {
     return this.data.playlists.find((item) => item.id === id) || null;
+  }
+
+  renamePlaylist(id, name) {
+    const playlist = this.playlist(id);
+    if (!playlist) return null;
+    const clean = String(name || '').trim().slice(0, 40);
+    if (!clean) return null;
+    playlist.name = clean;
+    this.save();
+    return playlist;
   }
 
   deletePlaylist(id) {

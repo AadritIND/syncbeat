@@ -25,12 +25,17 @@ const { DEFAULT_ROOM_SERVER, isPrivateServerUrl, resolveRoomServer } = require('
 const IS_DEV = !app.isPackaged;
 const IS_MAC = process.platform === 'darwin';
 const SRC_DIR = path.join(__dirname, '..', 'src');
+const UI_DIST_DIR = path.join(__dirname, '..', 'ui-dist');
+const UI_DIR = fs.existsSync(path.join(UI_DIST_DIR, 'index.html')) ? UI_DIST_DIR : SRC_DIR;
 const ASSETS_DIR = path.join(__dirname, '..', 'assets');
 const ICON_PATH = path.join(ASSETS_DIR, 'icon.png');
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (process.platform === 'win32') app.setAppUserModelId('com.syncbeat.app');
 app.setName('syncBeat');
+if (process.env.SYNCBEAT_USER_DATA) {
+  app.setPath('userData', path.resolve(process.env.SYNCBEAT_USER_DATA));
+}
 
 let mainWindow = null;
 let roomClient = null;
@@ -99,7 +104,7 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-function serveStatic(req, res, pathname, baseDir = SRC_DIR) {
+function serveStatic(req, res, pathname, baseDir = UI_DIR) {
   let relative = decodeURIComponent(pathname);
   if (relative === '/' || !relative) relative = '/index.html';
   const resolved = path.normalize(path.join(baseDir, relative));
@@ -594,6 +599,45 @@ async function runCapture(view) {
   app.quit();
 }
 
+/** Redesigned UI shot harness: runs a local script against window.__syncbeat, then saves a PNG. */
+async function runShot() {
+  const target = process.env.SYNCBEAT_SHOT;
+  const waitMs = Number(process.env.SYNCBEAT_SHOT_WAIT || 900);
+  try {
+    await wait(Number(process.env.SYNCBEAT_SHOT_BOOT || 2000));
+    // Show without focus so rAF, in-view observers, and media behave like a real session.
+    if (!mainWindow.isVisible()) {
+      mainWindow.showInactive();
+      await wait(300);
+    }
+    let script = process.env.SYNCBEAT_SHOT_JS || '';
+    if (process.env.SYNCBEAT_SHOT_JS_FILE) {
+      script = fs.readFileSync(process.env.SYNCBEAT_SHOT_JS_FILE, 'utf8');
+    }
+    if (script.trim()) {
+      const prelude = process.env.SYNCBEAT_SHOT_CODE
+        ? `const SHOT_CODE = ${JSON.stringify(process.env.SYNCBEAT_SHOT_CODE)};\n`
+        : '';
+      const result = await mainWindow.webContents.executeJavaScript(`(async () => {\n${prelude}${script}\n})()`);
+      if (result !== undefined) console.log('SHOT_RESULT', JSON.stringify(result));
+    }
+    await wait(waitMs);
+    if (!mainWindow.isVisible()) {
+      mainWindow.showInactive();
+      await wait(350);
+    }
+    mainWindow.webContents.invalidate();
+    await wait(250);
+    const image = await mainWindow.webContents.capturePage();
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, image.toPNG());
+    console.log('Saved capture:', target);
+  } catch (error) {
+    console.error('Shot failed:', error);
+  }
+  app.quit();
+}
+
 function createWindow() {
   const saved = readStore().window || {};
   const captureSize = /^(\d+)x(\d+)$/.exec(String(process.env.SYNCBEAT_CAPTURE_SIZE || ''));
@@ -609,15 +653,15 @@ function createWindow() {
     ...bounds,
     x: Number.isFinite(saved.x) ? saved.x : undefined,
     y: Number.isFinite(saved.y) ? saved.y : undefined,
-    minWidth: 1080,
-    minHeight: 700,
+    minWidth: captureSize ? 320 : 1000,
+    minHeight: captureSize ? 480 : 640,
     show: false,
     paintWhenInitiallyHidden: true,
     frame: IS_MAC,
     ...(IS_MAC
       ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 22 } }
       : {}),
-    backgroundColor: '#080a12',
+    backgroundColor: '#101110',
     title: 'syncBeat',
     icon: fs.existsSync(ICON_PATH) ? nativeImage.createFromPath(ICON_PATH) : undefined,
     webPreferences: {
@@ -631,12 +675,12 @@ function createWindow() {
     },
   });
 
-  const debugMode = Boolean(process.env.SYNCBEAT_CAPTURE || process.env.SYNCBEAT_DEBUG);
+  const debugMode = Boolean(process.env.SYNCBEAT_CAPTURE || process.env.SYNCBEAT_SHOT || process.env.SYNCBEAT_DEBUG);
   mainWindow.loadURL(`${appOrigin}/index.html${debugMode ? '?debug=1' : ''}`);
 
   mainWindow.once('ready-to-show', () => {
     // Capture runs stay hidden so verification never interrupts the desktop.
-    if (!process.env.SYNCBEAT_CAPTURE) {
+    if (!process.env.SYNCBEAT_CAPTURE && !process.env.SYNCBEAT_SHOT) {
       mainWindow.show();
       if (saved.maximized) mainWindow.maximize();
     }
@@ -645,6 +689,11 @@ function createWindow() {
       // Capture runs are invisible harnesses; never let them play audio either.
       mainWindow.webContents.setAudioMuted(true);
       runCapture(process.env.SYNCBEAT_CAPTURE_VIEW || 'home');
+    }
+
+    if (process.env.SYNCBEAT_SHOT) {
+      mainWindow.webContents.setAudioMuted(true);
+      runShot();
     }
   });
 

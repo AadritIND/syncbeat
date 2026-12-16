@@ -23,10 +23,10 @@ public class MainActivity extends BridgeActivity {
 
         WindowInsetsControllerCompat controller =
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        controller.setAppearanceLightStatusBars(true);
-        controller.setAppearanceLightNavigationBars(true);
-        getWindow().setStatusBarColor(Color.parseColor("#FFFBF5"));
-        getWindow().setNavigationBarColor(Color.parseColor("#FFFDF9"));
+        controller.setAppearanceLightStatusBars(false);
+        controller.setAppearanceLightNavigationBars(false);
+        getWindow().setStatusBarColor(Color.parseColor("#101110"));
+        getWindow().setNavigationBarColor(Color.parseColor("#131513"));
         if (Build.VERSION.SDK_INT >= 29) {
             getWindow().setNavigationBarContrastEnforced(false);
             getWindow().setStatusBarContrastEnforced(false);

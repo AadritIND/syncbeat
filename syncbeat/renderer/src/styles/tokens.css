@@ -1,0 +1,177 @@
+/* ==========================================================================
+   SyncBeat design tokens
+   Ink + ivory, restrained chartreuse. Every colour is a CSS variable so both
+   themes stay in step.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Sora';
+  src: url('/assets/fonts/sora-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/assets/fonts/jakarta-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('/assets/fonts/dm-mono-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #101110;
+  --sidebar: #151715;
+  --surface: #1c1f1c;
+  --surface-2: #242824;
+  --surface-3: #2c312b;
+  --elevated: #242824;
+  --topbar-bg: #101110;
+  --player-bg: #131513;
+
+  /* Type */
+  --text: #f4f3ed;
+  --text-2: #d3d5cc;
+  --muted: #a4a79f;
+  --dim: #7e8279;
+
+  /* Lines + interaction */
+  --line: #30342e;
+  --line-2: #3d423a;
+  --line-3: #4c5248;
+  --line-soft: rgba(244, 243, 237, 0.055);
+  --hover: rgba(244, 243, 237, 0.055);
+  --active: rgba(244, 243, 237, 0.09);
+
+  /* Accent */
+  --accent: #c5e86c;
+  --accent-rgb: 197, 232, 108;
+  --accent-hover: #d4f183;
+  --accent-ink: #14180c;
+  --accent-text: #c5e86c;
+  --accent-soft: rgba(197, 232, 108, 0.11);
+  --accent-line: rgba(197, 232, 108, 0.34);
+
+  /* Status */
+  --danger: #f07c6e;
+  --danger-fill: #c95246;
+  --danger-rgb: 240, 124, 110;
+  --danger-soft: rgba(240, 124, 110, 0.11);
+  --warn: #e6b860;
+  --warn-soft: rgba(230, 184, 96, 0.11);
+
+  /* Depths */
+  --overlay: rgba(5, 6, 5, 0.68);
+  --shadow-pop: 0 22px 54px rgba(0, 0, 0, 0.52);
+  --shadow-soft: 0 10px 24px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.32);
+  --scrollbar: #3a3f37;
+
+  /* Mood tones (muted, never neon) */
+  --tone-amber: #c9975f;
+  --tone-sage: #84a377;
+  --tone-clay: #c88068;
+  --tone-sky: #7e97b2;
+  --tone-olive: #a6b65e;
+  --tone-ink: #989d93;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f5f4ef;
+  --sidebar: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #ecebe5;
+  --surface-3: #e2e1da;
+  --elevated: #ffffff;
+  --topbar-bg: #f5f4ef;
+  --player-bg: #ffffff;
+
+  /* Type */
+  --text: #171916;
+  --text-2: #3c3f39;
+  --muted: #6b6e67;
+  --dim: #8b8e86;
+
+  /* Lines + interaction */
+  --line: #e5e4dd;
+  --line-2: #d3d2c9;
+  --line-3: #bfbeb4;
+  --line-soft: rgba(23, 25, 22, 0.05);
+  --hover: rgba(23, 25, 22, 0.045);
+  --active: rgba(23, 25, 22, 0.075);
+
+  /* Accent */
+  --accent: #819f36;
+  --accent-rgb: 129, 159, 54;
+  --accent-hover: #8fae40;
+  --accent-ink: #12160a;
+  --accent-text: #5d7822;
+  --accent-soft: rgba(129, 159, 54, 0.12);
+  --accent-line: rgba(129, 159, 54, 0.4);
+
+  /* Status */
+  --danger: #b94336;
+  --danger-fill: #b94336;
+  --danger-rgb: 185, 67, 54;
+  --danger-soft: rgba(185, 67, 54, 0.09);
+  --warn: #8f6215;
+  --warn-soft: rgba(143, 98, 21, 0.1);
+
+  /* Depths */
+  --overlay: rgba(23, 25, 22, 0.42);
+  --shadow-pop: 0 22px 50px rgba(23, 25, 22, 0.17);
+  --shadow-soft: 0 8px 22px rgba(23, 25, 22, 0.08);
+  --shadow-card: 0 18px 40px rgba(23, 25, 22, 0.14);
+  --scrollbar: #c7c6bd;
+
+  /* Mood tones */
+  --tone-amber: #a8763c;
+  --tone-sage: #5f7f55;
+  --tone-clay: #a45f48;
+  --tone-sky: #587391;
+  --tone-olive: #7a8c33;
+  --tone-ink: #6e736a;
+}
+
+:root {
+  /* Geometry */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 999px;
+
+  /* Layout metrics */
+  --topbar-h: 52px;
+  --player-h: 84px;
+  --sidebar-w: 236px;
+  --sidebar-w-collapsed: 64px;
+  --content-max: 1400px;
+
+  /* Typography */
+  --font-ui: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Sora', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', 'Cascadia Mono', Consolas, monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+}

@@ -6,7 +6,7 @@
     <title>What's new — syncBeat</title>
     <meta
       name="description"
-      content="New in syncBeat 2.2.3: the queue never stops, the stream recovers, the Mac build is here and the web app is live. Read the release notes."
+      content="New in syncBeat 2.3.0: a complete redesign on Windows, macOS, Android and the web, plus playlist rename. Read the release notes."
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://syncbeatt.vercel.app/whats-new.html" />
@@ -27,7 +27,7 @@
     <meta property="og:site_name" content="syncBeat" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="What's new — syncBeat" />
-    <meta property="og:description" content="The queue never stops, the stream recovers, the Mac build is here and the web app is live. Read the syncBeat 2.2.3 release notes." />
+    <meta property="og:description" content="A complete redesign on Windows, macOS, Android and the web, plus playlist rename. Read the syncBeat 2.3.0 release notes." />
     <meta property="og:url" content="https://syncbeatt.vercel.app/whats-new.html" />
     <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -35,7 +35,7 @@
     <meta property="og:image:alt" content="syncBeat — room sync song player for Windows, Mac and Android" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="What's new — syncBeat" />
-    <meta name="twitter:description" content="The queue never stops, the stream recovers, the Mac build is here and the web app is live." />
+    <meta name="twitter:description" content="A complete redesign on Windows, macOS, Android and the web, plus playlist rename." />
     <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
 
     <script type="application/ld+json">
@@ -47,15 +47,15 @@
             "@id": "https://syncbeatt.vercel.app/whats-new.html#webpage",
             "url": "https://syncbeatt.vercel.app/whats-new.html",
             "name": "What's new — syncBeat",
-            "description": "New in syncBeat 2.2.3: the queue never stops, the stream recovers, the Mac build is here and the web app is live.",
+            "description": "New in syncBeat 2.3.0: a complete redesign on Windows, macOS, Android and the web, plus playlist rename.",
             "isPartOf": {
               "@type": "WebSite",
               "name": "syncBeat",
               "url": "https://syncbeatt.vercel.app/"
             },
             "inLanguage": "en",
-            "datePublished": "2026-12-15",
-            "dateModified": "2026-12-15",
+            "datePublished": "2026-12-16",
+            "dateModified": "2026-12-16",
             "breadcrumb": { "@id": "https://syncbeatt.vercel.app/whats-new.html#breadcrumb" }
           },
           {
@@ -104,12 +104,12 @@
           </div>
           <h1 class="legal-title">New in <em>syncBeat.</em></h1>
           <p class="legal-sub">
-            The latest release is 2.2.3. The queue keeps moving after the last song, a stalled
-            stream retries instead of giving up, the Mac build is out of pre-release, and the web
-            app is live in the browser.
+            The latest release is 2.3.0. A complete redesign lands on Windows, macOS, Android
+            and the web: new navigation, a new player, dark and light themes, and playlist
+            rename. Every feature you already use is still here.
           </p>
           <div class="legal-meta">
-            <span>Updated 15 December 2026</span>
+            <span>Updated 16 December 2026</span>
             <span>3 min read</span>
             <span>Free · no account</span>
           </div>
@@ -119,34 +119,31 @@
       <div class="shell legal-body">
         <aside class="legal-toc" aria-label="On this page">
           <span class="mono">ON THIS PAGE</span>
-          <a href="#v223">01 · 2.2.3</a>
-          <a href="#queue">02 · The queue fix</a>
-          <a href="#mac">03 · Mac build</a>
-          <a href="#web">04 · Web app</a>
+          <a href="#v230">01 · 2.3.0</a>
+          <a href="#design">02 · The redesign</a>
+          <a href="#devices">03 · Every device</a>
+          <a href="#rename">04 · Rename playlists</a>
           <a href="#earlier">05 · Earlier releases</a>
           <a href="#download">06 · Download</a>
         </aside>
 
         <div class="legal-main">
-          <section class="legal-section" id="v223">
-            <h2><span>01</span> 2.2.3 — the queue never stops</h2>
+          <section class="legal-section" id="v230">
+            <h2><span>01</span> 2.3.0 — a whole new look</h2>
             <p>
-              Version 2.2.3 fixes the silence at the end of a queue. When the last queued song
-              finished, the radio could stop instead of loading the next track. The queue now
-              appends new tracks in place, and the radio starts at the first new track.
+              Version 2.3.0 replaces the interface across the whole app. The sidebar, top bar,
+              player, queue and every page are rebuilt with a calmer layout, clearer type and
+              less clutter. Search, rooms, playlists, liked songs, listening stats and offline
+              songs all work as before.
             </p>
             <p>
-              The player also retries a stalled stream more slowly after several quick failures.
-              It no longer gives up after the first few attempts. If the network drops for a
-              moment, the room waits and tries again.
+              The new UI ships at the same time on Windows, macOS, Android and the web app.
+              Android and the browser get a phone layout with a slide-out navigation drawer and
+              a compact player, while desktop keeps the full sidebar and keyboard shortcuts.
             </p>
             <p>
-              The Mac build is out of pre-release. The universal DMG runs on Apple silicon and
-              Intel Macs, with the same rooms, queue and PIN gate as the Windows app.
-            </p>
-            <p>
-              The web app is rebuilt and deployed. Open <a href="/app/">/app/</a> in a browser and
-              you can host or join a room without installing anything.
+              Playlists can now be renamed. Use the Rename button on a playlist page or the
+              Rename item in the card menu.
             </p>
             <div class="callout">
               <span>UPDATE INSIDE THE APP</span>
@@ -157,70 +154,70 @@
             </div>
           </section>
 
-          <section class="legal-section" id="queue">
-            <h2><span>02</span> The queue fix, in plain terms</h2>
+          <section class="legal-section" id="design">
+            <h2><span>02</span> The redesign, in plain terms</h2>
             <p>
-              A radio queue is never truly empty. When the last song ends, the app asks the
-              service for more tracks. Before 2.2.3, the new tracks could replace the queue
-              instead of extending it, so the player had nothing to start. The room went quiet.
+              The app now has a dark, light and system theme. The sidebar groups navigation into
+              Main, Personal and Social, and the top bar shows the current page and quick actions.
+              The player stays at the bottom with artwork, seek, queue and volume controls.
             </p>
             <ul>
-              <li><strong>What changed</strong> — new radio tracks append to the queue in place.</li>
-              <li><strong>What you see</strong> — the last song ends, the next track starts, no silence.</li>
-              <li><strong>What to do</strong> — update to 2.2.3. The app checks on launch.</li>
+              <li><strong>What changed</strong> — new navigation, player, queue, modals and page layouts.</li>
+              <li><strong>What you see</strong> — the same features in a cleaner, faster-feeling shell.</li>
+              <li><strong>What to do</strong> — update to 2.3.0. Pick a theme in Preferences if you want to change the default.</li>
             </ul>
             <p>
-              The fix is in the desktop app, the Android app and the web app. A room that is
-              already open keeps its queue; the next track loads from the same room state.
+              The redesign is in the desktop app, the Android app and the web app. Your library,
+              playlists and settings stay where they were.
             </p>
           </section>
 
-          <section class="legal-section" id="mac">
-            <h2><span>03</span> A Mac build</h2>
+          <section class="legal-section" id="devices">
+            <h2><span>03</span> Every device, one UI</h2>
             <p>
-              syncBeat now runs on macOS 11 or newer, on both Apple silicon and Intel Macs. The
-              DMG is universal, so one download covers both. Drag the app into Applications and
-              open it.
+              Windows, macOS, Android and the web app now share the same React interface. On a
+              phone, the sidebar becomes a slide-out drawer, cards stack in one column and the
+              player shrinks to fit. On desktop, the full sidebar, window controls and keyboard
+              shortcuts remain.
             </p>
             <p>
-              The build is unsigned, so macOS warns on the first open. Right-click the app and
-              choose <em>Open</em>. If macOS says the app is damaged, the install guide has the
-              one-line fix.
-            </p>
-            <a class="link-arrow" href="mac-install.html">Read the Mac install guide <span aria-hidden="true">→</span></a>
-          </section>
-
-          <section class="legal-section" id="web">
-            <h2><span>04</span> Play in the browser</h2>
-            <p>
-              The web app is the same room in a tab. Open it on a computer that cannot install
-              the desktop app, or send the link to a friend who wants to join without a download.
-              The six-character code, the queue and the room clock all work the same way.
-            </p>
-            <p>
-              The web app needs a modern browser and an internet connection. Offline songs are
-              available in the Windows and Android apps, not in the browser.
+              Android uses the same screens with native playback and background audio. The web
+              app opens at <a href="/app/">/app/</a> with no install and no account.
             </p>
             <a class="link-arrow" href="/app/" target="_blank" rel="noopener">Open the web app <span aria-hidden="true">→</span></a>
+          </section>
+
+          <section class="legal-section" id="rename">
+            <h2><span>04</span> Rename playlists</h2>
+            <p>
+              Open a playlist and press <em>Rename</em>, or use the menu on a playlist card.
+              Type the new name and save. The name updates on the card, the playlist page and
+              everywhere the playlist appears.
+            </p>
+            <p>
+              An empty name is rejected, so a playlist always keeps a label. Renaming works on
+              Windows, macOS, Android and the web app.
+            </p>
           </section>
 
           <section class="legal-section" id="earlier">
             <h2><span>05</span> Earlier releases</h2>
             <p>
-              These changes are included in 2.2.3 and are still new to many rooms.
+              These changes are included in 2.3.0 and are still new to many rooms.
             </p>
             <ul>
+              <li><strong>2.2.3</strong> — the queue keeps moving after the last song, and a stalled stream retries.</li>
+              <li><strong>2.2 line</strong> — the Mac build, the web app, in-app updates on Windows and Android, and a signed Android APK.</li>
               <li><strong>2.1.8</strong> — offline songs on Windows and Android, saved in app-private storage.</li>
-              <li><strong>2.2 line</strong> — in-app updates on Windows and Android, and a signed Android APK.</li>
             </ul>
             <div class="guide-links">
               <a class="guide-link" href="features.html">
                 <span>FEATURES</span>
                 <b>Every feature, on one page</b>
-                <em>The room clock, the shared queue, PIN rooms and the local library.</em>
+                <em>Rooms, sync, queue, playlists, offline songs and more.</em>
               </a>
               <a class="guide-link" href="mac-install.html">
-                <span>MAC</span>
+                <span>MAC GUIDE</span>
                 <b>Install on macOS</b>
                 <em>Requirements, the first open and the damaged-app fix.</em>
               </a>
@@ -233,7 +230,7 @@
           </section>
 
           <section class="legal-end" id="download">
-            <h2><span>06</span> Try 2.2.3</h2>
+            <h2><span>06</span> Try 2.3.0</h2>
             <p>
               Download the Windows installer, the Mac DMG or the Android APK. Or open the web app
               and start a room without installing anything.

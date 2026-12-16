@@ -1,0 +1,149 @@
+/* ==========================================================================
+   App shell layout
+   ========================================================================== */
+
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr) var(--player-h);
+  grid-template-areas:
+    'topbar topbar'
+    'sidebar content'
+    'player player';
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+  transition: grid-template-columns 0.24s var(--ease);
+}
+
+.app-shell.is-sidebar-collapsed {
+  --sidebar-w: var(--sidebar-w-collapsed);
+}
+
+/* Top bar */
+.topbar {
+  grid-area: topbar;
+  position: relative;
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--topbar-h);
+  padding: 0 0 0 14px;
+  background: var(--topbar-bg);
+  border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag;
+}
+
+.topbar button,
+.topbar form,
+.topbar input,
+.topbar .theme-toggle {
+  -webkit-app-region: no-drag;
+}
+
+.topbar-drag {
+  flex: 1;
+  min-width: 16px;
+  align-self: stretch;
+  -webkit-app-region: drag;
+}
+
+/* Sidebar */
+.sidebar {
+  grid-area: sidebar;
+  position: relative;
+  z-index: 24;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  background: var(--sidebar);
+  border-right: 1px solid var(--line);
+}
+
+.sidebar-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 10px 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.sidebar.is-collapsed .sidebar-scroll {
+  overflow: visible;
+  padding: 12px 8px 10px;
+}
+
+/* Scrollable content area */
+.content-scroll {
+  grid-area: content;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.page-transition {
+  min-height: 100%;
+}
+
+.page {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 26px 32px 46px;
+}
+
+/* Persistent player */
+.playerbar {
+  grid-area: player;
+  position: relative;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: minmax(190px, 0.95fr) minmax(340px, 1.35fr) minmax(230px, 0.9fr);
+  align-items: center;
+  gap: 20px;
+  height: var(--player-h);
+  padding: 0 18px;
+  background: var(--player-bg);
+  border-top: 1px solid var(--line);
+}
+
+/* Responsive density for smaller desktop windows */
+@media (max-width: 1260px) {
+  .app-shell {
+    --sidebar-w: 218px;
+  }
+
+  .page {
+    padding: 22px 24px 40px;
+  }
+
+  .playerbar {
+    grid-template-columns: minmax(170px, 0.8fr) minmax(300px, 1.25fr) auto;
+    gap: 14px;
+    padding: 0 14px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .app-shell {
+    --sidebar-w: 204px;
+  }
+
+  .topbar {
+    gap: 8px;
+    padding-left: 12px;
+  }
+
+  .page {
+    padding: 20px 20px 36px;
+  }
+}

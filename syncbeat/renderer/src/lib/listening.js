@@ -206,8 +206,14 @@ export function statsFor(data, scope = 'month', now = new Date()) {
   const listening = normalizeListening(data);
   const today = dayKey(now);
   const month = today.slice(0, 7);
+  const cutoff = (days) => dayKey(new Date(now.getTime() - (days - 1) * 86_400_000));
   const keys = Object.keys(listening.days)
-    .filter((key) => (scope === 'today' ? key === today : key.startsWith(month)))
+    .filter((key) => {
+      if (scope === 'today') return key === today;
+      if (scope === 'week') return key >= cutoff(7) && key <= today;
+      if (scope === '30d') return key >= cutoff(30) && key <= today;
+      return key.startsWith(month);
+    })
     .sort();
 
   const artists = {};
@@ -277,8 +283,8 @@ export function statsFor(data, scope = 'month', now = new Date()) {
     uniqueArtists,
     topArtist,
     topSong,
-    topArtists: topByMs(artists, 3),
-    topSongs: topByMs(songs, 3),
+    topArtists: topByMs(artists, 5),
+    topSongs: topByMs(songs, 5),
     hours,
     peakHour,
     peakStart,

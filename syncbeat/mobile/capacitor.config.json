@@ -2,7 +2,7 @@
   "appId": "com.syncbeat.app",
   "appName": "syncBeat",
   "webDir": "www",
-  "backgroundColor": "#f6efe4",
+  "backgroundColor": "#101110",
   "android": {
     "allowMixedContent": true,
     "captureInput": true,
