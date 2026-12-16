@@ -5,6 +5,7 @@ import { AppContext } from './lib/AppContext.jsx';
 import TopBar from './components/TopBar.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import MusicPlayer from './components/MusicPlayer.jsx';
+import MobileTabs from './components/MobileTabs.jsx';
 import QueuePanel from './components/QueuePanel.jsx';
 import ModalHost from './components/ModalHost.jsx';
 import ToastHost from './components/ToastHost.jsx';
@@ -121,6 +122,7 @@ export default function App() {
           </AnimatePresence>
         </div>
         <MusicPlayer />
+        <MobileTabs />
         <QueuePanel />
         <ModalHost />
         <ToastHost />

@@ -25,13 +25,13 @@ deleted from the relay immediately and its code is released.
 
 - **App downloads:** https://syncbeatt.vercel.app/#download
 - **Web app (no install):** https://syncbeatt.vercel.app/app/
-- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.3.0/syncbeat-android-2.3.0.apk
+- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.3.1/syncbeat-android-2.3.1.apk
 - **GitHub:** https://github.com/AadritIND/syncbeat
 - **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
 - **Web relay:** https://syncbeat-web.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 
-Current builds: **Windows 2.3.0**, **Mac 2.3.0** and **Android 2.3.0**.
+Current builds: **Windows 2.3.0**, **Mac 2.3.0** and **Android 2.3.1**.
 Windows and Android update themselves from inside the app; the Mac build is a
 fresh DMG.
 
@@ -129,7 +129,7 @@ cd android && ./gradlew.bat assembleRelease
 
 The signed APK is written to
 `syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
-publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.3.0.apk`.
+publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.3.1.apk`.
 
 ### Android updates
 
