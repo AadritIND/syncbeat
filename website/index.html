@@ -242,7 +242,7 @@
       <a class="brand" href="#top" aria-label="syncBeat home">
         <img class="brand-mark" src="assets/logo-mark.svg" alt="" />
         <span class="brand-word">sync<em>beat</em></span>
-        <span class="brand-badge">2.2</span>
+        <span class="brand-badge">2.3</span>
       </a>
 
       <nav class="nav-links" aria-label="Sections">
@@ -409,32 +409,69 @@
         <div class="shell">
           <header class="head" data-reveal>
             <div class="head-kicker">
-              <span class="tag">What's new</span>
+              <span class="tag"><span class="live-dot"></span> What's new</span>
               <span class="head-index">02 / 07</span>
             </div>
             <h2>Fresh in <em class="serif">2.3.0.</em></h2>
             <p>A new look on every screen, and one small button you asked for.</p>
           </header>
 
-          <div class="news-grid">
-            <article class="news-card" data-reveal>
-              <span class="news-num">01 · DESIGN</span>
-              <h3>A new look, everywhere</h3>
-              <p>The whole app is rebuilt: new sidebar, top bar, player, queue and pages, with dark, light and system themes.</p>
-              <a class="link" href="whats-new.html#design">Read the change <span aria-hidden="true">→</span></a>
+          <div class="release-grid">
+            <article class="release-main" data-reveal>
+              <div class="release-copy">
+                <span class="release-num">01 · DESIGN</span>
+                <h3>A new look,<br /><em class="serif">everywhere.</em></h3>
+                <p>The whole app is rebuilt: new sidebar, top bar, player, queue and pages, with dark, light and system themes.</p>
+                <div class="release-themes" aria-hidden="true">
+                  <span class="is-on"><i></i> Dark</span>
+                  <span><i></i> Light</span>
+                  <span><i></i> System</span>
+                </div>
+                <a class="link" href="whats-new.html#design">Read the change <span aria-hidden="true">→</span></a>
+              </div>
+
+              <div class="release-stage">
+                <span class="release-sticker" aria-hidden="true">v2.3.0</span>
+                <div class="app-window release-window">
+                  <div class="app-titlebar">
+                    <div class="app-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <span class="app-title">syncBeat — Home</span>
+                    <div class="app-controls" aria-hidden="true"><i></i><i></i><i></i></div>
+                  </div>
+                  <div class="app-view">
+                    <img src="assets/shots/app-home.png" alt="The redesigned syncBeat home screen in version 2.3.0" loading="lazy" />
+                  </div>
+                </div>
+                <div class="release-float release-float-a"><span class="live-dot"></span> New sidebar</div>
+                <div class="release-float release-float-b">3 themes · one app</div>
+              </div>
             </article>
-            <article class="news-card" data-reveal style="--d: 80ms">
-              <span class="news-num">02 · DEVICES</span>
-              <h3>Windows, Mac, Android and web</h3>
-              <p>The same new UI ships on every platform, with a phone layout for Android and the browser.</p>
-              <a class="link" href="whats-new.html#devices">See every device <span aria-hidden="true">→</span></a>
-            </article>
-            <article class="news-card" data-reveal style="--d: 160ms">
-              <span class="news-num">03 · PLAYLISTS</span>
-              <h3>Rename playlists</h3>
-              <p>Rename a playlist from its page or from the card menu. The new name saves immediately.</p>
-              <a class="link" href="whats-new.html#rename">Read the change <span aria-hidden="true">→</span></a>
-            </article>
+
+            <div class="release-side">
+              <article class="release-card release-devices" data-reveal style="--d: 90ms">
+                <span class="release-num">02 · DEVICES</span>
+                <h3>Windows, Mac, Android and web</h3>
+                <p>The same new UI ships on every platform, with a phone layout for Android and the browser.</p>
+                <div class="device-row" aria-hidden="true">
+                  <span>WIN</span><span>MAC</span><span>APK</span><span>WEB</span>
+                </div>
+                <a class="link" href="whats-new.html#devices">See every device <span aria-hidden="true">→</span></a>
+              </article>
+
+              <article class="release-card release-rename" data-reveal style="--d: 170ms">
+                <span class="release-num">03 · PLAYLISTS</span>
+                <h3>Rename playlists</h3>
+                <p>Rename a playlist from its page or from the card menu. The new name saves immediately.</p>
+                <div class="rename-demo">
+                  <label for="rename-demo-input">Playlist name</label>
+                  <div class="rename-field">
+                    <input id="rename-demo-input" type="text" value="Late night drive" maxlength="28" autocomplete="off" spellcheck="false" data-rename-input />
+                    <span class="rename-saved" data-rename-saved>Saved</span>
+                  </div>
+                </div>
+                <a class="link" href="whats-new.html#rename">Read the change <span aria-hidden="true">→</span></a>
+              </article>
+            </div>
           </div>
 
           <a class="link-arrow" href="whats-new.html">All changes in 2.3.0 <span aria-hidden="true">→</span></a>
@@ -444,113 +481,351 @@
       <!-- ==========================================================
            HOW IT WORKS
       =========================================================== -->
-      <section class="how" id="how-it-works" data-section="03">
-        <div class="shell">
-          <header class="head" data-reveal>
-            <div class="head-kicker">
-              <span class="tag tag-cream">How it works</span>
-              <span class="head-index">03 / 07</span>
+      <section class="showcase" id="how-it-works" data-section="03">
+        <div class="showcase-pin">
+          <div class="shell showcase-grid">
+            <div class="showcase-copy">
+              <div class="head-kicker showcase-kicker">
+                <span class="tag"><span class="live-dot"></span> How it works</span>
+                <span class="head-index">03 / 07</span>
+              </div>
+              <h2>A room that <em class="serif">runs itself.</em></h2>
+              <p class="showcase-desc" id="showcase-desc">
+                Open a room, pass six characters, and everyone lands on the same second. Four
+                steps, no account, nothing to install on the other end.
+              </p>
+
+              <div class="steps" id="showcase-steps">
+                <button class="step is-active" type="button" data-step="0">
+                  <span class="step-num">1</span>
+                  <span class="step-body"><b>Open a room</b><em>Name yourself, add a PIN if you want one.</em></span>
+                </button>
+                <button class="step" type="button" data-step="1">
+                  <span class="step-num">2</span>
+                  <span class="step-body"><b>Send the code</b><em>Six characters, a link, or a QR scan.</em></span>
+                </button>
+                <button class="step" type="button" data-step="2">
+                  <span class="step-num">3</span>
+                  <span class="step-body"><b>Fill the queue</b><em>Everyone adds. The host reorders.</em></span>
+                </button>
+                <button class="step" type="button" data-step="3">
+                  <span class="step-num">4</span>
+                  <span class="step-body"><b>Press play</b><em>One clock, one playhead, one room.</em></span>
+                </button>
+              </div>
             </div>
-            <h2>Four steps to <em class="serif">one beat.</em></h2>
-            <p>No account. No countdown. The room clock does the work.</p>
-          </header>
 
-          <div class="how-grid">
-            <article class="how-step" data-reveal>
-              <span>01</span>
-              <h3>Open a room</h3>
-              <p>Name yourself and add a PIN if the room should stay private.</p>
-            </article>
-            <article class="how-step" data-reveal style="--d: 70ms">
-              <span>02</span>
-              <h3>Send the code</h3>
-              <p>Six characters, a link, or a QR scan. Any network works.</p>
-            </article>
-            <article class="how-step" data-reveal style="--d: 140ms">
-              <span>03</span>
-              <h3>Fill the queue</h3>
-              <p>Everyone adds. The host keeps the order. The room sees every move.</p>
-            </article>
-            <article class="how-step" data-reveal style="--d: 210ms">
-              <span>04</span>
-              <h3>Press play</h3>
-              <p>One clock, one playhead. Every device lands on the same second.</p>
-            </article>
+            <div class="showcase-stage">
+              <span class="showcase-num" aria-hidden="true" data-parallax="-0.02">03</span>
+              <div class="app-window app-window-sm">
+                <div class="app-titlebar">
+                  <div class="app-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <span class="app-title" id="showcase-title">syncBeat — Lobby</span>
+                  <div class="app-controls" aria-hidden="true"><i></i><i></i><i></i></div>
+                </div>
+                <div class="showcase-screen" id="showcase-screen">
+                  <img class="show-shot is-on" src="assets/shots/app-home.png" alt="The syncBeat lobby" data-shot="0" />
+                  <img class="show-shot" src="assets/shots/app-invite.png" alt="The invite dialog" data-shot="1" loading="lazy" />
+                  <img class="show-shot" src="assets/shots/app-queue.png" alt="The shared queue" data-shot="2" loading="lazy" />
+                  <img class="show-shot" src="assets/shots/app-room.png" alt="A playing room" data-shot="3" loading="lazy" />
+                </div>
+                <div class="app-dock">
+                  <span class="dock-art"></span>
+                  <span class="dock-meta"><b>Blinding Lights</b><em>The Weeknd</em></span>
+                  <span class="dock-controls" aria-hidden="true"><i></i><i class="wide"></i></span>
+                  <span class="dock-state"><span class="live-dot"></span> SYNCED</span>
+                </div>
+              </div>
+
+              <div class="showcase-badge">
+                <span class="live-dot"></span>
+                <span>Live room · <b id="showcase-people">4</b> listening</span>
+              </div>
+            </div>
           </div>
-
-          <a class="link-arrow" href="features.html#features">See the full feature set <span aria-hidden="true">→</span></a>
         </div>
       </section>
 
       <!-- ==========================================================
-           FEATURES PREVIEW
+           FEATURES
       =========================================================== -->
-      <section class="features-preview" id="features" data-section="04">
+      <section class="features" id="features" data-section="04">
         <div class="shell">
-          <header class="head" data-reveal>
+          <header class="head features-head" data-reveal>
             <div class="head-kicker">
-              <span class="tag">Features</span>
+              <span class="tag tag-cream">Features</span>
               <span class="head-index">04 / 07</span>
             </div>
             <h2>Everything a room needs.<br /><em class="serif">Nothing it doesn’t.</em></h2>
-            <p>The full feature set lives on one page: the room clock, the shared queue, PIN rooms, typo search and the local library.</p>
+            <p>
+              No feed, no recommendations, no growth loop. Just the parts of listening together
+              that are easy to get wrong, built to hold up with fifty people in the room.
+            </p>
           </header>
 
-          <div class="preview-grid">
-            <a class="preview-card" href="features.html#sync" data-reveal>
-              <span class="preview-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 1.8" /></svg></span>
+          <div class="bento">
+            <article class="card card-clock" data-reveal>
+              <div class="card-top">
+                <span class="card-icon">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 1.8" /></svg>
+                </span>
+                <span class="card-badge">CORE</span>
+              </div>
               <h3>Locked to the room clock</h3>
-              <p>The host's playhead is the truth. Guests trim their own playback until both machines agree.</p>
-              <span class="link">How sync works <span aria-hidden="true">→</span></span>
-            </a>
-            <a class="preview-card" href="features.html#queue" data-reveal style="--d: 80ms">
-              <span class="preview-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h7" /><circle cx="18.5" cy="16.5" r="2.5" /></svg></span>
-              <h3>A queue you build together</h3>
-              <p>Anyone can add. The host reorders. When the queue runs out, the radio keeps the room moving.</p>
-              <span class="link">See the queue <span aria-hidden="true">→</span></span>
-            </a>
-            <a class="preview-card" href="features.html#library" data-reveal style="--d: 160ms">
-              <span class="preview-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 11h10M4 16h6" /><path d="M17.5 14.5v-8l4 2.2v8z" /></svg></span>
-              <h3>Your shelf, on your machine</h3>
-              <p>Favorites, history and playlists stay on your device. No sign-in, no cloud library.</p>
-              <span class="link">Explore the library <span aria-hidden="true">→</span></span>
-            </a>
-          </div>
+              <p>
+                The host's playhead is the truth. Guests measure the round trip and trim their own
+                playback until both machines agree. Try the simulation — drag the network delay.
+              </p>
 
-          <a class="link-arrow" href="features.html">Explore all features <span aria-hidden="true">→</span></a>
+              <div class="lab" data-lab>
+                <div class="lab-top">
+                  <span class="lab-pill"><span class="live-dot"></span> LIVE SIMULATION</span>
+                  <span class="lab-offset"><b id="lab-offset">128</b><small>ms</small></span>
+                </div>
+
+                <div class="lab-row" data-dev="host">
+                  <div class="lab-row-head"><span>HOST · YOU</span><b class="lab-state">PLAYING</b></div>
+                  <div class="lab-track"><span class="lab-bar"><i data-bar="host"></i></span><span class="lab-time" data-time="host">0:00</span></div>
+                </div>
+
+                <div class="lab-row" data-dev="guest">
+                  <div class="lab-row-head"><span>GUEST · DISTANT</span><b class="lab-state" id="lab-guest-state">LOCKED</b></div>
+                  <div class="lab-track"><span class="lab-bar"><i data-bar="guest"></i></span><span class="lab-time" data-time="guest">0:00</span></div>
+                </div>
+
+                <div class="lab-controls">
+                  <label class="lab-slider" for="lab-delay">
+                    <span>Network delay <b id="lab-delay-val">128</b> ms</span>
+                    <input id="lab-delay" type="range" min="20" max="400" step="4" value="128" />
+                  </label>
+                  <button class="btn btn-brand btn-sm" id="lab-resync" type="button">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.6-5.5M19.5 12a7.5 7.5 0 0 1-12.6 5.5M17 3v4h-4M7 21v-4h4" /></svg>
+                    Resync
+                  </button>
+                </div>
+
+                <p class="lab-verdict" id="lab-verdict"><span class="live-dot"></span> Offset 128 ms · correcting</p>
+              </div>
+            </article>
+
+            <article class="card card-queue" data-reveal style="--d: 80ms">
+              <div class="card-top">
+                <span class="card-icon">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h7" /><circle cx="18.5" cy="16.5" r="2.5" /></svg>
+                </span>
+                <span class="card-badge">100 TRACKS</span>
+              </div>
+              <h3>A queue you build together</h3>
+              <p>Anyone can add. The host reorders. Drag a row and the whole room sees it move.</p>
+
+              <div class="mini-queue" aria-hidden="true">
+                <div class="mque-row is-playing">
+                  <span class="mque-art"></span>
+                  <span class="mque-meta"><b>Midnight City</b><i>M83</i></span>
+                  <span class="mque-eq"><i></i><i></i><i></i></span>
+                </div>
+                <div class="mque-row">
+                  <span class="mque-art alt"></span>
+                  <span class="mque-meta"><b>Blinding Lights</b><i>The Weeknd</i></span>
+                  <span class="mque-grip">⠿</span>
+                </div>
+                <div class="mque-row">
+                  <span class="mque-art alt2"></span>
+                  <span class="mque-meta"><b>Sunflower</b><i>Post Malone</i></span>
+                  <span class="mque-grip">⠿</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card card-pin" data-reveal>
+              <div class="card-top">
+                <span class="card-icon">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.8" y="10.2" width="14.4" height="10" rx="2.4" /><path d="M8.2 10.2V7.6a3.8 3.8 0 0 1 7.6 0v2.6" /></svg>
+                </span>
+                <span class="card-badge">PRIVATE</span>
+              </div>
+              <h3>Rooms with a door</h3>
+              <p>An optional four-digit PIN, shared separately from the invite.</p>
+
+              <div class="pin-demo is-locked" id="pin-demo">
+                <div class="pin-head">
+                  <span>Require a PIN</span>
+                  <button class="switch is-on" type="button" data-switch aria-pressed="true" aria-label="Require a PIN"><i></i></button>
+                </div>
+                <div class="pin-body">
+                  <span class="pin-dots"><i></i><i></i><i></i><i></i></span>
+                  <span class="pin-state" id="pin-state">Room locked</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card card-invite" data-reveal style="--d: 80ms">
+              <div class="card-top">
+                <span class="card-icon">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.4" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.4" /><path d="M13.5 13.5h3v3h-3zM18 18h2.5v2.5H18z" /></svg>
+                </span>
+                <span class="card-badge">ONE SCAN</span>
+              </div>
+              <h3>Invite in one scan</h3>
+              <p>A QR code, a link, or six characters. No friend requests, no app store.</p>
+
+              <div class="invite-demo">
+                <svg viewBox="0 0 21 21" aria-hidden="true">
+                  <path d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z" />
+                  <path d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z" class="cut" />
+                  <path d="M9 0h1v2H9zM11 1h2v1h-2zM9 3h2v2H9zM12 4h1v2h-1zM9 6h1v2H9zM11 7h2v1h-2zM0 9h2v1H0zM3 9h2v2H3zM6 9h1v1H6zM8 9h2v1H8zM11 9h1v2h-1zM13 9h2v1h-2zM16 9h1v2h-1zM18 9h3v1h-3zM1 11h1v2H1zM3 12h2v1H3zM6 11h2v1H6zM9 11h1v1H9zM12 12h2v1h-2zM15 11h2v2h-2zM18 12h1v1h-1zM20 11h1v2h-1zM0 14h1v2H0zM2 15h2v1H2zM5 14h1v1H5zM7 15h2v1H7zM10 14h1v2h-1zM12 14h2v1h-2zM15 15h1v2h-1zM17 14h2v1h-2zM20 15h1v2h-1zM1 17h2v1H1zM4 18h2v1H4zM7 17h1v2H7zM9 18h2v1H9zM12 17h2v1h-2zM15 18h1v1h-1zM17 17h2v1h-2zM20 18h1v1h-1zM0 20h2v1H0zM3 19h1v2H3zM5 20h2v1H5zM8 19h2v1H8zM11 20h2v1h-2zM14 19h2v1h-2zM17 20h1v1h-1zM19 19h2v1h-2z" />
+                </svg>
+                <div class="invite-copy">
+                  <span class="invite-code">S2QF7L</span>
+                  <button class="btn btn-soft btn-xs" type="button" data-copy="S2QF7L">Copy code</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card card-host" data-reveal style="--d: 160ms">
+              <div class="card-top">
+                <span class="card-icon">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 3.6 3L12 5l4.4 6L20 8l-1.4 9.4a1.4 1.4 0 0 1-1.4 1.2H6.8a1.4 1.4 0 0 1-1.4-1.2z" /></svg>
+                </span>
+                <span class="card-badge">HOST</span>
+              </div>
+              <h3>The host stays in control</h3>
+              <p>Lock the transport, loop the room, or let autoplay keep the night going.</p>
+
+              <div class="switches">
+                <div class="switch-row">
+                  <span><b>Host-only controls</b><em>Guests can't seek or skip</em></span>
+                  <button class="switch is-on" type="button" data-switch aria-pressed="true" aria-label="Host-only controls"><i></i></button>
+                </div>
+                <div class="switch-row">
+                  <span><b>Loop the queue</b><em>Start over at the end</em></span>
+                  <button class="switch is-on" type="button" data-switch aria-pressed="true" aria-label="Loop the queue"><i></i></button>
+                </div>
+                <div class="switch-row">
+                  <span><b>Autoplay next</b><em>Keep the room moving</em></span>
+                  <button class="switch" type="button" data-switch aria-pressed="false" aria-label="Autoplay next"><i></i></button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card card-search" data-reveal>
+              <div class="card-top">
+                <span class="card-icon">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16.6 16.6 4 4" /></svg>
+                </span>
+                <span class="card-badge">FUZZY</span>
+              </div>
+              <h3>Search that forgives typos</h3>
+              <p>Type it the way it sounds. syncBeat finds the closest match and tells you what it heard.</p>
+
+              <div class="search-demo">
+                <div class="search-field">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16.6 16.6 4 4" /></svg>
+                  <input id="fuzzy-input" type="text" value="blincking ligths" aria-label="Try the typo-tolerant search" autocomplete="off" spellcheck="false" />
+                  <span class="search-key" aria-hidden="true">↵</span>
+                </div>
+                <div class="search-out" id="fuzzy-out" aria-live="polite">
+                  <span class="search-heard">Heard “blincking ligths”</span>
+                  <div class="search-hit">
+                    <span class="search-art"></span>
+                    <span class="search-meta"><b>Blinding Lights</b><em>The Weeknd · 3:22</em></span>
+                    <span class="search-add">+</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card card-library" data-reveal style="--d: 80ms">
+              <div class="card-top">
+                <span class="card-icon">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 11h10M4 16h6" /><path d="M17.5 14.5v-8l4 2.2v8z" /></svg>
+                </span>
+                <span class="card-badge">LOCAL</span>
+              </div>
+              <h3>Your shelf, on your machine</h3>
+              <p>Favorites, history and playlists are saved on your machine. No sign-in, no cloud library.</p>
+
+              <div class="shelf">
+                <div class="shelf-item"><span>128</span><em>Favorites</em></div>
+                <div class="shelf-item"><span>06</span><em>Playlists</em></div>
+                <div class="shelf-item"><span>42</span><em>Played</em></div>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 
       <!-- ==========================================================
-           SCREENS PREVIEW
+           SCREENS
       =========================================================== -->
-      <section class="screens-preview" id="screens" data-section="05">
-        <div class="shell">
-          <header class="head" data-reveal>
-            <div class="head-kicker">
-              <span class="tag">Screens</span>
-              <span class="head-index">05 / 07</span>
+      <section class="rail-section" id="screens" data-section="05">
+        <div class="rail-pin">
+          <div class="shell rail-head" data-reveal>
+            <div>
+              <div class="head-kicker rail-kicker">
+                <span class="tag tag-cream">Screens</span>
+                <span class="head-index">05 / 07</span>
+              </div>
+              <h2>Built like a <em class="serif">listening room.</em></h2>
             </div>
-            <h2>Built like a <em class="serif">listening room.</em></h2>
             <p>One stage, one queue, one clock. No feed to scroll, no algorithm to argue with.</p>
-          </header>
-
-          <div class="shot-grid">
-            <figure class="shot-card" data-reveal>
-              <img src="assets/shots/app-room.png" alt="A live syncBeat room with the spinning record and shared queue" loading="lazy" />
-              <figcaption><b>The room</b><span>One stage, one clock.</span></figcaption>
-            </figure>
-            <figure class="shot-card" data-reveal style="--d: 80ms">
-              <img src="assets/shots/app-queue.png" alt="The shared queue with reorder handles" loading="lazy" />
-              <figcaption><b>The queue</b><span>Everyone adds, the host reorders.</span></figcaption>
-            </figure>
-            <figure class="shot-card" data-reveal style="--d: 160ms">
-              <img src="assets/shots/app-invite.png" alt="The invite dialog with a QR code and room code" loading="lazy" />
-              <figcaption><b>The invite</b><span>A QR, a link, six characters.</span></figcaption>
-            </figure>
           </div>
 
-          <a class="link-arrow" href="features.html#screens">See all screens <span aria-hidden="true">→</span></a>
+          <div class="rail-view" id="reel-view">
+            <div class="rail-track" id="reel-track">
+              <figure class="rail-card">
+                <div class="rail-window">
+                  <div class="app-titlebar"><div class="app-dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="app-title">syncBeat — Lobby</span><div class="app-controls" aria-hidden="true"><i></i><i></i><i></i></div></div>
+                  <img src="assets/shots/app-home.png" alt="syncBeat home screen with the room code field and station shortcuts" loading="lazy" />
+                </div>
+                <figcaption><b>The lobby</b><span>Start a room or drop a code.</span></figcaption>
+              </figure>
+
+              <figure class="rail-card">
+                <div class="rail-window">
+                  <div class="app-titlebar"><div class="app-dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="app-title">syncBeat — Room</span><div class="app-controls" aria-hidden="true"><i></i><i></i><i></i></div></div>
+                  <img src="assets/shots/app-room.png" alt="A live room with the spinning record and shared queue" loading="lazy" />
+                </div>
+                <figcaption><b>The room</b><span>One stage, one queue, one clock.</span></figcaption>
+              </figure>
+
+              <figure class="rail-card">
+                <div class="rail-window">
+                  <div class="app-titlebar"><div class="app-dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="app-title">syncBeat — Queue</span><div class="app-controls" aria-hidden="true"><i></i><i></i><i></i></div></div>
+                  <img src="assets/shots/app-queue.png" alt="The shared queue with reorder handles" loading="lazy" />
+                </div>
+                <figcaption><b>The queue</b><span>Everyone adds, the host reorders.</span></figcaption>
+              </figure>
+
+              <figure class="rail-card">
+                <div class="rail-window">
+                  <div class="app-titlebar"><div class="app-dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="app-title">syncBeat — Invite</span><div class="app-controls" aria-hidden="true"><i></i><i></i><i></i></div></div>
+                  <img src="assets/shots/app-invite.png" alt="The invite dialog with QR code and room code" loading="lazy" />
+                </div>
+                <figcaption><b>The invite</b><span>A QR, a link, six characters.</span></figcaption>
+              </figure>
+
+              <figure class="rail-card">
+                <div class="rail-window">
+                  <div class="app-titlebar"><div class="app-dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="app-title">syncBeat — Search</span><div class="app-controls" aria-hidden="true"><i></i><i></i><i></i></div></div>
+                  <img src="assets/shots/app-search.png" alt="Search results for a misspelled query" loading="lazy" />
+                </div>
+                <figcaption><b>The search</b><span>“blincking ligths” still finds it.</span></figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="shell rail-foot">
+            <div class="rail-ticks" id="reel-ticks">
+              <button type="button" class="is-active" data-tick="0" aria-label="Screen 1"></button>
+              <button type="button" data-tick="1" aria-label="Screen 2"></button>
+              <button type="button" data-tick="2" aria-label="Screen 3"></button>
+              <button type="button" data-tick="3" aria-label="Screen 4"></button>
+              <button type="button" data-tick="4" aria-label="Screen 5"></button>
+            </div>
+            <div class="rail-progress"><span id="reel-fill"></span></div>
+            <span class="rail-count"><b id="reel-now">01</b> / 05</span>
+          </div>
         </div>
       </section>
       <!-- ==========================================================

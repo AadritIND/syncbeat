@@ -38,7 +38,7 @@
      Pinned app walkthrough
      ------------------------------------------------------------- */
 
-  const showcase = $('#showcase');
+  const showcase = $('#how-it-works');
   const steps = $$('[data-step]');
   const shots = $$('.show-shot');
   const showTitle = $('#showcase-title');
@@ -99,7 +99,7 @@
 
   if (showcase && steps.length) {
     const update = () => {
-      if (window.innerWidth <= 900 || reduce) return;
+      if (window.innerWidth <= 980 || reduce) return;
 
       const rect = showcase.getBoundingClientRect();
       const range = Math.max(1, showcase.offsetHeight - window.innerHeight);
@@ -291,7 +291,7 @@
       range = Math.max(1, reel.offsetHeight - window.innerHeight);
       shift = Math.max(0, track.scrollWidth - window.innerWidth);
 
-      if (window.innerWidth <= 900 || reduce) {
+      if (window.innerWidth <= 980 || reduce) {
         track.style.transform = '';
         shift = 0;
       }
@@ -345,6 +345,32 @@
 
     measure();
     update();
+  }
+
+  /* -------------------------------------------------------------
+     Rename playlist demo
+     ------------------------------------------------------------- */
+
+  const renameInput = $('[data-rename-input]');
+
+  if (renameInput) {
+    const saved = $('[data-rename-saved]');
+    let timer = 0;
+
+    const settle = () => {
+      if (!saved) return;
+      saved.textContent = renameInput.value.trim() ? 'Saved' : 'Name needed';
+      saved.classList.remove('is-saving');
+    };
+
+    renameInput.addEventListener('input', () => {
+      if (!saved) return;
+      const hasName = Boolean(renameInput.value.trim());
+      saved.textContent = hasName ? 'Saving…' : 'Name needed';
+      saved.classList.toggle('is-saving', hasName);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, 550);
+    });
   }
 
   /* -------------------------------------------------------------
