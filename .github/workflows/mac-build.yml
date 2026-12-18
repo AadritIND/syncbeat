@@ -6,7 +6,7 @@ on:
       version:
         description: Version for the release tag (mac-v<version>)
         required: true
-        default: "2.4.0"
+        default: "2.4.1"
   push:
     tags:
       - "mac-v*"

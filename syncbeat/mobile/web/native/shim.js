@@ -2,7 +2,7 @@ import { search, suggestions, related, resolveAudio } from './youtube.js';
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 import { createAndroidUpdater } from './updater.js';
 
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.4.1';
 
 let roomUpdateHandler = null;
 let roomStatusHandler = null;

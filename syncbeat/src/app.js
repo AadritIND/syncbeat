@@ -94,6 +94,7 @@ function boot() {
   ctx.invite = openInvite;
   ctx.openQueue = openQueueDrawer;
   ctx.openSettings = openSettings;
+  ctx.clearUpdateDismissal = clearUpdateDismissal;
   ctx.isOffline = (id) => offlineTracks.has(id);
   ctx.offlineTracks = () => [...offlineTracks.values()];
   ctx.downloadTrack = downloadTrack;
@@ -1480,6 +1481,12 @@ function handleUpdateStatus(next) {
   if (!next || typeof next !== 'object') return;
   updateState = next;
   if (next.status === 'ready') updateDismissed = '';
+  renderUpdatePop();
+}
+
+function clearUpdateDismissal() {
+  updateDismissed = '';
+  if (store.data.skippedUpdate) store.set({ skippedUpdate: '' });
   renderUpdatePop();
 }
 

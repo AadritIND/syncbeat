@@ -434,7 +434,10 @@ export function SettingsModal({ onClose }) {
       const result = await app.api.updates.check();
       if (result?.status === 'unsupported') app.toast('Mac builds install from a fresh download.');
       else if (!result?.enabled) app.toast('Update checks run in the installed build.');
-      else if (result.status === 'available') app.toast(`syncBeat ${result.version} is available`);
+      else if (result.status === 'available') {
+        app.clearUpdateDismissal?.();
+        app.toast(`syncBeat ${result.version} is available`);
+      }
       else if (result.status === 'current') app.toast("You're on the latest version");
       else if (result.status === 'error') app.toast(result.error || 'Could not check for updates', 'error');
       else app.toast('Checking for updates…');

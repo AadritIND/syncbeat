@@ -820,6 +820,11 @@ export function useSyncBeat() {
     store.set({ skippedUpdate: version });
   }
 
+  function clearUpdateDismissal() {
+    setUpdateDismissed('');
+    if (store.data.skippedUpdate) store.set({ skippedUpdate: '' });
+  }
+
   async function handleUpdatePrimary() {
     if (!api.updates || !updateState) return;
     if (updateState.status === 'ready') {
@@ -1158,6 +1163,7 @@ export function useSyncBeat() {
       resolveName,
       handleUpdatePrimary,
       dismissUpdate,
+      clearUpdateDismissal,
       roomAction,
       isHost,
       canControl,
