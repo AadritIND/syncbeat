@@ -7,12 +7,6 @@
 
 export const DEFAULT_ROOM_SERVER = 'https://syncbeat-rooms.aadritchandravanci23.workers.dev';
 
-export function resolveRoomServer(value) {
-  const clean = String(value || '').trim();
-  if (!clean) return DEFAULT_ROOM_SERVER;
-  return clean.replace(/\/+$/, '');
-}
-
 export function normalizeServer(input) {
   const raw = String(input || '').trim();
   if (!raw) return { http: '', ws: '' };
@@ -66,7 +60,6 @@ function clientId() {
 
 export class RoomClient {
   constructor(options = {}) {
-    this.serverUrl = options.serverUrl || DEFAULT_ROOM_SERVER;
     this.clientId = options.clientId || clientId();
     this.onState = options.onState || (() => {});
     this.onStatus = options.onStatus || (() => {});
@@ -100,7 +93,7 @@ export class RoomClient {
   }
 
   endpoint() {
-    return normalizeServer(this.serverUrl);
+    return normalizeServer(DEFAULT_ROOM_SERVER);
   }
 
   async create(name, pin) {
@@ -503,7 +496,6 @@ export class RoomClient {
       connected: Boolean(this.connected && this.ws && this.ws.readyState === WebSocket.OPEN),
       clockOffset: this.clockOffset,
       latency: Number.isFinite(this.latency) ? Math.round(this.latency) : 0,
-      server: this.endpoint().http,
     };
   }
 

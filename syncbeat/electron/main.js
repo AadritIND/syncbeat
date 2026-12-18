@@ -3,6 +3,7 @@
 const {
   app,
   BrowserWindow,
+  clipboard,
   ipcMain,
   shell,
   globalShortcut,
@@ -20,7 +21,7 @@ const youtube = require('./youtube');
 const { createOffline } = require('./offline');
 const updater = require('./updater');
 const { RoomClient } = require('./roomClient');
-const { DEFAULT_ROOM_SERVER, isPrivateServerUrl, resolveRoomServer } = require('./config');
+const { DEFAULT_ROOM_SERVER } = require('./config');
 
 const IS_DEV = !app.isPackaged;
 const IS_MAC = process.platform === 'darwin';
@@ -298,32 +299,15 @@ function sendToWindow(channel, payload) {
   }
 }
 
-function migrateRoomServer() {
-  const data = readStore();
-  if (isPrivateServerUrl(data.serverUrl)) {
-    // Older builds defaulted to a LAN/loopback relay. Move those installs to
-    // syncBeat Cloud so a room code works from any network.
-    writeStore({ serverUrl: '' });
-  }
-}
-
 function attachRoomClient() {
-  const data = readStore();
   roomClient = new RoomClient({
     clientId: deviceClientId(),
-    serverUrl: resolveRoomServer(data.serverUrl),
     onState: (snapshot) => sendToWindow('room:update', snapshot),
     onNotice: (message) => sendToWindow('room:notice', message),
     onStatus: (status) => sendToWindow('room:status', status),
     onError: (message) => sendToWindow('room:error', message),
     onPinRequired: (payload) => sendToWindow('room:pin', payload),
   });
-}
-
-function setRoomServer(url) {
-  const clean = String(url || '').trim();
-  writeStore({ serverUrl: clean });
-  if (roomClient) roomClient.serverUrl = resolveRoomServer(clean);
 }
 
 function activeRoomServer() {
@@ -762,13 +746,16 @@ function createWindow() {
 /* ------------------------------------------------------------------ */
 
 function registerIpc() {
+  ipcMain.handle('clipboard:write', (_event, text) => {
+    clipboard.writeText(String(text ?? ''));
+    return true;
+  });
   ipcMain.handle('app:info', () => ({
     version: app.getVersion(),
     platform: process.platform,
     electron: process.versions.electron,
     origin: appOrigin,
     defaultServer: DEFAULT_ROOM_SERVER,
-    inviteServer: DEFAULT_ROOM_SERVER,
   }));
 
   ipcMain.handle('search:query', async (_event, query) => {
@@ -839,7 +826,6 @@ function registerIpc() {
 
   ipcMain.handle('room:create', async (_event, payload) => {
     if (!roomClient) return { ok: false, error: 'Room client is not ready.' };
-    roomClient.serverUrl = resolveRoomServer(payload?.server ?? readStore().serverUrl);
     if (!roomClient.endpoint().ws) {
       sendToWindow('room:error', 'No room server is available. Check your internet connection.');
       sendToWindow('room:status', { status: 'idle' });
@@ -858,7 +844,6 @@ function registerIpc() {
 
   ipcMain.handle('room:join', async (_event, payload) => {
     if (!roomClient) return { ok: false, error: 'Room client is not ready.' };
-    roomClient.serverUrl = resolveRoomServer(payload?.server ?? readStore().serverUrl);
     if (!roomClient.endpoint().ws) {
       sendToWindow('room:error', 'No room server is available. Check your internet connection.');
       sendToWindow('room:status', { status: 'idle' });
@@ -881,11 +866,6 @@ function registerIpc() {
   ipcMain.handle('room:action', (_event, payload) => ({
     ok: roomClient ? roomClient.action(payload) : false,
   }));
-
-  ipcMain.handle('room:server', (_event, url) => {
-    setRoomServer(url);
-    return { ok: true, server: activeRoomServer() };
-  });
 
   ipcMain.handle('shell:open', (_event, url) => {
     if (/^https?:\/\//i.test(String(url || ''))) shell.openExternal(url);
@@ -939,7 +919,6 @@ if (!gotLock) {
 
   app.whenReady().then(async () => {
     try {
-      migrateRoomServer();
       offlineStore = createOffline({
         dir: path.join(app.getPath('userData'), 'offline'),
         youtube,

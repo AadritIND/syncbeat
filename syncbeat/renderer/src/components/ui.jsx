@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { Music } from 'lucide-react';
 
 export function Tooltip({ label, side = 'top', children, className = '' }) {
@@ -9,18 +10,22 @@ export function Tooltip({ label, side = 'top', children, className = '' }) {
   );
 }
 
-export function IconButton({
-  icon: Icon,
-  label,
-  active = false,
-  size = 'md',
-  className = '',
-  children,
-  title,
-  ...rest
-}) {
+export const IconButton = forwardRef(function IconButton(
+  {
+    icon: Icon,
+    label,
+    active = false,
+    size = 'md',
+    className = '',
+    children,
+    title,
+    ...rest
+  },
+  ref
+) {
   return (
     <button
+      ref={ref}
       type="button"
       className={`icon-btn icon-btn-${size} ${active ? 'is-active' : ''} ${className}`.trim()}
       aria-label={label}
@@ -30,7 +35,7 @@ export function IconButton({
       {Icon ? <Icon size={size === 'sm' ? 15 : size === 'lg' ? 20 : 17} strokeWidth={1.9} /> : children}
     </button>
   );
-}
+});
 
 export function Spinner({ size = 16, className = '' }) {
   return (

@@ -705,6 +705,23 @@
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.1);
 }
 
+.global-search-submit {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 5px;
+  color: var(--dim);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.global-search-submit:hover,
+.global-search-submit:focus-visible {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
 .global-search input {
   flex: 1;
   min-width: 0;
@@ -744,38 +761,6 @@
 
 .top-live:hover {
   background: rgba(var(--accent-rgb), 0.18);
-}
-
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  flex: none;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-
-.theme-toggle-btn {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 24px;
-  border-radius: 5px;
-  color: var(--dim);
-  transition: background-color 0.14s ease, color 0.14s ease;
-}
-
-.theme-toggle-btn:hover {
-  color: var(--text);
-  background: var(--hover);
-}
-
-.theme-toggle-btn.is-active {
-  background: var(--surface-2);
-  color: var(--accent-text);
-  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 
 .profile-btn {
@@ -2604,38 +2589,6 @@
 }
 
 /* Settings */
-.theme-options {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.theme-option {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 40px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text-2);
-  font-size: 11.5px;
-  font-weight: 600;
-  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
-}
-
-.theme-option:hover {
-  border-color: var(--line-2);
-  color: var(--text);
-}
-
-.theme-option.is-active {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
 .kbd-list {
   display: flex;
   flex-direction: column;

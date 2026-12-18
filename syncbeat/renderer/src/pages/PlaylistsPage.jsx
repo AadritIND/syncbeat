@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ListMusic, Pencil, Play, Plus, Search, Shuffle, Trash2, X } from 'lucide-react';
+import { ChevronLeft, GripVertical, ListMusic, Pencil, Play, Plus, Search, Shuffle, Trash2, X } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 import { durationOf, fmtTime, plural } from '../lib/util.js';
 import PlaylistCard, { PlaylistArt } from '../components/PlaylistCard.jsx';
+import SpotlightCard from '../components/SpotlightCard.jsx';
+import TiltCard from '../components/TiltCard.jsx';
 import { TrackRow } from '../components/Track.jsx';
 import { EmptyState, IconButton } from '../components/ui.jsx';
 
@@ -10,6 +12,8 @@ export default function PlaylistsPage() {
   const app = useApp();
   const { storeData, viewOptions, navKey } = app;
   const [selectedId, setSelectedId] = useState(viewOptions?.playlistId || null);
+  const [dragIndex, setDragIndex] = useState(null);
+  const [overIndex, setOverIndex] = useState(null);
 
   useEffect(() => {
     setSelectedId(app.viewOptions?.playlistId || null);
@@ -45,8 +49,10 @@ export default function PlaylistsPage() {
           <ChevronLeft size={16} /> All playlists
         </button>
 
-        <header className="playlist-hero">
-          <PlaylistArt playlist={playlist} className="playlist-hero-art" />
+        <SpotlightCard as="header" className="playlist-hero">
+          <TiltCard className="playlist-hero-art-tilt" maxTilt={7} hoverScale={1.01}>
+            <PlaylistArt playlist={playlist} className="playlist-hero-art" />
+          </TiltCard>
           <div className="playlist-hero-copy">
             <span className="eyebrow">Playlist</span>
             <h1>{playlist.name}</h1>
@@ -79,35 +85,100 @@ export default function PlaylistsPage() {
               >
                 <Pencil size={16} /> Rename
               </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => app.navigate('search', { focus: true })}
+              >
+                <Plus size={16} /> Add songs
+              </button>
               <button type="button" className="btn btn-ghost" id="pl-delete" onClick={askDelete}>
                 <Trash2 size={16} /> Delete playlist
               </button>
             </div>
           </div>
-        </header>
+        </SpotlightCard>
 
         <section className="section">
           <div className="library-tracks-head">
             <span className="panel-title">Track list · {plural(tracks.length, 'song')}</span>
+            {tracks.length > 1 ? <span className="panel-note">Drag the handle to reorder</span> : null}
           </div>
           {tracks.length ? (
             <div className="result-list" id="pl-tracks">
               {tracks.map((track, index) => (
-                <TrackRow
+                <div
                   key={track.id}
-                  track={track}
-                  index={index}
-                  list={tracks}
-                  extra={
-                    <IconButton
-                      label="Remove from playlist"
-                      onClick={() => remove(track.id)}
-                      data-remove-track={track.id}
-                    >
-                      <X size={16} />
-                    </IconButton>
-                  }
-                />
+                  className={`playlist-track-wrap ${dragIndex === index ? 'is-dragging' : ''} ${
+                    overIndex === index && dragIndex != null && dragIndex !== index ? 'is-over' : ''
+                  }`}
+                  onDragOver={(event) => {
+                    if (!Array.from(event.dataTransfer?.types || []).includes('application/x-syncbeat-playlist-index')) return;
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = 'move';
+                    if (overIndex !== index) setOverIndex(index);
+                  }}
+                  onDragLeave={() => {
+                    if (overIndex === index) setOverIndex(null);
+                  }}
+                  onDrop={(event) => {
+                    if (!Array.from(event.dataTransfer?.types || []).includes('application/x-syncbeat-playlist-index')) return;
+                    event.preventDefault();
+                    const from = Number(event.dataTransfer.getData('application/x-syncbeat-playlist-index'));
+                    setDragIndex(null);
+                    setOverIndex(null);
+                    if (!Number.isInteger(from) || from === index) return;
+                    if (app.store.reorderPlaylist(playlist.id, from, index)) {
+                      app.toast('Playlist reordered');
+                    }
+                  }}
+                >
+                  <TrackRow
+                    track={track}
+                    index={index}
+                    list={tracks}
+                    extra={
+                      <>
+                        <span
+                          className="playlist-drag-handle"
+                          draggable
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Reorder ${track.title}. Drag or use arrow up and down.`}
+                          title="Drag to reorder · arrow keys also work"
+                          onKeyDown={(event) => {
+                            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+                            event.preventDefault();
+                            const target = event.key === 'ArrowUp' ? index - 1 : index + 1;
+                            if (target < 0 || target >= tracks.length) return;
+                            if (app.store.reorderPlaylist(playlist.id, index, target)) {
+                              app.toast('Playlist reordered');
+                            }
+                          }}
+                          onDragStart={(event) => {
+                            event.stopPropagation();
+                            event.dataTransfer.effectAllowed = 'move';
+                            event.dataTransfer.setData('application/x-syncbeat-playlist-index', String(index));
+                            setDragIndex(index);
+                          }}
+                          onDragEnd={() => {
+                            setDragIndex(null);
+                            setOverIndex(null);
+                          }}
+                        >
+                          <GripVertical size={15} strokeWidth={1.8} />
+                        </span>
+                        <IconButton
+                          label="Remove from playlist"
+                          onClick={() => remove(track.id)}
+                          data-remove-track={track.id}
+                        >
+                          <X size={16} />
+                        </IconButton>
+                      </>
+                    }
+                  />
+                </div>
               ))}
             </div>
           ) : (

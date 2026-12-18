@@ -7,6 +7,7 @@ import Sidebar from './components/Sidebar.jsx';
 import MusicPlayer from './components/MusicPlayer.jsx';
 import MobileTabs from './components/MobileTabs.jsx';
 import QueuePanel from './components/QueuePanel.jsx';
+import NowPlayingOverlay from './components/NowPlayingOverlay.jsx';
 import ModalHost from './components/ModalHost.jsx';
 import ToastHost from './components/ToastHost.jsx';
 import UpdatePopup from './components/UpdatePopup.jsx';
@@ -123,6 +124,7 @@ export default function App() {
         </div>
         <MusicPlayer />
         <MobileTabs />
+        <NowPlayingOverlay />
         <QueuePanel />
         <ModalHost />
         <ToastHost />

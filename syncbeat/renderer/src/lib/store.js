@@ -4,7 +4,6 @@ const KEY = 'syncbeat:v2';
 
 const DEFAULTS = {
   name: '',
-  theme: 'dark',
   accent: 'ember',
   volume: 0.8,
   muted: false,
@@ -12,7 +11,6 @@ const DEFAULTS = {
   history: [],
   searches: [],
   playlists: [],
-  serverUrl: '',
   shuffle: false,
   repeat: 'off',
   onboarded: false,
@@ -32,7 +30,6 @@ function normalize(raw) {
   }
 
   data.name = typeof data.name === 'string' ? data.name.slice(0, 24) : '';
-  data.theme = ['dark', 'light', 'system'].includes(data.theme) ? data.theme : 'dark';
   data.accent = ['ember', 'cobalt', 'moss'].includes(data.accent) ? data.accent : 'ember';
   data.favorites = Array.isArray(data.favorites) ? data.favorites : [];
   data.history = Array.isArray(data.history) ? data.history : [];
@@ -238,6 +235,19 @@ class Store {
     if (!playlist) return;
     playlist.tracks = playlist.tracks.filter((item) => item.id !== trackId);
     this.save();
+  }
+
+  reorderPlaylist(id, oldIndex, newIndex) {
+    const playlist = this.playlist(id);
+    if (!playlist) return false;
+    const tracks = Array.isArray(playlist.tracks) ? playlist.tracks : [];
+    if (!Number.isInteger(oldIndex) || !Number.isInteger(newIndex)) return false;
+    if (oldIndex < 0 || oldIndex >= tracks.length || newIndex < 0 || newIndex >= tracks.length || oldIndex === newIndex) return false;
+    const [moved] = tracks.splice(oldIndex, 1);
+    tracks.splice(newIndex, 0, moved);
+    playlist.tracks = tracks;
+    this.save();
+    return true;
   }
 }
 

@@ -3,7 +3,7 @@ import { store } from './store.js';
 import { Player } from './player.js';
 import { attachListeningTracker } from './listening.js';
 import { usePlayerSnapshot, useStoreData } from './hooks.js';
-import { clamp, isPrivateServerUrl, parseJoinTarget } from './util.js';
+import { clamp, parseJoinTarget } from './util.js';
 
 export const api = window.syncbeat;
 export const player = new Player();
@@ -26,13 +26,11 @@ export function useSyncBeat() {
   const [modals, setModals] = useState([]);
   const [toasts, setToasts] = useState([]);
   const [queueOpen, setQueueOpen] = useState(false);
+  const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [soloVersion, setSoloVersion] = useState(0);
   const [updateState, setUpdateState] = useState(null);
   const [updateDismissed, setUpdateDismissed] = useState(storeData.skippedUpdate || '');
-  const [systemDark, setSystemDark] = useState(() =>
-    typeof window !== 'undefined' ? Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches) : true
-  );
 
   const soloRef = useRef({
     queue: [],
@@ -103,30 +101,6 @@ export function useSyncBeat() {
 
   const navigate = useCallback((view, options = {}) => {
     setNav((previous) => ({ view, options, key: previous.key + 1 }));
-  }, []);
-
-  /* ------------------------------------------------------------------ */
-  /* Theme                                                               */
-  /* ------------------------------------------------------------------ */
-
-  useEffect(() => {
-    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
-    if (!media) return undefined;
-    const onChange = (event) => setSystemDark(Boolean(event.matches));
-    media.addEventListener?.('change', onChange);
-    return () => media.removeEventListener?.('change', onChange);
-  }, []);
-
-  const themePref = ['dark', 'light', 'system'].includes(storeData.theme) ? storeData.theme : 'dark';
-  const resolvedTheme = themePref === 'system' ? (systemDark ? 'dark' : 'light') : themePref;
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = resolvedTheme;
-    document.documentElement.style.colorScheme = resolvedTheme;
-  }, [resolvedTheme]);
-
-  const setThemePreference = useCallback((theme) => {
-    store.set({ theme: ['dark', 'light', 'system'].includes(theme) ? theme : 'dark' });
   }, []);
 
   /* ------------------------------------------------------------------ */
@@ -553,6 +527,20 @@ export function useSyncBeat() {
     roomAction({ type: 'reorder_queue', oldIndex, newIndex });
   }
 
+  function reorderSoloQueue(oldIndex, newIndex) {
+    const solo = soloRef.current;
+    const length = solo.queue.length;
+    if (!Number.isInteger(oldIndex) || !Number.isInteger(newIndex)) return;
+    if (oldIndex < 0 || oldIndex >= length || newIndex < 0 || newIndex >= length || oldIndex === newIndex) return;
+    const [moved] = solo.queue.splice(oldIndex, 1);
+    solo.queue.splice(newIndex, 0, moved);
+    if (solo.index === oldIndex) solo.index = newIndex;
+    else if (oldIndex < solo.index && newIndex >= solo.index) solo.index -= 1;
+    else if (oldIndex > solo.index && newIndex <= solo.index) solo.index += 1;
+    bumpSolo();
+    toast('Queue reordered');
+  }
+
   function setShuffle(next) {
     soloRef.current.shuffle = next;
     store.set({ shuffle: next });
@@ -569,6 +557,14 @@ export function useSyncBeat() {
 
   function toggleQueue() {
     setQueueOpen((open) => !open);
+  }
+
+  function openNowPlaying() {
+    setNowPlayingOpen(true);
+  }
+
+  function closeNowPlaying() {
+    setNowPlayingOpen(false);
   }
 
   /* ------------------------------------------------------------------ */
@@ -696,7 +692,6 @@ export function useSyncBeat() {
       const result = await api.room.create({
         name,
         pin,
-        server: store.data.serverUrl || '',
       });
       if (!result?.ok) setPendingJoin(null);
     } catch (error) {
@@ -720,7 +715,6 @@ export function useSyncBeat() {
         code: target.code,
         name,
         pin,
-        server: target.server || store.data.serverUrl || '',
       });
       if (!result?.ok) setPendingJoin(null);
     } catch (error) {
@@ -787,19 +781,12 @@ export function useSyncBeat() {
     const snapshot = roomRef.current;
     const room = snapshot?.room;
     if (!room) return;
-    const server = String(snapshot?.server || appInfo?.defaultServer || '').replace(/\/+$/, '');
-    openModal('invite', { room, server });
+    openModal('invite', { room });
   }
 
-  function saveSettings({ name, serverUrl }) {
+  function saveSettings({ name }) {
     const cleanName = String(name || '').trim() || 'Listener';
-    let cleanServer = String(serverUrl || '').trim();
-    if (isPrivateServerUrl(cleanServer)) {
-      cleanServer = '';
-      toast('Local addresses only work on one network — using syncBeat Cloud instead.');
-    }
-    store.set({ name: cleanName, serverUrl: cleanServer });
-    Promise.resolve(api.room.setServer(cleanServer)).catch(() => {});
+    store.set({ name: cleanName });
     closeModalsOfType('settings');
     toast('Settings saved');
   }
@@ -996,13 +983,6 @@ export function useSyncBeat() {
       })
       .catch(() => {});
 
-    let configuredServer = store.data.serverUrl || '';
-    if (isPrivateServerUrl(configuredServer)) {
-      configuredServer = '';
-      store.set({ serverUrl: '' });
-    }
-    Promise.resolve(api.room.setServer(configuredServer)).catch(() => {});
-
     // Android shell: open invite links on launch, or restore the last room
     // after the WebView was reclaimed in the background.
     if (api.platform === 'android') {
@@ -1110,9 +1090,6 @@ export function useSyncBeat() {
       pendingJoin,
       pinError,
       appInfo,
-      themePref,
-      resolvedTheme,
-      setThemePreference,
       soloQueue: solo.queue,
       soloIndex: solo.index,
       shuffle: solo.shuffle,
@@ -1125,6 +1102,10 @@ export function useSyncBeat() {
       queueOpen,
       setQueueOpen,
       toggleQueue,
+      nowPlayingOpen,
+      setNowPlayingOpen,
+      openNowPlaying,
+      closeNowPlaying,
       sidebarCollapsed,
       setSidebarCollapsed,
       updateState,
@@ -1145,6 +1126,7 @@ export function useSyncBeat() {
       playQueueIndex,
       removeRoomQueueIndex,
       reorderRoomQueue,
+      reorderSoloQueue,
       setShuffle,
       setRepeat,
       toggleFavorite,
@@ -1181,15 +1163,13 @@ export function useSyncBeat() {
       pendingJoin,
       pinError,
       appInfo,
-      themePref,
-      resolvedTheme,
-      setThemePreference,
       soloVersion,
       offlineTracks,
       offlineBusy,
       modals,
       toasts,
       queueOpen,
+      nowPlayingOpen,
       sidebarCollapsed,
       updateState,
       updateDismissed,

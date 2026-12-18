@@ -5,9 +5,11 @@ import {
   Copy,
   Crown,
   GripVertical,
+  Link2,
   ListMusic,
   Lock,
   LogOut,
+  Maximize2,
   Pause,
   Play,
   Plus,
@@ -28,9 +30,24 @@ import {
 import { useApp } from '../lib/AppContext.jsx';
 import BrandMark from '../components/BrandMark.jsx';
 import { useNow } from '../lib/hooks.js';
-import { avatarColor, cleanCodeInput, durationOf, fmtTime, initials, plural } from '../lib/util.js';
+import {
+  art,
+  avatarColor,
+  cleanCodeInput,
+  copyText,
+  durationOf,
+  fmtTime,
+  hasTrackDrag,
+  initials,
+  plural,
+  readTrackDrag,
+} from '../lib/util.js';
+import AudioVisualizer from '../components/AudioVisualizer.jsx';
 import Cover from '../components/Cover.jsx';
+import RoomCodeInput from '../components/RoomCodeInput.jsx';
 import SeekBar from '../components/SeekBar.jsx';
+import SpotlightCard from '../components/SpotlightCard.jsx';
+import TiltCard from '../components/TiltCard.jsx';
 import VolumeControl from '../components/VolumeControl.jsx';
 import Magnet from '../components/reactbits/Magnet.jsx';
 import { Badge, EmptyState, IconButton, SkeletonRows, Spinner } from '../components/ui.jsx';
@@ -54,17 +71,17 @@ function RoomLobby() {
     const raw = code.trim();
     if (!raw) {
       setError('Enter a room code or invite link.');
-      inputRef.current?.focus();
+      inputRef.current?.focus?.();
       return;
     }
     const clean = cleanCodeInput(raw);
-    if (!clean || clean.length < 4) {
-      setError('That code looks too short. Room codes are 6 characters.');
-      inputRef.current?.focus();
+    if (!clean || clean.length < 6) {
+      setError('Room codes are 6 characters. Check the code and try again.');
+      inputRef.current?.focus?.();
       return;
     }
     setError('');
-    app.joinRoom(raw);
+    app.joinRoom(clean);
   };
 
   return (
@@ -113,7 +130,7 @@ function RoomLobby() {
       </AnimatePresence>
 
       <div className="lobby-grid">
-        <article className="panel lobby-card lobby-card-host">
+        <SpotlightCard as="article" className="panel lobby-card lobby-card-host">
           <span className="lobby-index">01 · Host</span>
           <h2>
             Start a <em>room</em>
@@ -143,35 +160,30 @@ function RoomLobby() {
               <Plus size={17} /> Open a room
             </button>
           </Magnet>
-        </article>
+        </SpotlightCard>
 
-        <article className="panel lobby-card">
+        <SpotlightCard as="article" className="panel lobby-card">
           <span className="lobby-index">02 · Guest</span>
           <h2>
             Join with a <em>code</em>
           </h2>
           <p>Got six characters or an invite link? Drop it in and take a seat.</p>
           <form className="lobby-form" id="lobby-join" onSubmit={submit} noValidate>
-            <div className="lobby-input-wrap">
-              <ListMusic size={16} strokeWidth={1.8} aria-hidden="true" />
-              <input
+            <div className="lobby-code-wrap">
+              <RoomCodeInput
                 ref={inputRef}
                 id="lobby-code"
-                placeholder="ABC123 or paste invite link"
-                maxLength={80}
-                autoComplete="off"
-                spellCheck="false"
                 value={code}
-                disabled={Boolean(pending)}
-                onChange={(event) => {
-                  setCode(event.target.value);
+                onChange={(next) => {
+                  setCode(next);
                   setError('');
                 }}
-                aria-label="Room code or invite link"
-                aria-invalid={error ? 'true' : undefined}
-                aria-describedby={error ? 'lobby-code-error' : undefined}
+                disabled={Boolean(pending)}
+                invalid={Boolean(error)}
+                label="Room code"
               />
             </div>
+            <p className="field-hint lobby-code-hint">Paste a full invite link into any box. SyncBeat extracts the code.</p>
             {error ? (
               <p className="form-error" id="lobby-code-error">
                 {error}
@@ -182,7 +194,7 @@ function RoomLobby() {
             </button>
           </form>
           <p className="lobby-fine">No account needed. Your name and preferences stay on this device.</p>
-        </article>
+        </SpotlightCard>
       </div>
 
       <div className="steps">
@@ -237,29 +249,12 @@ function RoomSeek({ room, locked, roomSnap }) {
   );
 }
 
-const WAVE_BARS = Array.from({ length: 36 }, (_, index) => {
-  const value = Math.abs(Math.sin(index * 0.55) * 0.55 + Math.sin(index * 0.21 + 1.2) * 0.3 + 0.22);
-  return Math.max(12, Math.min(100, Math.round(value * 100)));
-});
-
-function RoomWave({ playing }) {
-  return (
-    <div className={`room-wave ${playing ? 'is-playing' : ''}`} aria-hidden="true">
-      {WAVE_BARS.map((height, index) => (
-        <i
-          key={index}
-          style={{ '--h': `${height}%`, '--d': `${(index % 7) * 0.11 + 0.7}s`, '--delay': `${-(index % 5) * 0.17}s` }}
-        />
-      ))}
-    </div>
-  );
-}
-
 function QueuePanel({ room, locked, onAdd }) {
   const app = useApp();
   const queue = room.queue || [];
   const [dragIndex, setDragIndex] = useState(null);
   const [overIndex, setOverIndex] = useState(null);
+  const [listOver, setListOver] = useState(false);
 
   const moveByKey = (event, index) => {
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
@@ -279,6 +274,25 @@ function QueuePanel({ room, locked, onAdd }) {
         </button>
       </div>
 
+      <div
+        className={`room-queue-drop ${listOver ? 'is-drop-target' : ''}`.trim()}
+        onDragOver={(event) => {
+          if (!hasTrackDrag(event)) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = 'copy';
+          setListOver(true);
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setListOver(false);
+        }}
+        onDrop={(event) => {
+          const dropped = readTrackDrag(event);
+          if (!dropped) return;
+          event.preventDefault();
+          setListOver(false);
+          app.addToQueue(dropped);
+        }}
+      >
       {queue.length ? (
         <div className="room-queue-list" id="room-queue-list">
           {queue.map((track, index) => (
@@ -286,7 +300,7 @@ function QueuePanel({ room, locked, onAdd }) {
               key={`${track.id}-${index}`}
               data-queue-index={index}
               className={`room-queue-row ${dragIndex === index ? 'is-dragging' : ''} ${
-                overIndex === index && dragIndex != null && dragIndex !== index ? 'is-over' : ''
+                overIndex === index && (dragIndex != null || listOver) && dragIndex !== index ? 'is-over' : ''
               }`}
               draggable={!locked}
               onDragStart={(event) => {
@@ -296,6 +310,13 @@ function QueuePanel({ room, locked, onAdd }) {
                 event.dataTransfer.setData('text/plain', String(index));
               }}
               onDragOver={(event) => {
+                if (hasTrackDrag(event)) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  event.dataTransfer.dropEffect = 'copy';
+                  if (overIndex !== index) setOverIndex(index);
+                  return;
+                }
                 if (locked || dragIndex == null) return;
                 event.preventDefault();
                 event.dataTransfer.dropEffect = 'move';
@@ -305,7 +326,18 @@ function QueuePanel({ room, locked, onAdd }) {
                 if (overIndex === index) setOverIndex(null);
               }}
               onDrop={(event) => {
+                const dropped = readTrackDrag(event);
+                if (dropped) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setDragIndex(null);
+                  setOverIndex(null);
+                  setListOver(false);
+                  app.addToQueue(dropped);
+                  return;
+                }
                 event.preventDefault();
+                event.stopPropagation();
                 const from = dragIndex;
                 setDragIndex(null);
                 setOverIndex(null);
@@ -367,6 +399,8 @@ function QueuePanel({ room, locked, onAdd }) {
           </button>
         </EmptyState>
       )}
+      </div>
+      <p className="room-panel-note">Drag rows to reorder. Drop a track from anywhere in SyncBeat to add it.</p>
     </>
   );
 }
@@ -391,10 +425,19 @@ function PeoplePanel({ room, selfId, onInvite }) {
         </button>
       </div>
       <div className="room-people-list">
+        <AnimatePresence initial={false}>
         {members.map((member) => {
           const you = member.clientId === selfId;
           return (
-            <div className="room-person" key={member.clientId}>
+            <motion.div
+              className="room-person"
+              key={member.clientId}
+              layout
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 8 }}
+              transition={{ duration: 0.2 }}
+            >
               <span className="avatar" style={{ background: avatarColor(member.name || 'Listener') }}>
                 {initials(member.name || 'Listener')}
               </span>
@@ -413,9 +456,10 @@ function PeoplePanel({ room, selfId, onInvite }) {
                   {member.connected ? 'Listening' : 'Reconnecting'}
                 </small>
               </div>
-            </div>
+            </motion.div>
           );
         })}
+        </AnimatePresence>
       </div>
       <p className="room-panel-note">Everyone's audio is aligned to the room clock, within a few milliseconds.</p>
     </>
@@ -618,12 +662,18 @@ export default function RoomPage() {
     : 'reconnecting…';
 
   const copyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(room.code);
-      app.toast(`Room code ${room.code} copied`);
-    } catch {
-      app.toast('Could not copy the code.', 'error');
-    }
+    const ok = await copyText(room.code);
+    app.toast(ok ? `Room code ${room.code} copied` : 'Could not copy the code.', ok ? 'info' : 'error');
+  };
+
+  const copyLink = async () => {
+    const server = String(app.appInfo?.defaultServer || '').replace(/\/+$/, '');
+    const link = server ? `${server}/?room=${room.code}` : room.code;
+    const ok = await copyText(link);
+    app.toast(
+      ok ? (server ? 'Invite link copied' : `Room code ${room.code} copied`) : 'Could not copy the invite link.',
+      ok ? 'info' : 'error'
+    );
   };
 
   const toggleLoop = () => {
@@ -655,7 +705,7 @@ export default function RoomPage() {
 
   return (
     <div className="page room-page">
-      <header className="room-head">
+      <SpotlightCard as="header" className="room-head">
         <div className="room-head-copy">
           <span className="eyebrow live">
             <span className={`live-dot ${connected ? '' : 'is-warn'}`} />
@@ -684,6 +734,9 @@ export default function RoomPage() {
           </div>
         </div>
         <div className="room-head-actions">
+          <button type="button" className="btn btn-ghost btn-sm" id="room-copy-link" onClick={copyLink}>
+            <Link2 size={15} /> Copy link
+          </button>
           <button type="button" className="btn btn-secondary btn-sm" id="room-invite" onClick={() => app.openInvite()}>
             <QrCode size={15} /> Invite
           </button>
@@ -691,16 +744,23 @@ export default function RoomPage() {
             <LogOut size={15} /> Leave room
           </button>
         </div>
-      </header>
+      </SpotlightCard>
 
       <div className="room-grid">
         <div className="room-main-col">
-          <section className="panel room-stage" id="room-stage">
+          <SpotlightCard as="section" className="panel room-stage" id="room-stage">
+            <div
+              className="room-stage-glow"
+              style={track ? { backgroundImage: `url(${art(track)})` } : undefined}
+              aria-hidden="true"
+            />
             <div className="room-stage-art-wrap">
-              <div className={`room-vinyl ${track ? '' : 'is-empty'} ${isPlaying && track ? 'is-spinning' : ''}`}>
-                {track ? <Cover track={track} size="fill" /> : <BrandMark />}
-                <span className="room-vinyl-hole" />
-              </div>
+              <TiltCard className="room-art-tilt" maxTilt={7} hoverScale={1.01}>
+                <div className={`room-vinyl ${track ? '' : 'is-empty'} ${isPlaying && track ? 'is-spinning' : ''}`}>
+                  {track ? <Cover track={track} size="fill" /> : <BrandMark />}
+                  <span className="room-vinyl-hole" />
+                </div>
+              </TiltCard>
               <div className="room-stage-badges">
                 <Badge tone={room.hostOnlyControls ? 'locked' : 'live'} icon={room.hostOnlyControls ? Lock : Users}>
                   {room.hostOnlyControls ? 'Host controls' : hostMe ? 'Open aux' : 'Anyone can DJ'}
@@ -733,16 +793,32 @@ export default function RoomPage() {
                     )}
                   </p>
                 </div>
-                <RoomWave playing={isPlaying && Boolean(track)} />
+                <AudioVisualizer
+                  className="room-viz"
+                  bars={40}
+                  height={54}
+                  active={isPlaying && Boolean(track)}
+                />
               </div>
 
               <div className="room-member-strip">
                 <span className="member-stack" aria-hidden="true">
-                  {members.slice(0, 5).map((member) => (
-                    <span key={member.clientId} className="avatar avatar-sm" style={{ background: avatarColor(member.name || 'Listener') }} title={member.name}>
-                      {initials(member.name || 'Listener')}
-                    </span>
-                  ))}
+                  <AnimatePresence initial={false}>
+                    {members.slice(0, 5).map((member) => (
+                      <motion.span
+                        key={member.clientId}
+                        className="avatar avatar-sm"
+                        style={{ background: avatarColor(member.name || 'Listener') }}
+                        title={member.name}
+                        initial={{ scale: 0.5, opacity: 0, x: -6 }}
+                        animate={{ scale: 1, opacity: 1, x: 0 }}
+                        exit={{ scale: 0.5, opacity: 0, x: 6 }}
+                        transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                      >
+                        {initials(member.name || 'Listener')}
+                      </motion.span>
+                    ))}
+                  </AnimatePresence>
                 </span>
                 <span className="member-strip-copy">
                   {plural(members.length, 'listener')} locked in · host <b>{hostName}</b>
@@ -810,12 +886,19 @@ export default function RoomPage() {
                   </div>
 
                   <div className="room-controls-side is-right">
+                    <IconButton
+                      label="Open now playing"
+                      disabled={!track}
+                      onClick={() => app.openNowPlaying()}
+                    >
+                      <Maximize2 size={17} strokeWidth={1.9} />
+                    </IconButton>
                     <VolumeControl />
                   </div>
                 </div>
               </div>
             </div>
-          </section>
+          </SpotlightCard>
 
           <div className={`room-roles-bar ${locked ? 'is-locked' : ''}`}>
             <span className="roles-icon">

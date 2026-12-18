@@ -38,8 +38,7 @@
 
 .topbar button,
 .topbar form,
-.topbar input,
-.topbar .theme-toggle {
+.topbar input {
   -webkit-app-region: no-drag;
 }
 

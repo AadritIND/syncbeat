@@ -6,7 +6,7 @@
     <title>What's new — syncBeat</title>
     <meta
       name="description"
-      content="New in syncBeat 2.4.1: the update button returns after Later on Windows and Android. Read the release notes."
+      content="New in syncBeat 2.5.0: a live audio visualizer, bento-glass cards, drag-and-drop queue and playlists, a full Now Playing view and one light look. Read the release notes."
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://syncbeatt.vercel.app/whats-new.html" />
@@ -27,7 +27,7 @@
     <meta property="og:site_name" content="syncBeat" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="What's new — syncBeat" />
-    <meta property="og:description" content="The update button returns after Later on Windows and Android. Read the syncBeat 2.4.1 release notes." />
+    <meta property="og:description" content="A live audio visualizer, bento-glass cards, drag-and-drop queue and playlists, and one light look. Read the syncBeat 2.5.0 release notes." />
     <meta property="og:url" content="https://syncbeatt.vercel.app/whats-new.html" />
     <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -35,7 +35,7 @@
     <meta property="og:image:alt" content="syncBeat — room sync song player for Windows, Mac and Android" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="What's new — syncBeat" />
-    <meta name="twitter:description" content="The update button returns after Later on Windows and Android. Read the syncBeat 2.4.1 release notes." />
+    <meta name="twitter:description" content="A live audio visualizer, bento-glass cards, drag-and-drop queue and playlists, and one light look. Read the syncBeat 2.5.0 release notes." />
     <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
 
     <script type="application/ld+json">
@@ -47,7 +47,7 @@
             "@id": "https://syncbeatt.vercel.app/whats-new.html#webpage",
             "url": "https://syncbeatt.vercel.app/whats-new.html",
             "name": "What's new — syncBeat",
-            "description": "New in syncBeat 2.4.1: the update button returns after Later on Windows and Android.",
+            "description": "New in syncBeat 2.5.0: a live audio visualizer, bento-glass cards, drag-and-drop queue and playlists, a full Now Playing view and one light look.",
             "isPartOf": {
               "@type": "WebSite",
               "name": "syncBeat",
@@ -104,13 +104,13 @@
           </div>
           <h1 class="legal-title">New in <em>syncBeat.</em></h1>
           <p class="legal-sub">
-            The latest release is 2.4.1. On Windows and Android, the update button now returns
-            after you choose Later and then check for updates in Preferences. The new syncBeat
-            logo and the Android bottom tab bar from 2.4.0 are still included.
+            The latest release is 2.5.0. It makes the app more interactive with a live audio
+            visualizer, bento-glass cards, drag-and-drop queues and playlists, a full Now Playing
+            view, and a cleaner light-only look. Search and queue fixes are included.
           </p>
           <div class="legal-meta">
             <span>Updated 18 December 2026</span>
-            <span>3 min read</span>
+            <span>4 min read</span>
             <span>Free · no account</span>
           </div>
         </div>
@@ -119,19 +119,55 @@
       <div class="shell legal-body">
         <aside class="legal-toc" aria-label="On this page">
           <span class="mono">ON THIS PAGE</span>
-          <a href="#v241">01 · 2.4.1 update fix</a>
-          <a href="#v240">02 · 2.4.0 logo</a>
-          <a href="#v230">03 · 2.3.0 redesign</a>
-          <a href="#design">04 · The redesign</a>
-          <a href="#devices">05 · Every device</a>
-          <a href="#rename">06 · Rename playlists</a>
-          <a href="#earlier">07 · Earlier releases</a>
-          <a href="#download">08 · Download</a>
+          <a href="#v250">01 · 2.5.0 upgrade</a>
+          <a href="#v241">02 · 2.4.1 update fix</a>
+          <a href="#v240">03 · 2.4.0 logo</a>
+          <a href="#v230">04 · 2.3.0 redesign</a>
+          <a href="#design">05 · The layout</a>
+          <a href="#devices">06 · Every device</a>
+          <a href="#rename">07 · Playlist control</a>
+          <a href="#earlier">08 · Earlier releases</a>
+          <a href="#download">09 · Download</a>
         </aside>
 
         <div class="legal-main">
+          <section class="legal-section" id="v250">
+            <h2><span>01</span> 2.5.0 — a richer, more interactive syncBeat</h2>
+            <p>
+              Version 2.5.0 adds a live audio visualizer that moves with the song that is
+              playing. Cards tilt and catch the light, panels use a soft bento-glass finish, and
+              the whole app sits on warm ivory and citrus lime with gentle ambient gradients.
+            </p>
+            <p>
+              The player is easier to touch. Reorder the queue by drag and drop, reorder a
+              playlist by drag and drop or with the keyboard, and open a full Now Playing view
+              with an opaque ambient backdrop. Right-click a track for its menu, seek and change
+              volume smoothly, paste or edit a room code with Enter to submit, and filter search
+              results with suggestions. Playlists and cards use the same interactive surfaces.
+            </p>
+            <p>
+              There is now one look: light. The dark theme is removed from every screen, and an
+              old saved dark preference is ignored. The app always opens in the warm ivory and
+              citrus-lime theme.
+            </p>
+            <p>
+              Three fixes ship in the same build. Press Enter or click the magnifier in the top
+              search bar to run a search, and press Esc to clear it. The Home hero buttons play,
+              like and expand without being blocked by the cover overlay. When the queue opens
+              over Now Playing, it reaches the bottom of the window with no white strip.
+            </p>
+            <div class="callout">
+              <span>UPDATE INSIDE THE APP</span>
+              <p>
+                Windows and Android show the update prompt on launch. The Mac build is a fresh
+                DMG; download it from the site and replace the old app in Applications. The web
+                app loads the new build when you open it.
+              </p>
+            </div>
+          </section>
+
           <section class="legal-section" id="v241">
-            <h2><span>01</span> 2.4.1 — the update button returns</h2>
+            <h2><span>02</span> 2.4.1 — the update button returns</h2>
             <p>
               Version 2.4.1 fixes the update flow on Windows and Android. If you chose Later for
               an update, then opened Preferences and pressed Check for updates, the app showed a
@@ -141,14 +177,10 @@
               Now a manual check clears the saved Later choice. The update popup appears again
               with its Download update button, so you can install the update when you are ready.
             </p>
-            <p>
-              The fix ships for Windows, macOS, Android and the web app. Windows and Android
-              update from inside the app. The Mac build is a fresh DMG.
-            </p>
           </section>
 
           <section class="legal-section" id="v240">
-            <h2><span>02</span> 2.4.0 — the new syncBeat logo</h2>
+            <h2><span>03</span> 2.4.0 — the new syncBeat logo</h2>
             <p>
               Version 2.4.0 puts the new syncBeat logo on every app screen: the top bar, home,
               the player, rooms, the update popup and Preferences. The app icons, the Android
@@ -158,15 +190,10 @@
               On Android, a bottom tab bar now keeps Home, Search, Library, Stats and Rooms one
               tap away. The three-bar menu no longer hides the main screens on a phone.
             </p>
-            <p>
-              The new build ships for Windows, macOS, Android and the web app. Windows and
-              Android update from inside the app. The Mac build is a fresh DMG, and the web
-              app loads the new build when you open it.
-            </p>
           </section>
 
           <section class="legal-section" id="v230">
-            <h2><span>03</span> 2.3.0 — a whole new look</h2>
+            <h2><span>04</span> 2.3.0 — a whole new look</h2>
             <p>
               Version 2.3.0 replaces the interface across the whole app. The sidebar, top bar,
               player, queue and every page are rebuilt with a calmer layout, clearer type and
@@ -178,71 +205,65 @@
               Android and the browser get a phone layout with a slide-out navigation drawer and
               a compact player, while desktop keeps the full sidebar and keyboard shortcuts.
             </p>
-            <p>
-              Playlists can now be renamed. Use the Rename button on a playlist page or the
-              Rename item in the card menu.
-            </p>
-            <div class="callout">
-              <span>UPDATE INSIDE THE APP</span>
-              <p>
-                Windows and Android show the update prompt on launch. The Mac build is a fresh
-                DMG; download it from the site and replace the old app in Applications.
-              </p>
-            </div>
           </section>
 
           <section class="legal-section" id="design">
-            <h2><span>04</span> The redesign, in plain terms</h2>
+            <h2><span>05</span> The layout, in plain terms</h2>
             <p>
-              The app now has a dark, light and system theme. The sidebar groups navigation into
-              Main, Personal and Social, and the top bar shows the current page and quick actions.
-              The player stays at the bottom with artwork, seek, queue and volume controls.
+              The sidebar groups navigation into Main, Personal and Social, and the top bar
+              shows the current page and quick actions. The player stays at the bottom with
+              artwork, seek, queue and volume controls. In 2.5.0 the panels gain a bento-glass
+              finish, and the app keeps a single light appearance on every screen.
             </p>
             <ul>
-              <li><strong>What changed</strong> — new navigation, player, queue, modals and page layouts.</li>
-              <li><strong>What you see</strong> — the same features in a cleaner, faster-feeling shell.</li>
-              <li><strong>What to do</strong> — update to 2.3.0. Pick a theme in Preferences if you want to change the default.</li>
+              <li><strong>What changed</strong> — glass surfaces, animated feedback, new player views and richer drag-and-drop.</li>
+              <li><strong>What you see</strong> — the same features in a cleaner, brighter shell with one light theme.</li>
+              <li><strong>What to do</strong> — update to 2.5.0. Your library, playlists and settings stay in place.</li>
             </ul>
             <p>
-              The redesign is in the desktop app, the Android app and the web app. Your library,
-              playlists and settings stay where they were.
+              The upgrade is in the desktop app, the Android app and the web app.
             </p>
           </section>
 
           <section class="legal-section" id="devices">
-            <h2><span>05</span> Every device, one UI</h2>
+            <h2><span>06</span> Every device, one UI</h2>
             <p>
-              Windows, macOS, Android and the web app now share the same React interface. On a
-              phone, the sidebar becomes a slide-out drawer, cards stack in one column and the
-              player shrinks to fit. On desktop, the full sidebar, window controls and keyboard
-              shortcuts remain.
+              Windows, macOS, Android and the web app now share the same React interface,
+              styles and player controls. Pick up a room on your phone and continue at the
+              desk with the same queue and the same second.
             </p>
             <p>
-              Android uses the same screens with native playback and background audio. The web
-              app opens at <a href="/app/">/app/</a> with no install and no account.
+              The Windows installer and portable build are signed only by reputation, and the
+              Mac DMG is unsigned. The Android APK is signed. The web app stays one click away
+              at <a href="/app/" target="_blank" rel="noopener">syncbeatt.vercel.app/app/</a>,
+              with no install and no account.
             </p>
             <a class="link-arrow" href="/app/" target="_blank" rel="noopener">Open the web app <span aria-hidden="true">→</span></a>
           </section>
 
           <section class="legal-section" id="rename">
-            <h2><span>06</span> Rename playlists</h2>
+            <h2><span>07</span> Playlist control</h2>
             <p>
               Open a playlist and press <em>Rename</em>, or use the menu on a playlist card.
               Type the new name and save. The name updates on the card, the playlist page and
               everywhere the playlist appears.
             </p>
             <p>
-              An empty name is rejected, so a playlist always keeps a label. Renaming works on
-              Windows, macOS, Android and the web app.
+              New in 2.5.0: drag songs to reorder a playlist, or focus a row and use the
+              keyboard to move it. An empty name is rejected, so a playlist always keeps a
+              label. Playlist controls work on Windows, macOS, Android and the web app.
             </p>
           </section>
 
           <section class="legal-section" id="earlier">
-            <h2><span>07</span> Earlier releases</h2>
+            <h2><span>08</span> Earlier releases</h2>
             <p>
-              These changes are included in 2.3.0 and are still new to many rooms.
+              These changes are included in 2.5.0 and are still new to many rooms.
             </p>
             <ul>
+              <li><strong>2.4.1</strong> — the update button returns after Later on Windows and Android.</li>
+              <li><strong>2.4.0</strong> — the new syncBeat logo and the Android bottom tab bar.</li>
+              <li><strong>2.3.0</strong> — the redesigned interface, Android drawer and playlist rename.</li>
               <li><strong>2.2.3</strong> — the queue keeps moving after the last song, and a stalled stream retries.</li>
               <li><strong>2.2 line</strong> — the Mac build, the web app, in-app updates on Windows and Android, and a signed Android APK.</li>
               <li><strong>2.1.8</strong> — offline songs on Windows and Android, saved in app-private storage.</li>
@@ -267,7 +288,7 @@
           </section>
 
           <section class="legal-end" id="download">
-            <h2><span>08</span> Try 2.4.1</h2>
+            <h2><span>09</span> Try 2.5.0</h2>
             <p>
               Download the Windows installer, the Mac DMG or the Android APK. Or open the web app
               and start a room without installing anything.

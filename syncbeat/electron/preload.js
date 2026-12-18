@@ -67,7 +67,6 @@ contextBridge.exposeInMainWorld('syncbeat', {
     submitPin: (pin) => ipcRenderer.invoke('room:pin', pin),
     leave: () => ipcRenderer.invoke('room:leave'),
     action: (payload) => ipcRenderer.invoke('room:action', payload),
-    setServer: (url) => ipcRenderer.invoke('room:server', url),
     onUpdate: (handler) => {
       roomUpdateHandler = handler;
     },
@@ -105,6 +104,10 @@ contextBridge.exposeInMainWorld('syncbeat', {
     onProgress: (handler) => {
       offlineProgressHandler = handler;
     },
+  },
+
+  clipboard: {
+    write: (text) => ipcRenderer.invoke('clipboard:write', text),
   },
 
   qr: (text) => ipcRenderer.invoke('qr:dataUrl', text),

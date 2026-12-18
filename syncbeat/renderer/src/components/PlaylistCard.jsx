@@ -2,6 +2,7 @@ import { Music, Pencil, Play, Shuffle, Trash2 } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 import { art, plural } from '../lib/util.js';
 import DropdownMenu from './DropdownMenu.jsx';
+import SpotlightCard from './SpotlightCard.jsx';
 
 export function PlaylistArt({ playlist, className = '' }) {
   const covers = (playlist.tracks || [])
@@ -64,7 +65,7 @@ export default function PlaylistCard({ playlist, className = '' }) {
   };
 
   return (
-    <div className={`playlist-card ${className}`.trim()}>
+    <SpotlightCard className={`playlist-card ${className}`.trim()}>
       <div className="playlist-card-art">
         <button type="button" className="playlist-card-open" onClick={open} aria-label={`Open ${playlist.name}`}>
           <PlaylistArt playlist={playlist} />
@@ -100,6 +101,6 @@ export default function PlaylistCard({ playlist, className = '' }) {
         </button>
         <span className="playlist-card-meta">{plural(count, 'track')}</span>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }

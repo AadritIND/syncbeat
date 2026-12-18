@@ -2,7 +2,7 @@ import { search, suggestions, related, resolveAudio } from './youtube.js';
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 import { createAndroidUpdater } from './updater.js';
 
-const APP_VERSION = '2.4.1';
+const APP_VERSION = '2.5.0';
 
 let roomUpdateHandler = null;
 let roomStatusHandler = null;
@@ -28,7 +28,6 @@ function saveRoomSession(force = false) {
       SESSION_KEY,
       JSON.stringify({
         code,
-        server: room.serverUrl,
         name: room.name || 'Listener',
         pin: room.pin || '',
         savedAt: now,
@@ -111,10 +110,7 @@ function normalizeDeepLink(raw) {
         code = url.hostname;
       }
       if (!code) return '';
-      let server = DEFAULT_ROOM_SERVER;
-      const custom = url.searchParams.get('server') || '';
-      if (/^https?:\/\//i.test(custom)) server = custom.replace(/\/+$/, '');
-      return `${server}/?room=${encodeURIComponent(code)}`;
+      return `${DEFAULT_ROOM_SERVER}/?room=${encodeURIComponent(code)}`;
     } catch {
       return '';
     }
@@ -130,7 +126,6 @@ const api = {
     platform: 'android',
     origin: location.origin,
     defaultServer: DEFAULT_ROOM_SERVER,
-    inviteServer: DEFAULT_ROOM_SERVER,
   }),
 
   window: {
@@ -186,13 +181,11 @@ const api = {
 
   room: {
     create: async (payload = {}) => {
-      room.serverUrl = payload.server || room.serverUrl;
       await room.create(payload.name, payload.pin);
       saveRoomSession(true);
       return { ok: true, server: room.endpoint().http };
     },
     join: async (payload = {}) => {
-      room.serverUrl = payload.server || room.serverUrl;
       room.join(payload.code, payload.name, payload.pin);
       return { ok: true, server: room.endpoint().http };
     },
@@ -203,7 +196,6 @@ const api = {
     resume: async () => {
       const saved = readRoomSession();
       if (!saved) return { ok: false };
-      room.serverUrl = saved.server || room.serverUrl;
       resumeAttempt = true;
       resumeNavigation = true;
       room.join(saved.code, saved.name || 'Listener', saved.pin || '');
@@ -215,10 +207,6 @@ const api = {
       return { ok: true };
     },
     action: async (payload) => ({ ok: room.action(payload) }),
-    setServer: async (url) => {
-      room.serverUrl = String(url || '').trim() || DEFAULT_ROOM_SERVER;
-      return { ok: true, server: room.endpoint().http };
-    },
     onUpdate: (handler) => {
       roomUpdateHandler = handler;
     },
@@ -321,13 +309,12 @@ const api = {
   qr: async (text) => {
     let payload = String(text || '');
     // A phone scans the QR with its camera, so encode a deep link that opens
-    // the Android app directly. The room server is carried along so custom
-    // servers keep working.
+    // the Android app directly.
     try {
       const url = new URL(payload);
       const code = url.searchParams.get('room');
       if (code && /^https?:$/.test(url.protocol)) {
-        payload = `syncbeat://room/${encodeURIComponent(code)}?server=${encodeURIComponent(url.origin)}`;
+        payload = `syncbeat://room/${encodeURIComponent(code)}`;
       }
     } catch {
       /* not a URL, encode as-is */

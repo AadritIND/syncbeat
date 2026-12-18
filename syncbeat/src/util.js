@@ -108,33 +108,6 @@ export function isTypingTarget(target) {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
-/**
- * True for loopback / LAN room-server URLs stored by older builds. Those can
- * only be reached from the same network, so syncBeat Cloud replaces them.
- */
-export function isPrivateServerUrl(value) {
-  const raw = String(value || '').trim();
-  if (!raw) return false;
-  try {
-    const url = new URL(/^[a-z]+:\/\//i.test(raw) ? raw : `http://${raw}`);
-    const host = url.hostname.toLowerCase();
-    if (
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === '::1' ||
-      host.endsWith('.local')
-    ) {
-      return true;
-    }
-    if (/^10\./.test(host) || /^192\.168\./.test(host)) return true;
-    if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return true;
-    if (/^169\.254\./.test(host)) return true;
-  } catch {
-    return false;
-  }
-  return false;
-}
-
 export function moodPalettes() {
   return [
     {

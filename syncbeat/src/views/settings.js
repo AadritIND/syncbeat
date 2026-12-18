@@ -1,6 +1,6 @@
 import { ctx } from '../context.js';
 import { store } from '../store.js';
-import { esc, icon, isPrivateServerUrl } from '../util.js';
+import { esc, icon } from '../util.js';
 import { modalHead } from '../components.js';
 
 const ACCENTS = [
@@ -11,7 +11,6 @@ const ACCENTS = [
 
 export function openSettings() {
   const version = esc(ctx.appInfo?.version || '2.0.0');
-  const defaultServer = String(ctx.appInfo?.defaultServer || '').trim();
 
   const { el, close } = ctx.openModal(
     `
@@ -36,19 +35,6 @@ export function openSettings() {
           ></button>`
         ).join('')}
       </div>
-    </div>
-
-    <div class="field">
-      <label>Room server <span style="color:var(--muted);font-weight:400">· advanced</span></label>
-      <input
-        class="input"
-        id="set-server"
-        value="${esc(store.data.serverUrl)}"
-        placeholder="${esc(defaultServer || 'https://syncbeat-rooms.aadritchandravanci23.workers.dev')}"
-        spellcheck="false"
-        autocomplete="off"
-      />
-      <div class="field-hint">Leave empty to use syncBeat Cloud. A room code then works on any Wi-Fi, anywhere in the world. Only set this if you run your own syncBeat room relay.</div>
     </div>
 
     <div class="field">
@@ -90,22 +76,10 @@ export function openSettings() {
     });
   });
 
-  el.querySelector('#save-settings').addEventListener('click', async () => {
+  el.querySelector('#save-settings').addEventListener('click', () => {
     const nameInput = el.querySelector('#set-name');
-    const serverInput = el.querySelector('#set-server');
     const name = nameInput.value.trim() || 'Listener';
-    let serverUrl = serverInput.value.trim();
-    if (isPrivateServerUrl(serverUrl)) {
-      serverUrl = '';
-      serverInput.value = '';
-      ctx.toast?.('Local addresses only work on one network — using syncBeat Cloud instead.');
-    }
-    store.set({ name, serverUrl });
-    try {
-      await ctx.api.room.setServer(serverUrl);
-    } catch {
-      /* non-fatal */
-    }
+    store.set({ name });
     ctx.updateShell?.();
     close();
     ctx.toast('Settings saved');

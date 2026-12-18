@@ -2,6 +2,8 @@ import { Heart, Play, Search, Shuffle } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 import { fmtTime, plural } from '../lib/util.js';
 import Cover from '../components/Cover.jsx';
+import SpotlightCard from '../components/SpotlightCard.jsx';
+import TiltCard from '../components/TiltCard.jsx';
 import { TrackRow } from '../components/Track.jsx';
 import { EmptyState } from '../components/ui.jsx';
 
@@ -13,7 +15,8 @@ export default function LikedSongsPage() {
 
   return (
     <div className="page liked-page">
-      <header className="liked-hero">
+      <SpotlightCard as="header" className="liked-hero">
+        <TiltCard className="liked-cover-tilt" maxTilt={7} hoverScale={1.01}>
         <div className={`liked-cover ${covers.length ? 'has-covers' : ''}`}>
           {covers.length ? (
             <div className="liked-cover-collage">
@@ -26,6 +29,7 @@ export default function LikedSongsPage() {
             <Heart size={covers.length ? 30 : 46} strokeWidth={1.6} fill="currentColor" />
           </span>
         </div>
+        </TiltCard>
         <div className="liked-copy">
           <span className="eyebrow">Collection</span>
           <h1>Liked Songs</h1>
@@ -52,7 +56,7 @@ export default function LikedSongsPage() {
             </button>
           </div>
         </div>
-      </header>
+      </SpotlightCard>
 
       {favorites.length ? (
         <section className="section liked-list-section">

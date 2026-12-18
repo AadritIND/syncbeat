@@ -46,6 +46,80 @@ export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
+export const TRACK_DRAG_TYPE = 'application/x-syncbeat-track';
+export const QUEUE_DRAG_TYPE = 'application/x-syncbeat-queue-index';
+
+export function writeTrackDrag(event, track) {
+  if (!event?.dataTransfer || !track?.id) return;
+  const payload = {
+    id: track.id,
+    title: track.title || '',
+    author: track.author || '',
+    thumbnail: track.thumbnail || '',
+    durationSec: Number(track.durationSec) || 0,
+  };
+  try {
+    event.dataTransfer.setData(TRACK_DRAG_TYPE, JSON.stringify(payload));
+    event.dataTransfer.setData('text/plain', payload.title || payload.id);
+    event.dataTransfer.effectAllowed = 'copy';
+  } catch {
+    /* drag data unavailable */
+  }
+}
+
+export function readTrackDrag(event) {
+  try {
+    const raw = event?.dataTransfer?.getData(TRACK_DRAG_TYPE);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.id ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function hasTrackDrag(event) {
+  try {
+    return Array.from(event?.dataTransfer?.types || []).includes(TRACK_DRAG_TYPE);
+  } catch {
+    return false;
+  }
+}
+
+export async function copyText(value) {
+  const text = String(value ?? '');
+  if (!text) return false;
+  try {
+    if (window.syncbeat?.clipboard?.write) {
+      const ok = await window.syncbeat.clipboard.write(text);
+      if (ok) return true;
+    }
+  } catch {
+    /* desktop clipboard bridge unavailable — try the web path */
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    /* clipboard permission unavailable — try the legacy path */
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 export function plural(count, word, pluralWord = `${word}s`) {
   return `${count} ${count === 1 ? word : pluralWord}`;
 }
@@ -64,45 +138,19 @@ export function isTypingTarget(target) {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
-export function isPrivateServerUrl(value) {
-  const raw = String(value || '').trim();
-  if (!raw) return false;
-  try {
-    const url = new URL(/^[a-z]+:\/\//i.test(raw) ? raw : `http://${raw}`);
-    const host = url.hostname.toLowerCase();
-    if (
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === '::1' ||
-      host.endsWith('.local')
-    ) {
-      return true;
-    }
-    if (/^10\./.test(host) || /^192\.168\./.test(host)) return true;
-    if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return true;
-    if (/^169\.254\./.test(host)) return true;
-  } catch {
-    return false;
-  }
-  return false;
-}
-
 export function parseJoinTarget(raw) {
   const text = String(raw || '').trim();
   let code = text;
-  let server = '';
   try {
     const url = new URL(text);
     if (['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol)) {
-      const secure = url.protocol === 'https:' || url.protocol === 'wss:';
-      server = `${secure ? 'https:' : 'http:'}//${url.host}`;
       code = url.searchParams.get('room') || '';
     }
   } catch {
     const match = text.match(/[?&]room=([^&\s]+)/i);
     if (match) code = decodeURIComponent(match[1]);
   }
-  return { code: cleanCodeInput(code), server: server.replace(/\/$/, '') };
+  return { code: cleanCodeInput(code) };
 }
 
 export function cleanCodeInput(raw) {

@@ -1,12 +1,28 @@
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ListMusic, Pause, Play, Search, X } from 'lucide-react';
+import { GripVertical, ListMusic, Pause, Play, Search, X } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
-import { fmtTime } from '../lib/util.js';
+import {
+  QUEUE_DRAG_TYPE,
+  fmtTime,
+  hasTrackDrag,
+  readTrackDrag,
+} from '../lib/util.js';
 import Cover from './Cover.jsx';
 import { EmptyState, IconButton } from './ui.jsx';
 
+function hasQueueDrag(event) {
+  try {
+    return Array.from(event?.dataTransfer?.types || []).includes(QUEUE_DRAG_TYPE);
+  } catch {
+    return false;
+  }
+}
+
 export default function QueuePanel() {
   const app = useApp();
+  const [dropIndex, setDropIndex] = useState(null);
+  const [panelOver, setPanelOver] = useState(false);
   const room = app.room;
   const queue = room ? room.queue : app.soloQueue;
   const current = room ? room.currentTrack : app.soloQueue[app.soloIndex];
@@ -15,6 +31,32 @@ export default function QueuePanel() {
     : queue.map((track, index) => ({ track, index })).filter((entry) => entry.index !== app.soloIndex);
   const locked = room && !app.canControl();
   const isPlaying = room ? Boolean(room.isPlaying) : app.playerState.playing;
+
+  const handleReorderDrop = (event, targetIndex) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setDropIndex(null);
+    setPanelOver(false);
+    const track = readTrackDrag(event);
+    if (track) {
+      app.addToQueue(track);
+      return;
+    }
+    if (!hasQueueDrag(event)) return;
+    const raw = event.dataTransfer.getData(QUEUE_DRAG_TYPE);
+    const from = Number(raw);
+    if (!Number.isInteger(from) || from === targetIndex) return;
+    if (room) app.reorderRoomQueue(from, targetIndex);
+    else app.reorderSoloQueue(from, targetIndex);
+  };
+
+  const handlePanelDrop = (event) => {
+    event.preventDefault();
+    setPanelOver(false);
+    setDropIndex(null);
+    const track = readTrackDrag(event);
+    if (track) app.addToQueue(track);
+  };
 
   return (
     <AnimatePresence>
@@ -29,12 +71,22 @@ export default function QueuePanel() {
             onClick={() => app.setQueueOpen(false)}
           />
           <motion.aside
-            className="queue-panel"
+            className={`queue-panel ${panelOver ? 'is-drop-target' : ''}`.trim()}
             aria-label="Queue"
             initial={{ x: 28, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 28, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+            onDragOver={(event) => {
+              if (!hasTrackDrag(event)) return;
+              event.preventDefault();
+              event.dataTransfer.dropEffect = 'copy';
+              setPanelOver(true);
+            }}
+            onDragLeave={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setPanelOver(false);
+            }}
+            onDrop={handlePanelDrop}
           >
             <div className="queue-head">
               <div>
@@ -47,6 +99,11 @@ export default function QueuePanel() {
             </div>
 
             <div className="queue-body">
+              {panelOver ? (
+                <div className="queue-drop-hint" aria-hidden="true">
+                  Drop to add to the queue
+                </div>
+              ) : null}
               {current ? (
                 <>
                   <div className="queue-section-label">Now playing</div>
@@ -77,13 +134,39 @@ export default function QueuePanel() {
                 </>
               ) : null}
 
-              <div className="queue-section-label">
-                Up next{upcoming.length ? ` · ${upcoming.length}` : ''}
+              <div className="queue-section-label queue-section-label-row">
+                <span>Up next{upcoming.length ? ` · ${upcoming.length}` : ''}</span>
+                {upcoming.length > 1 && !locked ? <small>Drag to reorder</small> : null}
               </div>
               {upcoming.length ? (
                 upcoming.map(({ track, index }) => (
-                  <div className="queue-row" key={`${track.id}-${index}`}>
-                    <span className="queue-index">{index + 1}</span>
+                  <div
+                    className={`queue-row ${dropIndex === index ? 'is-drop-before' : ''}`.trim()}
+                    key={`${track.id}-${index}`}
+                    draggable={!locked}
+                    onDragStart={(event) => {
+                      if (locked) return;
+                      try {
+                        event.dataTransfer.setData(QUEUE_DRAG_TYPE, String(index));
+                        event.dataTransfer.effectAllowed = 'move';
+                      } catch {
+                        /* drag data unavailable */
+                      }
+                    }}
+                    onDragOver={(event) => {
+                      if (!hasQueueDrag(event) && !hasTrackDrag(event)) return;
+                      event.preventDefault();
+                      event.stopPropagation();
+                      event.dataTransfer.dropEffect = hasTrackDrag(event) ? 'copy' : 'move';
+                      setDropIndex(index);
+                    }}
+                    onDragLeave={() => setDropIndex((value) => (value === index ? null : value))}
+                    onDrop={(event) => handleReorderDrop(event, index)}
+                  >
+                    <span className="queue-index queue-grip" aria-hidden="true">
+                      {!locked ? <GripVertical size={13} /> : null}
+                      {index + 1}
+                    </span>
                     <Cover track={track} size="sm" />
                     <div className="queue-meta">
                       <div className="queue-title" title={track.title}>

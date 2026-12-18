@@ -55,7 +55,6 @@ function cleanCode(input) {
 
 class RoomClient {
   constructor(options = {}) {
-    this.serverUrl = options.serverUrl || DEFAULT_ROOM_SERVER;
     this.clientId = options.clientId || `s_${crypto.randomBytes(16).toString('hex')}`;
     this.onState = options.onState || (() => {});
     this.onStatus = options.onStatus || (() => {});
@@ -86,7 +85,7 @@ class RoomClient {
   }
 
   endpoint() {
-    return normalizeServer(this.serverUrl);
+    return normalizeServer(DEFAULT_ROOM_SERVER);
   }
 
   async create(name, pin) {
@@ -457,7 +456,6 @@ class RoomClient {
       connected: this.connected,
       clockOffset: this.clockOffset,
       latency: Number.isFinite(this.latency) ? Math.round(this.latency) : 0,
-      server: this.endpoint().http,
     };
   }
 

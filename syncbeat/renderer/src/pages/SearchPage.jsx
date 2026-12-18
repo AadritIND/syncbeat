@@ -17,10 +17,20 @@ import { useApp } from '../lib/AppContext.jsx';
 import { TRENDING, durationOf, fmtTime } from '../lib/util.js';
 import Cover from '../components/Cover.jsx';
 import MoodGrid from '../components/MoodGrid.jsx';
+import SpotlightCard from '../components/SpotlightCard.jsx';
+import TiltCard from '../components/TiltCard.jsx';
+import TrackContextMenu from '../components/TrackContextMenu.jsx';
 import { EmptyState, IconButton, SectionHead, SkeletonRows, Spinner } from '../components/ui.jsx';
 import { TrackRow } from '../components/Track.jsx';
 
 let searchCache = { query: '', data: null };
+
+function matchesSearchFilter(track, filter, favorites) {
+  if (filter === 'short') return durationOf(track) > 0 && durationOf(track) < 240;
+  if (filter === 'long') return durationOf(track) >= 240;
+  if (filter === 'liked') return favorites.some((item) => item.id === track.id);
+  return true;
+}
 
 export default function SearchPage() {
   const app = useApp();
@@ -36,6 +46,8 @@ export default function SearchPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [suggestions, setSuggestions] = useState([]);
+  const [suggestIndex, setSuggestIndex] = useState(-1);
+  const [filter, setFilter] = useState('all');
 
   const inputRef = useRef(null);
   const queryRef = useRef(query);
@@ -150,6 +162,8 @@ export default function SearchPage() {
   const onChange = (value) => {
     setQuery(value);
     setError('');
+    setSuggestIndex(-1);
+    setFilter('all');
     clearTimeout(searchTimerRef.current);
     clearTimeout(suggestTimerRef.current);
     if (value.trim().length < 2) {
@@ -168,9 +182,10 @@ export default function SearchPage() {
 
   const submit = (event) => {
     event.preventDefault();
-    const results = Array.isArray(data?.results) ? data.results : [];
-    if (results.length) {
-      app.playTrack(results[0]);
+    const all = Array.isArray(data?.results) ? data.results : [];
+    const list = all.filter((track) => matchesSearchFilter(track, filter, app.storeData.favorites));
+    if (list.length) {
+      app.playTrack(list[0], list);
     } else if (query.trim().length >= 2) {
       runSearch(query);
     }
@@ -179,11 +194,35 @@ export default function SearchPage() {
   const pickTerm = (term) => {
     setQuery(term);
     setSuggestions([]);
+    setSuggestIndex(-1);
+    setFilter('all');
     runSearch(term);
     focusInput();
   };
 
+  const onSearchKeyDown = (event) => {
+    if (!suggestions.length) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setSuggestIndex((index) => (index + 1) % suggestions.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setSuggestIndex((index) => (index <= 0 ? suggestions.length - 1 : index - 1));
+    } else if (event.key === 'Enter' && suggestIndex >= 0 && suggestions[suggestIndex]) {
+      event.preventDefault();
+      pickTerm(suggestions[suggestIndex]);
+    } else if (event.key === 'Escape') {
+      setSuggestions([]);
+      setSuggestIndex(-1);
+    }
+  };
+
   const results = Array.isArray(data?.results) ? data.results : [];
+  const favorites = app.storeData.favorites;
+  const likedCount = results.filter((track) => matchesSearchFilter(track, 'liked', favorites)).length;
+  const shortCount = results.filter((track) => matchesSearchFilter(track, 'short', favorites)).length;
+  const longCount = results.filter((track) => matchesSearchFilter(track, 'long', favorites)).length;
+  const filteredResults = results.filter((track) => matchesSearchFilter(track, filter, favorites));
   const corrected =
     data?.corrected && data.corrected.toLowerCase() !== (searchCache.query || '').toLowerCase()
       ? data.corrected
@@ -211,9 +250,12 @@ export default function SearchPage() {
             placeholder="Search songs, artists, records…"
             value={query}
             onChange={(event) => onChange(event.target.value)}
+            onKeyDown={onSearchKeyDown}
             autoComplete="off"
             spellCheck="false"
             aria-label="Search songs, artists and records"
+            aria-autocomplete="list"
+            aria-expanded={suggestions.length > 0}
           />
           {loading ? <Spinner size={17} /> : null}
           {query ? (
@@ -224,9 +266,18 @@ export default function SearchPage() {
           <kbd>Ctrl K</kbd>
         </form>
 
-        <div className="search-suggest">
-          {suggestions.map((item) => (
-            <button key={item} type="button" className="chip" data-suggest={item} onClick={() => pickTerm(item)}>
+        <div className="search-suggest" role="listbox" aria-label="Search suggestions">
+          {suggestions.map((item, index) => (
+            <button
+              key={item}
+              type="button"
+              role="option"
+              aria-selected={suggestIndex === index}
+              className={`chip ${suggestIndex === index ? 'is-active' : ''}`.trim()}
+              data-suggest={item}
+              onMouseEnter={() => setSuggestIndex(index)}
+              onClick={() => pickTerm(item)}
+            >
               <Search size={13} /> {item}
             </button>
           ))}
@@ -250,6 +301,29 @@ export default function SearchPage() {
         ) : null}
       </div>
 
+      {data && results.length && !loading ? (
+        <div className="search-filters" role="group" aria-label="Filter search results">
+          {[
+            { key: 'all', label: 'All tracks', count: results.length },
+            { key: 'short', label: 'Under 4 min', count: shortCount },
+            { key: 'long', label: '4 min +', count: longCount },
+            { key: 'liked', label: 'Liked', count: likedCount },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={`search-filter ${filter === item.key ? 'is-active' : ''}`.trim()}
+              data-search-filter={item.key}
+              aria-pressed={filter === item.key}
+              onClick={() => setFilter(item.key)}
+            >
+              {item.label}
+              <span>{item.count}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <div id="search-body">
         {loading ? (
           <div className="result-list">
@@ -263,18 +337,30 @@ export default function SearchPage() {
           </EmptyState>
         ) : data ? (
           results.length ? (
-            <>
-              <TopResult track={results[0]} />
-              {results.length > 1 ? (
-                <div className="result-list">
-                  {results.slice(1).map((track, index) => (
-                    <TrackRow key={track.id} track={track} index={index + 1} />
-                  ))}
-                </div>
-              ) : (
-                <p className="search-single-note">Only one match this time. Try a broader phrase to see more.</p>
-              )}
-            </>
+            filteredResults.length ? (
+              <>
+                <TopResult track={filteredResults[0]} />
+                {filteredResults.length > 1 ? (
+                  <div className="result-list">
+                    {filteredResults.slice(1).map((track, index) => (
+                      <TrackRow key={track.id} track={track} index={index + 1} list={filteredResults} />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="search-single-note">Only one match this time. Try a broader phrase to see more.</p>
+                )}
+              </>
+            ) : (
+              <EmptyState
+                icon={Search}
+                title="No tracks match this filter"
+                text="Try another filter or clear it to see every result."
+              >
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setFilter('all')}>
+                  Clear filter
+                </button>
+              </EmptyState>
+            )
           ) : (
             <EmptyState
               icon={Search}
@@ -347,6 +433,7 @@ function SearchIdle({ searches, onPick, onClear }) {
 
 function TopResult({ track }) {
   const app = useApp();
+  const [menu, setMenu] = useState(null);
   const favorite = app.storeData.favorites.some((item) => item.id === track.id);
   const offline = app.offlineTracks.has(track.id);
   const busy = app.offlineBusy.has(track.id);
@@ -358,20 +445,30 @@ function TopResult({ track }) {
   const duration = fmtTime(durationOf(track));
 
   return (
-    <div className="top-result" onPointerEnter={() => app.prewarmTrack(track.id)}>
-      <div className="top-art">
-        <Cover track={track} size="top" />
-        <button
-          type="button"
-          className="play-hover"
-          data-track-action="play"
-          data-track-id={track.id}
-          aria-label={`${isPlaying ? 'Pause' : 'Play'} ${track.title}`}
-          onClick={() => app.playOrToggle(track)}
-        >
-          {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
-        </button>
-      </div>
+    <>
+    <SpotlightCard
+      className="top-result"
+      onPointerEnter={() => app.prewarmTrack(track.id)}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        setMenu({ x: event.clientX, y: event.clientY });
+      }}
+    >
+      <TiltCard className="top-art-tilt" maxTilt={7} hoverScale={1.01}>
+        <div className="top-art">
+          <Cover track={track} size="top" />
+          <button
+            type="button"
+            className="play-hover"
+            data-track-action="play"
+            data-track-id={track.id}
+            aria-label={`${isPlaying ? 'Pause' : 'Play'} ${track.title}`}
+            onClick={() => app.playOrToggle(track)}
+          >
+            {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+          </button>
+        </div>
+      </TiltCard>
       <div className="top-copy">
         <span className="top-label">Top result</span>
         <h2>{track.title}</h2>
@@ -436,6 +533,10 @@ function TopResult({ track }) {
           </IconButton>
         </div>
       </div>
-    </div>
+    </SpotlightCard>
+    {menu ? (
+      <TrackContextMenu track={track} x={menu.x} y={menu.y} onClose={() => setMenu(null)} />
+    ) : null}
+    </>
   );
 }

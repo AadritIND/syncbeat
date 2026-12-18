@@ -11,7 +11,6 @@ const DEFAULTS = {
   history: [],
   searches: [],
   playlists: [],
-  serverUrl: '',
   shuffle: false,
   repeat: 'off',
   onboarded: false,

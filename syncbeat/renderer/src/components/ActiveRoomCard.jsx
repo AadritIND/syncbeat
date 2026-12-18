@@ -1,7 +1,9 @@
 import { ArrowRight, Copy, LogOut, Plus, QrCode, Users } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
-import { fmtTime, plural } from '../lib/util.js';
+import { copyText, fmtTime, plural } from '../lib/util.js';
+import AudioVisualizer from './AudioVisualizer.jsx';
 import Cover from './Cover.jsx';
+import SpotlightCard from './SpotlightCard.jsx';
 import { IconButton } from './ui.jsx';
 
 export default function ActiveRoomCard({ onJoinFocus }) {
@@ -42,16 +44,12 @@ export default function ActiveRoomCard({ onJoinFocus }) {
     : 'reconnecting…';
 
   const copyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(room.code);
-      app.toast(`Room code ${room.code} copied`);
-    } catch {
-      app.toast('Could not copy the code.', 'error');
-    }
+    const ok = await copyText(room.code);
+    app.toast(ok ? `Room code ${room.code} copied` : 'Could not copy the code.', ok ? 'info' : 'error');
   };
 
   return (
-    <section className="active-room-card" aria-label={`Room ${room.code}`}>
+    <SpotlightCard as="section" className="active-room-card" aria-label={`Room ${room.code}`}>
       <div className="active-room-main">
         <span className="eyebrow live">
           <span className="live-dot" /> Room's live
@@ -90,12 +88,12 @@ export default function ActiveRoomCard({ onJoinFocus }) {
                 {track.author || 'YouTube'} · {fmtTime(track.durationSec)}
               </small>
             </div>
-            <span className={`eq ${room.isPlaying ? '' : 'is-paused'}`} aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
+            <AudioVisualizer
+              className="active-room-viz"
+              bars={18}
+              height={28}
+              active={Boolean(room.isPlaying)}
+            />
           </>
         ) : (
           <div className="active-room-track-copy">
@@ -105,6 +103,6 @@ export default function ActiveRoomCard({ onJoinFocus }) {
           </div>
         )}
       </div>
-    </section>
+    </SpotlightCard>
   );
 }

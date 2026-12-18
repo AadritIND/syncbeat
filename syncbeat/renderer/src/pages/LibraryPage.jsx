@@ -5,6 +5,8 @@ import {
   Clock,
   Download,
   Heart,
+  LayoutGrid,
+  List,
   ListMusic,
   Play,
   Plus,
@@ -16,7 +18,8 @@ import {
 import { useApp } from '../lib/AppContext.jsx';
 import { plural } from '../lib/util.js';
 import PlaylistCard from '../components/PlaylistCard.jsx';
-import { TrackRow } from '../components/Track.jsx';
+import SpotlightCard from '../components/SpotlightCard.jsx';
+import { TrackCard, TrackRow } from '../components/Track.jsx';
 import { EmptyState, SectionHead } from '../components/ui.jsx';
 
 const TAB_META = {
@@ -51,6 +54,7 @@ export default function LibraryPage() {
   const [tab, setTab] = useState('liked');
   const [sort, setSort] = useState('recent');
   const [filter, setFilter] = useState('');
+  const [view, setView] = useState('list');
 
   const source = tab === 'liked' ? favorites : tab === 'history' ? history : offline;
 
@@ -115,7 +119,7 @@ export default function LibraryPage() {
       </header>
 
       <div className="collection-grid" aria-label="Library collections">
-        <button type="button" className="collection-card collection-liked" onClick={() => navigate('liked')}>
+        <SpotlightCard as="button" type="button" className="collection-card collection-liked" onClick={() => navigate('liked')}>
           <span className="collection-icon">
             <Heart size={18} strokeWidth={1.9} />
           </span>
@@ -124,8 +128,8 @@ export default function LibraryPage() {
             <small>{plural(favorites.length, 'song')}</small>
           </span>
           <ArrowUpRight className="collection-arrow" size={16} />
-        </button>
-        <button type="button" className="collection-card" onClick={() => navigate('playlists')}>
+        </SpotlightCard>
+        <SpotlightCard as="button" type="button" className="collection-card" onClick={() => navigate('playlists')}>
           <span className="collection-icon">
             <ListMusic size={18} strokeWidth={1.8} />
           </span>
@@ -134,8 +138,9 @@ export default function LibraryPage() {
             <small>{plural(playlists.length, 'playlist')}</small>
           </span>
           <ArrowUpRight className="collection-arrow" size={16} />
-        </button>
-        <button
+        </SpotlightCard>
+        <SpotlightCard
+          as="button"
           type="button"
           className={`collection-card ${tab === 'history' ? 'is-current' : ''}`}
           onClick={() => switchTab('history')}
@@ -148,8 +153,9 @@ export default function LibraryPage() {
             <small>{plural(history.length, 'track')}</small>
           </span>
           <ArrowUpRight className="collection-arrow" size={16} />
-        </button>
-        <button
+        </SpotlightCard>
+        <SpotlightCard
+          as="button"
           type="button"
           className={`collection-card ${tab === 'downloads' ? 'is-current' : ''}`}
           onClick={() => switchTab('downloads')}
@@ -162,7 +168,7 @@ export default function LibraryPage() {
             <small>{plural(offline.length, 'track')}</small>
           </span>
           <ArrowUpRight className="collection-arrow" size={16} />
-        </button>
+        </SpotlightCard>
       </div>
 
       {playlists.length ? (
@@ -233,6 +239,28 @@ export default function LibraryPage() {
                   <option value="duration">Longest first</option>
                 </select>
               </label>
+              <div className="view-toggle" role="group" aria-label="Library layout">
+                <button
+                  type="button"
+                  className={`view-toggle-btn ${view === 'list' ? 'is-active' : ''}`.trim()}
+                  aria-label="List view"
+                  aria-pressed={view === 'list'}
+                  data-view="list"
+                  onClick={() => setView('list')}
+                >
+                  <List size={15} />
+                </button>
+                <button
+                  type="button"
+                  className={`view-toggle-btn ${view === 'grid' ? 'is-active' : ''}`.trim()}
+                  aria-label="Grid view"
+                  aria-pressed={view === 'grid'}
+                  data-view="grid"
+                  onClick={() => setView('grid')}
+                >
+                  <LayoutGrid size={15} />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -289,8 +317,14 @@ export default function LibraryPage() {
                   Clear filter
                 </button>
               </EmptyState>
+            ) : view === 'grid' ? (
+              <div className="library-grid" data-library-view="grid">
+                {visibleTracks.map((track) => (
+                  <TrackCard key={track.id} track={track} list={visibleTracks} />
+                ))}
+              </div>
             ) : (
-              <div className="result-list">
+              <div className="result-list" data-library-view="list">
                 {visibleTracks.map((track, index) => (
                   <TrackRow key={track.id} track={track} index={index} list={visibleTracks} />
                 ))}

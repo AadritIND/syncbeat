@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Volume1, Volume2, VolumeX } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 import { Tooltip } from './ui.jsx';
@@ -5,6 +6,7 @@ import { Tooltip } from './ui.jsx';
 export default function VolumeControl({ className = '' }) {
   const app = useApp();
   const { storeData, player, store } = app;
+  const [hover, setHover] = useState(false);
   const level = storeData.muted ? 0 : Number(storeData.volume) || 0;
   const VolumeIcon = level <= 0 ? VolumeX : level < 0.5 ? Volume1 : Volume2;
   const fill = Math.round(level * 100);
@@ -22,7 +24,11 @@ export default function VolumeControl({ className = '' }) {
   };
 
   return (
-    <div className={`volume-control ${className}`.trim()}>
+    <div
+      className={`volume-control ${className}`.trim()}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+    >
       <Tooltip label={storeData.muted ? 'Unmute' : 'Mute'}>
         <button
           type="button"
@@ -33,17 +39,25 @@ export default function VolumeControl({ className = '' }) {
           <VolumeIcon size={17} strokeWidth={1.8} />
         </button>
       </Tooltip>
-      <input
-        type="range"
-        className="volume-slider"
-        min="0"
-        max="100"
-        step="1"
-        value={fill}
-        aria-label="Volume"
-        style={{ '--fill': `${fill}%` }}
-        onChange={change}
-      />
+      <span className="volume-slider-wrap">
+        <input
+          type="range"
+          className="volume-slider"
+          min="0"
+          max="100"
+          step="1"
+          value={fill}
+          aria-label="Volume"
+          aria-valuetext={`${fill}%`}
+          style={{ '--fill': `${fill}%` }}
+          onChange={change}
+        />
+        {hover ? (
+          <span className="volume-tip" aria-hidden="true">
+            {storeData.muted ? 'Muted' : `${fill}%`}
+          </span>
+        ) : null}
+      </span>
     </div>
   );
 }

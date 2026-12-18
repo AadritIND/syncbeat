@@ -1,27 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
+  ArrowLeft,
   ArrowRight,
   Check,
   Copy,
+  Eye,
+  EyeOff,
   Heart,
   Link2,
   ListMusic,
   Lock,
-  Monitor,
-  Moon,
   Music,
   Plus,
   RefreshCw,
-  Sun,
+  ShieldCheck,
   Trash2,
   Unlock,
   UserPlus,
 } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
-import { cleanCodeInput, plural } from '../lib/util.js';
+import { cleanCodeInput, copyText, plural } from '../lib/util.js';
 import Modal from './Modal.jsx';
 import BrandMark from './BrandMark.jsx';
 import Cover from './Cover.jsx';
+import RoomCodeInput from './RoomCodeInput.jsx';
 import { EmptyState, IconButton, Spinner } from './ui.jsx';
 
 /* ------------------------------------------------------------------ */
@@ -30,18 +33,43 @@ import { EmptyState, IconButton, Spinner } from './ui.jsx';
 
 export function CreateRoomModal({ onClose }) {
   const app = useApp();
+  const [step, setStep] = useState(0);
+  const [direction, setDirection] = useState(1);
   const [name, setName] = useState(app.storeData.name || '');
   const [pin, setPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
   const [error, setError] = useState('');
+  const cleanName = name.trim() || 'Listener';
 
-  const submit = (event) => {
-    event.preventDefault();
-    const clean = name.trim() || 'Listener';
-    if (!clean) {
+  const goNext = () => {
+    if (!name.trim()) {
       setError('Enter a display name.');
       return;
     }
-    app.store.set({ name: clean });
+    setError('');
+    setDirection(1);
+    setStep(1);
+  };
+
+  const goBack = () => {
+    setError('');
+    setDirection(-1);
+    setStep(0);
+  };
+
+  const submit = (event) => {
+    event.preventDefault();
+    if (step === 0) {
+      goNext();
+      return;
+    }
+    if (!name.trim()) {
+      setDirection(-1);
+      setStep(0);
+      setError('Enter a display name.');
+      return;
+    }
+    app.store.set({ name: cleanName });
     onClose();
     app.startRoom(pin.trim());
   };
@@ -55,42 +83,130 @@ export function CreateRoomModal({ onClose }) {
       }
       subtitle="Everyone who joins hears the exact same second."
       onClose={onClose}
+      className="room-setup-modal"
     >
-      <form className="form" onSubmit={submit}>
-        <div className="field">
-          <label htmlFor="create-name">Your name</label>
-          <input
-            className="input"
-            id="create-name"
-            maxLength={24}
-            placeholder="Your name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            autoComplete="off"
-            autoFocus
-          />
+      <form className="form room-setup-form" onSubmit={submit}>
+        <div className="room-setup-steps" aria-label={`Step ${step + 1} of 2`}>
+          <span className={`room-setup-step ${step === 0 ? 'is-active' : 'is-done'}`}>
+            <i>{step > 0 ? <Check size={11} /> : '1'}</i> You
+          </span>
+          <span className="room-setup-line" aria-hidden="true" />
+          <span className={`room-setup-step ${step === 1 ? 'is-active' : ''}`}>
+            <i>2</i> Privacy
+          </span>
         </div>
-        <div className="field">
-          <label htmlFor="create-pin">Room PIN — optional</label>
-          <input
-            className="input"
-            id="create-pin"
-            maxLength={12}
-            placeholder="Leave empty for an open room"
-            value={pin}
-            onChange={(event) => setPin(event.target.value)}
-            autoComplete="off"
-          />
-          <p className="field-hint">Add a PIN to keep the room private. Share it with your friends.</p>
-        </div>
+
+        <AnimatePresence mode="wait" initial={false} custom={direction}>
+          <motion.div
+            key={step}
+            className="room-setup-step-body"
+            initial={{ opacity: 0, x: direction * 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: direction * -18 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {step === 0 ? (
+              <>
+                <div className="field">
+                  <label htmlFor="create-name">Your name</label>
+                  <input
+                    className="input"
+                    id="create-name"
+                    maxLength={24}
+                    placeholder="Your name"
+                    value={name}
+                    onChange={(event) => {
+                      setName(event.target.value);
+                      setError('');
+                    }}
+                    autoComplete="off"
+                    autoFocus
+                  />
+                  <p className="field-hint">This is how listeners see you in the room.</p>
+                </div>
+                <div className="room-setup-preview">
+                  <span className="room-setup-avatar" aria-hidden="true">
+                    {(cleanName[0] || 'L').toUpperCase()}
+                  </span>
+                  <div>
+                    <b>{cleanName}</b>
+                    <small>Host · ready to start a room</small>
+                  </div>
+                  <span className="room-setup-preview-badge">
+                    <span className="live-dot" /> Live
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="field">
+                  <label htmlFor="create-pin">Room PIN — optional</label>
+                  <div className="pin-input-wrap">
+                    <input
+                      className="input"
+                      id="create-pin"
+                      type={showPin ? 'text' : 'password'}
+                      maxLength={12}
+                      placeholder="Leave empty for an open room"
+                      value={pin}
+                      onChange={(event) => setPin(event.target.value)}
+                      autoComplete="off"
+                      autoFocus
+                    />
+                    <button
+                      type="button"
+                      className="pin-toggle"
+                      onClick={() => setShowPin((value) => !value)}
+                      aria-label={showPin ? 'Hide PIN' : 'Show PIN'}
+                      title={showPin ? 'Hide PIN' : 'Show PIN'}
+                    >
+                      {showPin ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                  <p className="field-hint">Add a PIN to keep the room private. Share it with your friends separately.</p>
+                </div>
+                <div className="room-setup-summary">
+                  <span className={`room-setup-summary-icon ${pin.trim() ? 'is-locked' : ''}`}>
+                    {pin.trim() ? <Lock size={17} /> : <ShieldCheck size={17} />}
+                  </span>
+                  <div>
+                    <b>{pin.trim() ? 'PIN protected room' : 'Open room'}</b>
+                    <small>
+                      {pin.trim()
+                        ? 'Listeners need the PIN to join.'
+                        : 'Anyone with the code or invite link can join.'}
+                    </small>
+                  </div>
+                </div>
+                <p className="room-setup-note">
+                  Anyone in the room can add songs and DJ. You can lock playback to the host once the room opens.
+                </p>
+              </>
+            )}
+          </motion.div>
+        </AnimatePresence>
+
         {error ? <p className="form-error">{error}</p> : null}
         <div className="modal-actions">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Cancel
-          </button>
-          <button className="btn btn-primary" type="submit" id="create-form-submit">
-            <Plus size={16} /> Create room
-          </button>
+          {step === 0 ? (
+            <>
+              <button type="button" className="btn btn-ghost" onClick={onClose}>
+                Cancel
+              </button>
+              <button className="btn btn-primary" type="button" id="create-next" onClick={goNext}>
+                Continue <ArrowRight size={16} />
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="btn btn-ghost" onClick={goBack}>
+                <ArrowLeft size={16} /> Back
+              </button>
+              <button className="btn btn-primary" type="submit" id="create-form-submit">
+                <Plus size={16} /> Create room
+              </button>
+            </>
+          )}
         </div>
       </form>
     </Modal>
@@ -104,25 +220,27 @@ export function CreateRoomModal({ onClose }) {
 export function JoinRoomModal({ onClose, prefill = '' }) {
   const app = useApp();
   const [name, setName] = useState(app.storeData.name || '');
-  const [code, setCode] = useState(prefill);
+  const [code, setCode] = useState(() => cleanCodeInput(prefill).slice(0, 6));
   const [error, setError] = useState('');
+  const codeRef = useRef(null);
 
   const submit = (event) => {
     event.preventDefault();
     const cleanName = name.trim() || 'Listener';
-    const cleanCode = code.trim();
-    if (!cleanCode) {
+    const parsed = cleanCodeInput(code);
+    if (!parsed) {
       setError('Enter a room code or invite link.');
+      codeRef.current?.focus?.();
       return;
     }
-    const parsed = cleanCodeInput(cleanCode);
-    if (!parsed || parsed.length < 4) {
-      setError('That code looks too short. Room codes are 6 characters.');
+    if (parsed.length < 6) {
+      setError('Room codes are 6 characters. Check the code and try again.');
+      codeRef.current?.focus?.();
       return;
     }
     app.store.set({ name: cleanName });
     onClose();
-    app.joinRoom(cleanCode);
+    app.joinRoom(parsed);
   };
 
   return (
@@ -134,6 +252,7 @@ export function JoinRoomModal({ onClose, prefill = '' }) {
       }
       subtitle="Paste an invite link or type the 6-character code."
       onClose={onClose}
+      className="room-join-modal"
     >
       <form className="form" onSubmit={submit}>
         <div className="field">
@@ -151,20 +270,18 @@ export function JoinRoomModal({ onClose, prefill = '' }) {
         </div>
         <div className="field">
           <label htmlFor="join-code">Room code</label>
-          <input
-            className="input input-code"
+          <RoomCodeInput
+            ref={codeRef}
             id="join-code"
-            maxLength={80}
-            placeholder="ABC123"
             value={code}
-            onChange={(event) => {
-              setCode(event.target.value);
+            onChange={(next) => {
+              setCode(next);
               setError('');
             }}
-            autoComplete="off"
-            spellCheck="false"
+            invalid={Boolean(error)}
             autoFocus={Boolean(app.storeData.name)}
           />
+          <p className="field-hint">Paste a full invite link into any box. SyncBeat extracts the code.</p>
           {error ? <p className="form-error">{error}</p> : null}
         </div>
         <div className="modal-actions">
@@ -321,11 +438,12 @@ export function PinModal({ payload = {}, onClose }) {
 /* Invite                                                              */
 /* ------------------------------------------------------------------ */
 
-export function InviteModal({ room, server = '', onClose }) {
+export function InviteModal({ room, onClose }) {
   const app = useApp();
   // undefined = still loading, null = not available in this build.
   const [qr, setQr] = useState(undefined);
-  const link = server ? `${String(server).replace(/\/+$/, '')}/?room=${room.code}` : '';
+  const server = String(app.appInfo?.defaultServer || '').replace(/\/+$/, '');
+  const link = server ? `${server}/?room=${room.code}` : '';
 
   useEffect(() => {
     let active = true;
@@ -344,12 +462,8 @@ export function InviteModal({ room, server = '', onClose }) {
   }, [app.api, link]);
 
   const copy = async (value) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      app.toast('Copied to clipboard');
-    } catch {
-      app.toast('Could not copy. Select the code manually.', 'error');
-    }
+    const ok = await copyText(value);
+    app.toast(ok ? 'Copied to clipboard' : 'Could not copy. Select the code manually.', ok ? 'info' : 'error');
   };
 
   return (
@@ -405,23 +519,15 @@ export function InviteModal({ room, server = '', onClose }) {
 /* Settings                                                            */
 /* ------------------------------------------------------------------ */
 
-const THEME_OPTIONS = [
-  { value: 'light', label: 'Light', Icon: Sun },
-  { value: 'dark', label: 'Dark', Icon: Moon },
-  { value: 'system', label: 'System', Icon: Monitor },
-];
-
 export function SettingsModal({ onClose }) {
   const app = useApp();
   const [name, setName] = useState(app.storeData.name || '');
-  const [serverUrl, setServerUrl] = useState(app.storeData.serverUrl || '');
   const [checking, setChecking] = useState(false);
   const version = app.appInfo?.version || '2.0.0';
-  const defaultServer = String(app.appInfo?.defaultServer || '').trim();
 
   const save = (event) => {
     event.preventDefault();
-    app.saveSettings({ name, serverUrl });
+    app.saveSettings({ name });
   };
 
   const checkUpdates = async () => {
@@ -463,45 +569,6 @@ export function SettingsModal({ onClose }) {
             autoComplete="off"
           />
           <p className="field-hint">This is what friends see when you join a room.</p>
-        </div>
-
-        <div className="field">
-          <label>Appearance</label>
-          <div className="theme-options" role="radiogroup" aria-label="Appearance">
-            {THEME_OPTIONS.map(({ value, label, Icon }) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={app.themePref === value}
-                className={`theme-option ${app.themePref === value ? 'is-active' : ''}`}
-                onClick={() => app.setThemePreference(value)}
-              >
-                <Icon size={16} strokeWidth={1.8} />
-                {label}
-              </button>
-            ))}
-          </div>
-          <p className="field-hint">Dark, light, or follow your device theme.</p>
-        </div>
-
-        <div className="field">
-          <label htmlFor="set-server">
-            Room server <span className="label-muted">· advanced</span>
-          </label>
-          <input
-            className="input"
-            id="set-server"
-            value={serverUrl}
-            placeholder={defaultServer || 'https://syncbeat-rooms.aadritchandravanci23.workers.dev'}
-            onChange={(event) => setServerUrl(event.target.value)}
-            spellCheck="false"
-            autoComplete="off"
-          />
-          <p className="field-hint">
-            Leave empty to use syncBeat Cloud. A room code then works on any Wi-Fi, anywhere in the world. Only set
-            this if you run your own syncBeat room relay.
-          </p>
         </div>
 
         <div className="field">

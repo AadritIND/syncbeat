@@ -1,6 +1,8 @@
 import { ArrowUpRight, Bolt, Disc3, Headphones, Moon, Music, Radio } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 import { moodPalettes } from '../lib/util.js';
+import Carousel from './Carousel.jsx';
+import SpotlightCard from './SpotlightCard.jsx';
 
 const ICONS = {
   moon: Moon,
@@ -14,12 +16,13 @@ const ICONS = {
 export default function MoodGrid({ className = '' }) {
   const app = useApp();
   return (
-    <div className={`mood-grid ${className}`.trim()}>
-      {moodPalettes().map((mood) => {
+    <Carousel className={`mood-carousel ${className}`.trim()} ariaLabel="Mood shortcuts">
+      {moodPalettes().map((mood, index) => {
         const Icon = ICONS[mood.icon] || Music;
         return (
-          <button
-            className={`mood mood-${mood.tone}`}
+          <SpotlightCard
+            as="button"
+            className={`mood mood-${mood.tone} mood-variant-${index % 3}`}
             key={mood.query}
             type="button"
             data-mood-query={mood.query}
@@ -33,9 +36,9 @@ export default function MoodGrid({ className = '' }) {
               <small>{mood.subtitle}</small>
             </span>
             <ArrowUpRight className="mood-arrow" size={15} strokeWidth={1.8} />
-          </button>
+          </SpotlightCard>
         );
       })}
-    </div>
+    </Carousel>
   );
 }

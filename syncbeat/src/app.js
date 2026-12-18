@@ -9,7 +9,6 @@ import {
   esc,
   icon,
   initials,
-  isPrivateServerUrl,
   isTypingTarget,
   avatarGradient,
 } from './util.js';
@@ -145,15 +144,6 @@ function boot() {
     updateShell();
   });
 
-  // Old builds saved the LAN relay address (or an invite link pointing at it).
-  // That address cannot be reached from another network, so drop it and let
-  // the main process use syncBeat Cloud.
-  let configuredServer = store.data.serverUrl || '';
-  if (isPrivateServerUrl(configuredServer)) {
-    configuredServer = '';
-    store.set({ serverUrl: '' });
-  }
-  api.room.setServer(configuredServer).catch(() => {});
 }
 
 /* ================================================================
@@ -1760,19 +1750,16 @@ async function openJoinRoom(prefill = '') {
 function parseJoinTarget(raw) {
   const text = String(raw || '').trim();
   let code = text;
-  let server = '';
   try {
     const url = new URL(text);
     if (['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol)) {
-      const secure = url.protocol === 'https:' || url.protocol === 'wss:';
-      server = `${secure ? 'https:' : 'http:'}//${url.host}`;
       code = url.searchParams.get('room') || '';
     }
   } catch {
     const match = text.match(/[?&]room=([^&\s]+)/i);
     if (match) code = decodeURIComponent(match[1]);
   }
-  return { code: cleanCodeInput(code), server: server.replace(/\/$/, '') };
+  return { code: cleanCodeInput(code) };
 }
 
 function cleanCodeInput(raw) {
@@ -1795,7 +1782,6 @@ async function startRoom(pin = '') {
     const result = await api.room.create({
       name,
       pin,
-      server: store.data.serverUrl || '',
     });
     if (!result?.ok) {
       state.pendingJoin = null;
@@ -1823,7 +1809,6 @@ async function joinRoom(input, { pin = '' } = {}) {
       code: target.code,
       name,
       pin,
-      server: target.server || store.data.serverUrl || '',
     });
     if (!result?.ok) {
       state.pendingJoin = null;
@@ -1926,9 +1911,7 @@ function closePinModal() {
 async function openInvite() {
   const room = activeRoom();
   if (!room) return;
-  const server = String(
-    state.room?.server || ctx.appInfo?.defaultServer || ''
-  ).replace(/\/+$/, '');
+  const server = String(ctx.appInfo?.defaultServer || '').replace(/\/+$/, '');
   const link = server ? `${server}/?room=${room.code}` : '';
   const { el } = openModal(
     `

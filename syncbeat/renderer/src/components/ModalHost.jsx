@@ -39,7 +39,6 @@ export default function ModalHost() {
           <InviteModal
             key={modal.id}
             room={modal.props.room}
-            server={modal.props.server}
             onClose={onClose}
           />
         );

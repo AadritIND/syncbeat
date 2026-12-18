@@ -13,7 +13,7 @@ import { API_BASE } from '../config.js';
  * device only.
  */
 
-const APP_VERSION = '2.4.1';
+const APP_VERSION = '2.5.0';
 
 // The bundled player prefixes every /api/stream/ URL with this base.
 window.SYNCBEAT_STREAM_BASE = API_BASE;
@@ -58,7 +58,6 @@ function saveRoomSession(force = false) {
       SESSION_KEY,
       JSON.stringify({
         code,
-        server: room.serverUrl,
         name: room.name || 'Listener',
         pin: room.pin || '',
         savedAt: now,
@@ -108,7 +107,6 @@ const api = {
     platform: 'web',
     origin: location.origin,
     defaultServer: DEFAULT_ROOM_SERVER,
-    inviteServer: DEFAULT_ROOM_SERVER,
   }),
 
   window: {
@@ -162,13 +160,11 @@ const api = {
 
   room: {
     create: async (payload = {}) => {
-      room.serverUrl = payload.server || room.serverUrl;
       await room.create(payload.name, payload.pin);
       saveRoomSession(true);
       return { ok: true, server: room.endpoint().http };
     },
     join: async (payload = {}) => {
-      room.serverUrl = payload.server || room.serverUrl;
       room.join(payload.code, payload.name, payload.pin);
       return { ok: true, server: room.endpoint().http };
     },
@@ -179,7 +175,6 @@ const api = {
     resume: async () => {
       const saved = readRoomSession();
       if (!saved) return { ok: false };
-      room.serverUrl = saved.server || room.serverUrl;
       resumeAttempt = true;
       resumeNavigation = true;
       room.join(saved.code, saved.name || 'Listener', saved.pin || '');
@@ -191,10 +186,6 @@ const api = {
       return { ok: true };
     },
     action: async (payload) => ({ ok: room.action(payload) }),
-    setServer: async (url) => {
-      room.serverUrl = String(url || '').trim() || DEFAULT_ROOM_SERVER;
-      return { ok: true, server: room.endpoint().http };
-    },
     onUpdate: (handler) => {
       roomUpdateHandler = handler;
     },

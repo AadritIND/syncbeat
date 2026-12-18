@@ -126,10 +126,6 @@ html:not([data-platform]) .window-controls {
     font-size: 8.5px;
   }
 
-  .topbar .theme-toggle {
-    display: none;
-  }
-
   .profile-btn {
     gap: 0;
     margin-left: auto;

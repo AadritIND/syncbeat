@@ -6,6 +6,7 @@ import {
   Flame,
   Headphones,
   Play,
+  Plus,
   RefreshCw,
   Search,
   Sparkles,
@@ -49,8 +50,10 @@ function dayBuckets(stats) {
 }
 
 function TrendChart({ stats, scope }) {
+  const [activeIndex, setActiveIndex] = useState(null);
   const rows = scope === 'today' ? hourBuckets(stats) : dayBuckets(stats);
   const max = Math.max(...rows.map((row) => row.ms), 1);
+  const activeRow = activeIndex != null ? rows[activeIndex] : null;
 
   if (!stats.totalMs) {
     return (
@@ -63,7 +66,23 @@ function TrendChart({ stats, scope }) {
   }
 
   return (
-    <div className={`trend-chart ${scope === 'today' ? 'is-hours' : 'is-days'}`} role="img" aria-label="Listening time over time">
+    <div
+      className={`trend-chart ${scope === 'today' ? 'is-hours' : 'is-days'}`}
+      role="group"
+      aria-label="Listening time over time"
+      onPointerLeave={() => setActiveIndex(null)}
+    >
+      <div className="chart-readout" aria-live="polite">
+        {activeRow ? (
+          <>
+            <b>{activeRow.fullLabel}</b>
+            <span>{formatMinutes(activeRow.ms, { compact: true })}</span>
+            {activeRow.plays != null ? <small>{plural(activeRow.plays, 'play')}</small> : null}
+          </>
+        ) : (
+          <span className="chart-readout-hint">Hover or focus a bar for details</span>
+        )}
+      </div>
       <div className="chart-grid-lines" aria-hidden="true">
         <span />
         <span />
@@ -77,7 +96,22 @@ function TrendChart({ stats, scope }) {
             row.plays != null ? ` · ${plural(row.plays, 'play')}` : ''
           }`;
           return (
-            <div className="chart-col" key={row.key} title={title}>
+            <div
+              className={`chart-col ${activeIndex === index ? 'is-active' : ''}`.trim()}
+              key={row.key}
+              title={title}
+              tabIndex={0}
+              aria-label={title}
+              onPointerEnter={() => setActiveIndex(index)}
+              onFocus={() => setActiveIndex(index)}
+              onBlur={() => setActiveIndex((value) => (value === index ? null : value))}
+            >
+              {activeIndex === index ? (
+                <span className="chart-tip" aria-hidden="true">
+                  {formatMinutes(row.ms, { compact: true })}
+                  {row.plays != null ? ` · ${plural(row.plays, 'play')}` : ''}
+                </span>
+              ) : null}
               <div className="chart-bar-track">
                 <motion.div
                   className="chart-bar-fill"
@@ -195,7 +229,13 @@ export default function ListeningPage() {
       {loading || !stats ? (
         <StatCardsSkeleton />
       ) : (
-        <>
+        <motion.div
+          key={scope}
+          className="stats-scope-body"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="stat-cards">
             <article className="stat-card stat-card-time">
               <span className="stat-kicker">Time in the mix</span>
@@ -290,6 +330,13 @@ export default function ListeningPage() {
                               <i style={{ width: `${Math.max(8, (artist.ms / topMs) * 100)}%` }} />
                             </span>
                           </div>
+                          <IconButton
+                            label={`Search ${artist.name}`}
+                            size="sm"
+                            onClick={() => app.navigate('search', { query: artist.name })}
+                          >
+                            <Search size={14} />
+                          </IconButton>
                         </div>
                       );
                     })}
@@ -331,6 +378,13 @@ export default function ListeningPage() {
                             </small>
                           </div>
                           <IconButton
+                            label={`Add ${song.title} to queue`}
+                            size="sm"
+                            onClick={() => app.addToQueue(playable)}
+                          >
+                            <Plus size={14} />
+                          </IconButton>
+                          <IconButton
                             label={`Play ${song.title}`}
                             size="sm"
                             onClick={() => app.playTrack(playable)}
@@ -351,7 +405,7 @@ export default function ListeningPage() {
               </section>
             </div>
           </div>
-        </>
+        </motion.div>
       )}
 
       {history.length ? (

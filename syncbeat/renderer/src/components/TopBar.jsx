@@ -3,7 +3,6 @@ import { Copy, Menu, Minus, Search, Square, X } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 import { initials, avatarColor } from '../lib/util.js';
 import BrandMark from './BrandMark.jsx';
-import ThemeToggle from './ThemeToggle.jsx';
 
 export default function TopBar({ onMenu }) {
   const app = useApp();
@@ -18,7 +17,7 @@ export default function TopBar({ onMenu }) {
   const displayName = String(storeData.name || '').trim() || 'Listener';
 
   const submit = (event) => {
-    event.preventDefault();
+    event?.preventDefault?.();
     const clean = query.trim();
     if (clean) {
       navigate('search', { query: clean });
@@ -43,11 +42,22 @@ export default function TopBar({ onMenu }) {
       </button>
 
       <form className="global-search" onSubmit={submit} role="search">
-        <Search size={15} strokeWidth={1.9} aria-hidden="true" />
+        <button type="submit" className="global-search-submit" aria-label="Search" title="Search">
+          <Search size={15} strokeWidth={1.9} aria-hidden="true" />
+        </button>
         <input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              submit();
+            } else if (event.key === 'Escape') {
+              setQuery('');
+              event.currentTarget.blur();
+            }
+          }}
           placeholder="Search songs and artists"
           aria-label="Search songs and artists"
           autoComplete="off"
@@ -64,8 +74,6 @@ export default function TopBar({ onMenu }) {
           <span>Room {room.code}</span>
         </button>
       ) : null}
-
-      <ThemeToggle side="bottom" />
 
       <button
         type="button"

@@ -38,7 +38,7 @@ npx wrangler deploy
 
 Wrangler prints the deployed `https://<name>.<account>.workers.dev` URL. If it
 differs from the production URL above, update `DEFAULT_ROOM_SERVER` in
-`electron/config.js` and the placeholder in `src/views/settings.js`.
+`electron/config.js` and `mobile/web/native/roomClient.js`.
 
 Deploy from the repository root instead:
 
@@ -53,11 +53,10 @@ cd syncbeat/backend
 npx wrangler dev
 ```
 
-Then point the desktop app at `http://127.0.0.1:8787` in Preferences, or run:
+Then run the smoke test against the local worker:
 
 ```powershell
-$env:SYNCBEAT_ROOM_SERVER = 'http://127.0.0.1:8787'
-npm start
+node backend/scripts/smoke.mjs http://127.0.0.1:8787
 ```
 
 ## Smoke test

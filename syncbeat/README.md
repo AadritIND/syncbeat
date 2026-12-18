@@ -21,9 +21,6 @@ start and no port to forward.
 - Optional room PIN for private listening.
 - The room is deleted from the relay the moment the last listener leaves, and
   its code is released.
-- Preferences → Room server can point at a self-hosted public relay. Loopback
-  and private-network addresses are ignored because they cannot be reached from
-  another network.
 
 Backend source, API reference, and deployment steps live in
 [`backend/README.md`](backend/README.md). The production endpoint is

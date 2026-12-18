@@ -45,7 +45,7 @@ absent, Gradle produces an unsigned release APK.
 ## Install
 
 ```powershell
-adb install -r dist/syncbeat-android-2.4.1.apk
+adb install -r dist/syncbeat-android-2.5.0.apk
 ```
 
 Or open the APK on the phone and allow install from unknown sources.
@@ -66,12 +66,11 @@ Android refuses the update.
 
 ## Room invites
 
-- `syncbeat://room/CODE?server=<origin>` opens the app directly.
+- `syncbeat://room/CODE` opens the app directly.
 - `https://<room-host>/?room=CODE` invite links open the app when the host serves
   `assetlinks.json`; otherwise browsers show the room landing page.
 - QR invites encode the web link; third-party scanners that open web links still
   work, and the built-in scanner is not required to join.
-- Custom LAN room servers over `http://` / `ws://` are allowed by the manifest.
 
 ## Notes
 

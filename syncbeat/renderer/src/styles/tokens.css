@@ -1,7 +1,6 @@
 /* ==========================================================================
    SyncBeat design tokens
-   Ink + ivory, restrained chartreuse. Every colour is a CSS variable so both
-   themes stay in step.
+   Ink + ivory, restrained chartreuse. One light theme only.
    ========================================================================== */
 
 @font-face {
@@ -28,68 +27,7 @@
   font-display: swap;
 }
 
-:root,
-html[data-theme='dark'] {
-  color-scheme: dark;
-
-  /* Surfaces */
-  --bg: #101110;
-  --sidebar: #151715;
-  --surface: #1c1f1c;
-  --surface-2: #242824;
-  --surface-3: #2c312b;
-  --elevated: #242824;
-  --topbar-bg: #101110;
-  --player-bg: #131513;
-
-  /* Type */
-  --text: #f4f3ed;
-  --text-2: #d3d5cc;
-  --muted: #a4a79f;
-  --dim: #7e8279;
-
-  /* Lines + interaction */
-  --line: #30342e;
-  --line-2: #3d423a;
-  --line-3: #4c5248;
-  --line-soft: rgba(244, 243, 237, 0.055);
-  --hover: rgba(244, 243, 237, 0.055);
-  --active: rgba(244, 243, 237, 0.09);
-
-  /* Accent */
-  --accent: #c5e86c;
-  --accent-rgb: 197, 232, 108;
-  --accent-hover: #d4f183;
-  --accent-ink: #14180c;
-  --accent-text: #c5e86c;
-  --accent-soft: rgba(197, 232, 108, 0.11);
-  --accent-line: rgba(197, 232, 108, 0.34);
-
-  /* Status */
-  --danger: #f07c6e;
-  --danger-fill: #c95246;
-  --danger-rgb: 240, 124, 110;
-  --danger-soft: rgba(240, 124, 110, 0.11);
-  --warn: #e6b860;
-  --warn-soft: rgba(230, 184, 96, 0.11);
-
-  /* Depths */
-  --overlay: rgba(5, 6, 5, 0.68);
-  --shadow-pop: 0 22px 54px rgba(0, 0, 0, 0.52);
-  --shadow-soft: 0 10px 24px rgba(0, 0, 0, 0.28);
-  --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.32);
-  --scrollbar: #3a3f37;
-
-  /* Mood tones (muted, never neon) */
-  --tone-amber: #c9975f;
-  --tone-sage: #84a377;
-  --tone-clay: #c88068;
-  --tone-sky: #7e97b2;
-  --tone-olive: #a6b65e;
-  --tone-ink: #989d93;
-}
-
-html[data-theme='light'] {
+:root {
   color-scheme: light;
 
   /* Surfaces */
@@ -140,6 +78,21 @@ html[data-theme='light'] {
   --shadow-card: 0 18px 40px rgba(23, 25, 22, 0.14);
   --scrollbar: #c7c6bd;
 
+  /* Bento glass: opaque enough to read, soft enough to feel layered */
+  --glass-bg: rgba(255, 255, 255, 0.76);
+  --glass-bg-strong: rgba(255, 255, 255, 0.9);
+  --glass-bg-soft: rgba(255, 255, 255, 0.62);
+  --glass-chrome: rgba(245, 244, 239, 0.86);
+  --glass-sidebar: rgba(255, 255, 255, 0.8);
+  --glass-player: rgba(255, 255, 255, 0.88);
+  --glass-inset: rgba(255, 255, 255, 0.5);
+  --glass-border: rgba(23, 25, 22, 0.08);
+  --glass-border-strong: rgba(23, 25, 22, 0.13);
+  --glass-highlight: rgba(255, 255, 255, 0.86);
+  --glass-shadow: 0 14px 34px rgba(23, 25, 22, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  --glass-blur: 16px;
+  --glass-blur-sm: 11px;
+
   /* Mood tones */
   --tone-amber: #a8763c;
   --tone-sage: #5f7f55;
@@ -147,9 +100,7 @@ html[data-theme='light'] {
   --tone-sky: #587391;
   --tone-olive: #7a8c33;
   --tone-ink: #6e736a;
-}
 
-:root {
   /* Geometry */
   --radius-xs: 4px;
   --radius-sm: 6px;
