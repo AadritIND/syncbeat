@@ -2417,3 +2417,160 @@
     animation: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Swipe rows (Android touch gestures)
+   -------------------------------------------------------------------------- */
+
+.swipe-row {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.swipe-row.queue-swipe {
+  border-radius: 8px;
+}
+
+.swipe-row.room-queue-swipe {
+  border-radius: 7px;
+}
+
+.swipe-row-actions {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.swipe-row-action {
+  display: flex;
+  flex: 1 1 50%;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 0 18px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.swipe-row-action svg {
+  flex: none;
+}
+
+.swipe-row-action.is-disabled {
+  opacity: 0.45;
+}
+
+.swipe-action-right {
+  justify-content: flex-start;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.swipe-action-left {
+  justify-content: flex-end;
+  background: var(--danger-fill);
+  color: #ffffff;
+}
+
+.swipe-row-action-spacer {
+  flex: 1 1 50%;
+}
+
+.swipe-row-inner {
+  position: relative;
+  z-index: 1;
+  border-radius: inherit;
+  transition: transform 0.24s var(--ease), background-color 0.16s ease;
+  will-change: transform;
+}
+
+.swipe-row.is-swiping .swipe-row-inner {
+  background: var(--surface);
+  transition: none;
+}
+
+.queue-row-hints {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.queue-swipe-hint {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .queue-reorder-hint {
+    display: none;
+  }
+
+  .queue-swipe-hint {
+    display: inline;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Touch drag reorder (Android)
+   -------------------------------------------------------------------------- */
+
+.queue-grip,
+.room-queue-grip,
+.playlist-drag-handle {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.queue-grip,
+.room-queue-grip {
+  cursor: grab;
+}
+
+.queue-swipe,
+.room-queue-swipe,
+.playlist-track-wrap {
+  transition: transform 0.2s var(--ease), box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.queue-swipe.is-touch-dragging,
+.room-queue-swipe.is-touch-dragging,
+.playlist-track-wrap.is-touch-dragging {
+  position: relative;
+  z-index: 6;
+  transition: none;
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.queue-swipe.is-touch-dragging .queue-row,
+.room-queue-swipe.is-touch-dragging .room-queue-row,
+.playlist-track-wrap.is-touch-dragging .track-row {
+  background: var(--surface);
+}
+
+.queue-swipe.is-touch-over,
+.room-queue-swipe.is-touch-over {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe-row-inner,
+  .queue-swipe,
+  .room-queue-swipe,
+  .playlist-track-wrap {
+    transition: none !important;
+  }
+}

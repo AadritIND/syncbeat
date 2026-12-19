@@ -153,6 +153,15 @@ export function parseJoinTarget(raw) {
   return { code: cleanCodeInput(code) };
 }
 
+export function isCoarsePointer() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  try {
+    return window.matchMedia('(pointer: coarse)').matches;
+  } catch {
+    return false;
+  }
+}
+
 export function cleanCodeInput(raw) {
   let value = String(raw || '').trim();
   if (!value) return '';

@@ -11,9 +11,10 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
-import { durationOf, fmtTime, writeTrackDrag } from '../lib/util.js';
+import { durationOf, fmtTime, isCoarsePointer, writeTrackDrag } from '../lib/util.js';
 import Cover from './Cover.jsx';
 import SpotlightCard from './SpotlightCard.jsx';
+import SwipeRow from './SwipeRow.jsx';
 import TrackContextMenu from './TrackContextMenu.jsx';
 import { IconButton, Spinner } from './ui.jsx';
 
@@ -52,7 +53,7 @@ function useTrackDrag(track) {
   return {
     dragging,
     dragProps: {
-      draggable: true,
+      draggable: !isCoarsePointer(),
       onDragStart: (event) => {
         writeTrackDrag(event, track);
         setDragging(true);
@@ -78,6 +79,13 @@ export function TrackRow({ track, index, list, extra, hideIndex = false }) {
 
   return (
     <>
+      <SwipeRow
+        className="track-swipe"
+        onSwipeRight={() => app.likeTrack(track)}
+        rightLabel={favorite ? 'Liked' : 'Like'}
+        rightIcon={<Heart size={17} strokeWidth={1.8} fill={favorite ? 'currentColor' : 'none'} />}
+        data-swipe-track={track.id}
+      >
       <SpotlightCard
         className={`track-row ${isCurrent ? 'is-current' : ''} ${drag.dragging ? 'is-dragging' : ''}`.trim()}
         data-track-row={track.id}
@@ -161,6 +169,7 @@ export function TrackRow({ track, index, list, extra, hideIndex = false }) {
           {extra}
         </div>
       </SpotlightCard>
+      </SwipeRow>
       {menu.element}
     </>
   );

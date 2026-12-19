@@ -5,6 +5,7 @@ import {
   Copy,
   Crown,
   GripVertical,
+  Heart,
   Link2,
   ListMusic,
   Lock,
@@ -20,6 +21,7 @@ import {
   Search,
   Shield,
   SkipForward,
+  Trash2,
   Unlock,
   Users,
   Wifi,
@@ -30,6 +32,7 @@ import {
 import { useApp } from '../lib/AppContext.jsx';
 import BrandMark from '../components/BrandMark.jsx';
 import { useNow } from '../lib/hooks.js';
+import useTouchReorder from '../lib/useTouchReorder.js';
 import {
   art,
   avatarColor,
@@ -39,6 +42,7 @@ import {
   fmtTime,
   hasTrackDrag,
   initials,
+  isCoarsePointer,
   plural,
   readTrackDrag,
 } from '../lib/util.js';
@@ -47,6 +51,7 @@ import Cover from '../components/Cover.jsx';
 import RoomCodeInput from '../components/RoomCodeInput.jsx';
 import SeekBar from '../components/SeekBar.jsx';
 import SpotlightCard from '../components/SpotlightCard.jsx';
+import SwipeRow from '../components/SwipeRow.jsx';
 import TiltCard from '../components/TiltCard.jsx';
 import VolumeControl from '../components/VolumeControl.jsx';
 import Magnet from '../components/reactbits/Magnet.jsx';
@@ -255,6 +260,11 @@ function QueuePanel({ room, locked, onAdd }) {
   const [dragIndex, setDragIndex] = useState(null);
   const [overIndex, setOverIndex] = useState(null);
   const [listOver, setListOver] = useState(false);
+  const touchDrag = useTouchReorder({
+    rowSelector: '.room-queue-swipe',
+    disabled: locked,
+    onReorder: (from, to) => app.reorderRoomQueue(from, to),
+  });
 
   const moveByKey = (event, index) => {
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
@@ -294,15 +304,34 @@ function QueuePanel({ room, locked, onAdd }) {
         }}
       >
       {queue.length ? (
-        <div className="room-queue-list" id="room-queue-list">
-          {queue.map((track, index) => (
-            <div
+        <div className="room-queue-list" id="room-queue-list" ref={touchDrag.containerRef}>
+          {queue.map((track, index) => {
+            const favorite = app.storeData.favorites.some((item) => item.id === track.id);
+            const touchFrom = touchDrag.dragState?.from === index;
+            const touchOver =
+              touchDrag.dragState && !touchFrom && touchDrag.dragState.over === index;
+            return (
+            <SwipeRow
               key={`${track.id}-${index}`}
+              className={`room-queue-swipe ${touchFrom ? 'is-touch-dragging' : ''} ${
+                touchOver ? 'is-touch-over' : ''
+              }`.trim()}
+              style={touchFrom ? { transform: `translate3d(0, ${touchDrag.dragState.deltaY}px, 0)` } : undefined}
+              data-reorder-index={index}
               data-queue-index={index}
+              data-swipe-queue={track.id}
+              onSwipeRight={() => app.likeTrack(track)}
+              rightLabel={favorite ? 'Liked' : 'Like'}
+              rightIcon={<Heart size={16} strokeWidth={1.8} fill={favorite ? 'currentColor' : 'none'} />}
+              onSwipeLeft={locked ? undefined : () => app.removeRoomQueueIndex(index)}
+              leftLabel="Remove"
+              leftIcon={<Trash2 size={16} strokeWidth={1.8} />}
+            >
+            <div
               className={`room-queue-row ${dragIndex === index ? 'is-dragging' : ''} ${
                 overIndex === index && (dragIndex != null || listOver) && dragIndex !== index ? 'is-over' : ''
               }`}
-              draggable={!locked}
+              draggable={!locked && !isCoarsePointer()}
               onDragStart={(event) => {
                 if (locked) return;
                 setDragIndex(index);
@@ -355,6 +384,10 @@ function QueuePanel({ room, locked, onAdd }) {
                 tabIndex={locked ? -1 : 0}
                 aria-label={`Reorder ${track.title}. Use arrow up or down.`}
                 title="Drag to reorder · arrow keys also work"
+                data-swipe-ignore
+                onPointerDown={(event) => {
+                  if (!locked) touchDrag.start(event, index);
+                }}
                 onKeyDown={(event) => moveByKey(event, index)}
               >
                 <GripVertical size={15} strokeWidth={1.8} />
@@ -386,7 +419,9 @@ function QueuePanel({ room, locked, onAdd }) {
                 </IconButton>
               </div>
             </div>
-          ))}
+            </SwipeRow>
+            );
+          })}
         </div>
       ) : (
         <EmptyState
@@ -400,7 +435,7 @@ function QueuePanel({ room, locked, onAdd }) {
         </EmptyState>
       )}
       </div>
-      <p className="room-panel-note">Drag rows to reorder. Drop a track from anywhere in SyncBeat to add it.</p>
+      <p className="room-panel-note">Drag rows to reorder. Swipe right to like a song, or swipe left to remove it from the queue.</p>
     </>
   );
 }

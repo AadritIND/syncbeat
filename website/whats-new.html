@@ -6,7 +6,7 @@
     <title>What's new — syncBeat</title>
     <meta
       name="description"
-      content="New in syncBeat 2.5.0: a live audio visualizer, bento-glass cards, drag-and-drop queue and playlists, a full Now Playing view and one light look. Read the release notes."
+      content="New in syncBeat 2.5.1: swipe songs to like them, swipe the queue to remove a song, touch drag to reorder, and a smaller Android splash and launcher logo. Read the release notes."
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://syncbeatt.vercel.app/whats-new.html" />
@@ -27,7 +27,7 @@
     <meta property="og:site_name" content="syncBeat" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="What's new — syncBeat" />
-    <meta property="og:description" content="A live audio visualizer, bento-glass cards, drag-and-drop queue and playlists, and one light look. Read the syncBeat 2.5.0 release notes." />
+    <meta property="og:description" content="Swipe to like, swipe to remove from the queue, touch drag to reorder and a smaller Android logo. Read the syncBeat 2.5.1 release notes." />
     <meta property="og:url" content="https://syncbeatt.vercel.app/whats-new.html" />
     <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -35,7 +35,7 @@
     <meta property="og:image:alt" content="syncBeat — room sync song player for Windows, Mac and Android" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="What's new — syncBeat" />
-    <meta name="twitter:description" content="A live audio visualizer, bento-glass cards, drag-and-drop queue and playlists, and one light look. Read the syncBeat 2.5.0 release notes." />
+    <meta name="twitter:description" content="Swipe to like, swipe to remove from the queue, touch drag to reorder and a smaller Android logo. Read the syncBeat 2.5.1 release notes." />
     <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
 
     <script type="application/ld+json">
@@ -47,7 +47,7 @@
             "@id": "https://syncbeatt.vercel.app/whats-new.html#webpage",
             "url": "https://syncbeatt.vercel.app/whats-new.html",
             "name": "What's new — syncBeat",
-            "description": "New in syncBeat 2.5.0: a live audio visualizer, bento-glass cards, drag-and-drop queue and playlists, a full Now Playing view and one light look.",
+            "description": "New in syncBeat 2.5.1: swipe songs to like them, swipe the queue to remove a song, touch drag to reorder, and a smaller Android splash and launcher logo.",
             "isPartOf": {
               "@type": "WebSite",
               "name": "syncBeat",
@@ -55,7 +55,7 @@
             },
             "inLanguage": "en",
             "datePublished": "2026-12-16",
-            "dateModified": "2026-12-18",
+            "dateModified": "2026-12-19",
             "breadcrumb": { "@id": "https://syncbeatt.vercel.app/whats-new.html#breadcrumb" }
           },
           {
@@ -104,13 +104,13 @@
           </div>
           <h1 class="legal-title">New in <em>syncBeat.</em></h1>
           <p class="legal-sub">
-            The latest release is 2.5.0. It makes the app more interactive with a live audio
-            visualizer, bento-glass cards, drag-and-drop queues and playlists, a full Now Playing
-            view, and a cleaner light-only look. Search and queue fixes are included.
+            The latest release is 2.5.1. On Android you can now swipe a song to add it to liked
+            songs, swipe a queue row to remove it, and drag songs to reorder a queue or playlist.
+            The Android splash and launcher logos are smaller, so they no longer get cut off.
           </p>
           <div class="legal-meta">
-            <span>Updated 18 December 2026</span>
-            <span>4 min read</span>
+            <span>Updated 19 December 2026</span>
+            <span>5 min read</span>
             <span>Free · no account</span>
           </div>
         </div>
@@ -119,20 +119,57 @@
       <div class="shell legal-body">
         <aside class="legal-toc" aria-label="On this page">
           <span class="mono">ON THIS PAGE</span>
-          <a href="#v250">01 · 2.5.0 upgrade</a>
-          <a href="#v241">02 · 2.4.1 update fix</a>
-          <a href="#v240">03 · 2.4.0 logo</a>
-          <a href="#v230">04 · 2.3.0 redesign</a>
-          <a href="#design">05 · The layout</a>
-          <a href="#devices">06 · Every device</a>
-          <a href="#rename">07 · Playlist control</a>
-          <a href="#earlier">08 · Earlier releases</a>
-          <a href="#download">09 · Download</a>
+          <a href="#v251">01 · 2.5.1 Android touch</a>
+          <a href="#v250">02 · 2.5.0 upgrade</a>
+          <a href="#v241">03 · 2.4.1 update fix</a>
+          <a href="#v240">04 · 2.4.0 logo</a>
+          <a href="#v230">05 · 2.3.0 redesign</a>
+          <a href="#design">06 · The layout</a>
+          <a href="#devices">07 · Every device</a>
+          <a href="#rename">08 · Playlist control</a>
+          <a href="#earlier">09 · Earlier releases</a>
+          <a href="#download">10 · Download</a>
         </aside>
 
         <div class="legal-main">
+          <section class="legal-section" id="v251">
+            <h2><span>01</span> 2.5.1 — Android swipe, drag and a smaller logo</h2>
+            <p>
+              Version 2.5.1 makes the Android app respond to touch. Swipe right on any song row
+              to add it to Liked Songs. This works on search results, your library, Liked Songs,
+              playlist pages, recently played and top tracks. A short message confirms the save,
+              and a song that is already liked stays liked.
+            </p>
+            <p>
+              Swipe left on a song in the queue to remove it from the queue. Swipe right on the
+              same row to like the song. This works in the queue sheet and in the room queue.
+              If the host locked controls in a room, removing is turned off while liking still
+              works.
+            </p>
+            <p>
+              Drag the grip handle to reorder songs in the queue and in a playlist on a touch
+              screen. The row follows your finger, the drop row is marked, and the new order saves
+              when you let go. Desktop drag-and-drop and keyboard reorder stay as they were.
+            </p>
+            <p>
+              The gestures are smooth and stay out of the way. A small swipe snaps back. A
+              vertical drag scrolls the page as usual. A tap still plays or opens the song. The
+              Android splash logo and adaptive launcher icon are now smaller and centered inside
+              the safe area, so the logo no longer spills out or gets cut off. The UI and all
+              existing features stay the same.
+            </p>
+            <div class="callout">
+              <span>UPDATE INSIDE THE APP</span>
+              <p>
+                Windows and Android show the update prompt on launch. The Mac build is a fresh
+                DMG; download it from the site and replace the old app in Applications. The web
+                app loads the new build when you open it.
+              </p>
+            </div>
+          </section>
+
           <section class="legal-section" id="v250">
-            <h2><span>01</span> 2.5.0 — a richer, more interactive syncBeat</h2>
+            <h2><span>02</span> 2.5.0 — a richer, more interactive syncBeat</h2>
             <p>
               Version 2.5.0 adds a live audio visualizer that moves with the song that is
               playing. Cards tilt and catch the light, panels use a soft bento-glass finish, and
@@ -167,7 +204,7 @@
           </section>
 
           <section class="legal-section" id="v241">
-            <h2><span>02</span> 2.4.1 — the update button returns</h2>
+            <h2><span>03</span> 2.4.1 — the update button returns</h2>
             <p>
               Version 2.4.1 fixes the update flow on Windows and Android. If you chose Later for
               an update, then opened Preferences and pressed Check for updates, the app showed a
@@ -180,7 +217,7 @@
           </section>
 
           <section class="legal-section" id="v240">
-            <h2><span>03</span> 2.4.0 — the new syncBeat logo</h2>
+            <h2><span>04</span> 2.4.0 — the new syncBeat logo</h2>
             <p>
               Version 2.4.0 puts the new syncBeat logo on every app screen: the top bar, home,
               the player, rooms, the update popup and Preferences. The app icons, the Android
@@ -193,7 +230,7 @@
           </section>
 
           <section class="legal-section" id="v230">
-            <h2><span>04</span> 2.3.0 — a whole new look</h2>
+            <h2><span>05</span> 2.3.0 — a whole new look</h2>
             <p>
               Version 2.3.0 replaces the interface across the whole app. The sidebar, top bar,
               player, queue and every page are rebuilt with a calmer layout, clearer type and
@@ -208,7 +245,7 @@
           </section>
 
           <section class="legal-section" id="design">
-            <h2><span>05</span> The layout, in plain terms</h2>
+            <h2><span>06</span> The layout, in plain terms</h2>
             <p>
               The sidebar groups navigation into Main, Personal and Social, and the top bar
               shows the current page and quick actions. The player stays at the bottom with
@@ -226,7 +263,7 @@
           </section>
 
           <section class="legal-section" id="devices">
-            <h2><span>06</span> Every device, one UI</h2>
+            <h2><span>07</span> Every device, one UI</h2>
             <p>
               Windows, macOS, Android and the web app now share the same React interface,
               styles and player controls. Pick up a room on your phone and continue at the
@@ -242,7 +279,7 @@
           </section>
 
           <section class="legal-section" id="rename">
-            <h2><span>07</span> Playlist control</h2>
+            <h2><span>08</span> Playlist control</h2>
             <p>
               Open a playlist and press <em>Rename</em>, or use the menu on a playlist card.
               Type the new name and save. The name updates on the card, the playlist page and
@@ -256,11 +293,12 @@
           </section>
 
           <section class="legal-section" id="earlier">
-            <h2><span>08</span> Earlier releases</h2>
+            <h2><span>09</span> Earlier releases</h2>
             <p>
               These changes are included in 2.5.0 and are still new to many rooms.
             </p>
             <ul>
+              <li><strong>2.5.0</strong> — live audio visualizer, bento-glass cards, Now Playing overlay and one light look.</li>
               <li><strong>2.4.1</strong> — the update button returns after Later on Windows and Android.</li>
               <li><strong>2.4.0</strong> — the new syncBeat logo and the Android bottom tab bar.</li>
               <li><strong>2.3.0</strong> — the redesigned interface, Android drawer and playlist rename.</li>
@@ -288,7 +326,7 @@
           </section>
 
           <section class="legal-end" id="download">
-            <h2><span>09</span> Try 2.5.0</h2>
+            <h2><span>10</span> Try 2.5.1</h2>
             <p>
               Download the Windows installer, the Mac DMG or the Android APK. Or open the web app
               and start a room without installing anything.

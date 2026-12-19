@@ -577,6 +577,16 @@ export function useSyncBeat() {
     toast(added ? 'Saved to likes' : 'Removed from likes');
   }
 
+  function likeTrack(track) {
+    if (!track?.id) return;
+    if (store.isFavorite(track.id)) {
+      toast('Already in liked songs');
+      return;
+    }
+    store.toggleFavorite(track);
+    toast('Saved to likes');
+  }
+
   function openPlaylistPicker(track) {
     if (!track) return;
     openModal('playlist-picker', { track });
@@ -1130,6 +1140,7 @@ export function useSyncBeat() {
       setShuffle,
       setRepeat,
       toggleFavorite,
+      likeTrack,
       openPlaylistPicker,
       prewarmTrack,
       downloadTrack,

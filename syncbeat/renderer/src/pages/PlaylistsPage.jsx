@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, GripVertical, ListMusic, Pencil, Play, Plus, Search, Shuffle, Trash2, X } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
-import { durationOf, fmtTime, plural } from '../lib/util.js';
+import useTouchReorder from '../lib/useTouchReorder.js';
+import { durationOf, fmtTime, isCoarsePointer, plural } from '../lib/util.js';
 import PlaylistCard, { PlaylistArt } from '../components/PlaylistCard.jsx';
 import SpotlightCard from '../components/SpotlightCard.jsx';
 import TiltCard from '../components/TiltCard.jsx';
@@ -21,6 +22,15 @@ export default function PlaylistsPage() {
   }, [navKey]);
 
   const playlist = selectedId ? storeData.playlists.find((item) => item.id === selectedId) : null;
+  const touchDrag = useTouchReorder({
+    rowSelector: '.playlist-track-wrap',
+    onReorder: (from, to) => {
+      if (!playlist) return;
+      if (app.store.reorderPlaylist(playlist.id, from, to)) {
+        app.toast('Playlist reordered');
+      }
+    },
+  });
 
   if (playlist) {
     const tracks = playlist.tracks || [];
@@ -105,13 +115,21 @@ export default function PlaylistsPage() {
             {tracks.length > 1 ? <span className="panel-note">Drag the handle to reorder</span> : null}
           </div>
           {tracks.length ? (
-            <div className="result-list" id="pl-tracks">
-              {tracks.map((track, index) => (
+            <div className="result-list" id="pl-tracks" ref={touchDrag.containerRef}>
+              {tracks.map((track, index) => {
+                const touchFrom = touchDrag.dragState?.from === index;
+                const touchOver =
+                  touchDrag.dragState && !touchFrom && touchDrag.dragState.over === index;
+                return (
                 <div
                   key={track.id}
+                  data-reorder-index={index}
                   className={`playlist-track-wrap ${dragIndex === index ? 'is-dragging' : ''} ${
-                    overIndex === index && dragIndex != null && dragIndex !== index ? 'is-over' : ''
+                    touchFrom ? 'is-touch-dragging' : ''
+                  } ${
+                    (overIndex === index && dragIndex != null && dragIndex !== index) || touchOver ? 'is-over' : ''
                   }`}
+                  style={touchFrom ? { transform: `translate3d(0, ${touchDrag.dragState.deltaY}px, 0)` } : undefined}
                   onDragOver={(event) => {
                     if (!Array.from(event.dataTransfer?.types || []).includes('application/x-syncbeat-playlist-index')) return;
                     event.preventDefault();
@@ -141,11 +159,13 @@ export default function PlaylistsPage() {
                       <>
                         <span
                           className="playlist-drag-handle"
-                          draggable
+                          draggable={!isCoarsePointer()}
                           role="button"
                           tabIndex={0}
                           aria-label={`Reorder ${track.title}. Drag or use arrow up and down.`}
                           title="Drag to reorder · arrow keys also work"
+                          data-swipe-ignore
+                          onPointerDown={(event) => touchDrag.start(event, index)}
                           onKeyDown={(event) => {
                             if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
                             event.preventDefault();
@@ -179,7 +199,8 @@ export default function PlaylistsPage() {
                     }
                   />
                 </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <EmptyState

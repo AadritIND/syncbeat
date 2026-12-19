@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { GripVertical, ListMusic, Pause, Play, Search, X } from 'lucide-react';
+import { GripVertical, Heart, ListMusic, Pause, Play, Search, Trash2, X } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 import {
   QUEUE_DRAG_TYPE,
   fmtTime,
   hasTrackDrag,
+  isCoarsePointer,
   readTrackDrag,
 } from '../lib/util.js';
+import useTouchReorder from '../lib/useTouchReorder.js';
 import Cover from './Cover.jsx';
+import SwipeRow from './SwipeRow.jsx';
 import { EmptyState, IconButton } from './ui.jsx';
 
 function hasQueueDrag(event) {
@@ -24,6 +27,10 @@ export default function QueuePanel() {
   const [dropIndex, setDropIndex] = useState(null);
   const [panelOver, setPanelOver] = useState(false);
   const room = app.room;
+  const touchDrag = useTouchReorder({
+    rowSelector: '.queue-swipe',
+    onReorder: (from, to) => (room ? app.reorderRoomQueue(from, to) : app.reorderSoloQueue(from, to)),
+  });
   const queue = room ? room.queue : app.soloQueue;
   const current = room ? room.currentTrack : app.soloQueue[app.soloIndex];
   const upcoming = room
@@ -98,7 +105,7 @@ export default function QueuePanel() {
               </IconButton>
             </div>
 
-            <div className="queue-body">
+            <div className="queue-body" ref={touchDrag.containerRef}>
               {panelOver ? (
                 <div className="queue-drop-hint" aria-hidden="true">
                   Drop to add to the queue
@@ -136,14 +143,42 @@ export default function QueuePanel() {
 
               <div className="queue-section-label queue-section-label-row">
                 <span>Up next{upcoming.length ? ` · ${upcoming.length}` : ''}</span>
-                {upcoming.length > 1 && !locked ? <small>Drag to reorder</small> : null}
+                {upcoming.length && !locked ? (
+                  <span className="queue-row-hints">
+                    {upcoming.length > 1 ? <small className="queue-reorder-hint">Drag to reorder</small> : null}
+                    <small className="queue-swipe-hint">Swipe ← remove · → like</small>
+                  </span>
+                ) : null}
               </div>
               {upcoming.length ? (
-                upcoming.map(({ track, index }) => (
+                upcoming.map(({ track, index }) => {
+                  const favorite = app.storeData.favorites.some((item) => item.id === track.id);
+                  const touchFrom = touchDrag.dragState?.from === index;
+                  const touchOver =
+                    touchDrag.dragState && !touchFrom && touchDrag.dragState.over === index;
+                  return (
+                  <SwipeRow
+                    key={`${track.id}-${index}`}
+                    className={`queue-swipe ${touchFrom ? 'is-touch-dragging' : ''} ${
+                      touchOver ? 'is-touch-over' : ''
+                    }`.trim()}
+                    style={touchFrom ? { transform: `translate3d(0, ${touchDrag.dragState.deltaY}px, 0)` } : undefined}
+                    data-reorder-index={index}
+                    data-swipe-queue={track.id}
+                    onSwipeRight={() => app.likeTrack(track)}
+                    rightLabel={favorite ? 'Liked' : 'Like'}
+                    rightIcon={<Heart size={16} strokeWidth={1.8} fill={favorite ? 'currentColor' : 'none'} />}
+                    onSwipeLeft={
+                      locked
+                        ? undefined
+                        : () => (room ? app.removeRoomQueueIndex(index) : app.removeFromSoloQueue(index))
+                    }
+                    leftLabel="Remove"
+                    leftIcon={<Trash2 size={16} strokeWidth={1.8} />}
+                  >
                   <div
                     className={`queue-row ${dropIndex === index ? 'is-drop-before' : ''}`.trim()}
-                    key={`${track.id}-${index}`}
-                    draggable={!locked}
+                    draggable={!locked && !isCoarsePointer()}
                     onDragStart={(event) => {
                       if (locked) return;
                       try {
@@ -163,7 +198,14 @@ export default function QueuePanel() {
                     onDragLeave={() => setDropIndex((value) => (value === index ? null : value))}
                     onDrop={(event) => handleReorderDrop(event, index)}
                   >
-                    <span className="queue-index queue-grip" aria-hidden="true">
+                    <span
+                      className="queue-index queue-grip"
+                      aria-hidden="true"
+                      data-swipe-ignore
+                      onPointerDown={(event) => {
+                        if (!locked) touchDrag.start(event, index);
+                      }}
+                    >
                       {!locked ? <GripVertical size={13} /> : null}
                       {index + 1}
                     </span>
@@ -197,7 +239,9 @@ export default function QueuePanel() {
                       </IconButton>
                     </div>
                   </div>
-                ))
+                  </SwipeRow>
+                  );
+                })
               ) : (
                 <EmptyState
                   icon={ListMusic}
