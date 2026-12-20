@@ -53,10 +53,14 @@ npm run smoke
 4. Deploy. The server creates its tables on first boot. Check
    `https://<your-service>.onrender.com/api/health`; `storage` should be
    `postgres`.
-5. Put the Render URL in the app config:
+5. Put the Render URL in the app config (already set to
+   `https://syncbeat-friends.onrender.com` for release):
    - Desktop: `syncbeat/electron/config.js` → `DEFAULT_FRIENDS_SERVER`
+   - Desktop renderer dev fallback: `syncbeat/renderer/src/lib/friends.js` → `DEFAULT_FRIENDS_SERVER`
    - Android: `syncbeat/mobile/web/native/shim.js` → `FRIENDS_SERVER`
    - Web: `syncbeat/webapp/web/native/shim.js` → `FRIENDS_SERVER`
+
+Run the smoke test against the live server: `node scripts/smoke.mjs https://syncbeat-friends.onrender.com`.
 
 ## Endpoints
 

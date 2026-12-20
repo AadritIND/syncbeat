@@ -6,7 +6,7 @@
     <title>Privacy policy — syncBeat</title>
     <meta
       name="description"
-      content="What syncBeat stores on your device, what the room relay sees, and what it never collects. No accounts, no ad tracking, only cookieless aggregate page analytics."
+      content="What syncBeat stores on your device, what the room relay and optional Friends server see, and what it never collects. No ad tracking, only cookieless aggregate page analytics."
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://syncbeatt.vercel.app/privacy.html" />
@@ -24,14 +24,14 @@
     <meta property="og:site_name" content="syncBeat" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Privacy policy — syncBeat" />
-    <meta property="og:description" content="What syncBeat stores on your device, what the room relay sees, and what it never collects. No accounts, no ad tracking, only cookieless aggregate page analytics." />
+    <meta property="og:description" content="What syncBeat stores on your device, what the room relay and optional Friends server see, and what it never collects. No ad tracking, only cookieless aggregate page analytics." />
     <meta property="og:url" content="https://syncbeatt.vercel.app/privacy.html" />
     <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Privacy policy — syncBeat" />
-    <meta name="twitter:description" content="No accounts, no ad tracking, only cookieless aggregate page analytics. What syncBeat stores and what the room relay sees." />
+    <meta name="twitter:description" content="No ad tracking, only cookieless aggregate page analytics. What syncBeat stores, what the room relay and optional Friends server see." />
     <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
 
     <script type="application/ld+json">
@@ -73,14 +73,14 @@
           </div>
           <h1 class="legal-title">Privacy <em>policy</em></h1>
           <p class="legal-sub">
-            syncBeat has no accounts and no advertising. The website sets one cookie to remember
-            your cookie choice and loads cookieless, aggregate page analytics only if you accept.
-            This page explains exactly what stays on your computer and the small amount of state a
-            room needs on the server.
+            syncBeat has no advertising, and rooms need no account. Friends is optional and uses
+            a username you choose. The website sets one cookie to remember your cookie choice and
+            loads cookieless, aggregate page analytics only if you accept. This page explains
+            exactly what stays on your computer and what the room relay and Friends server hold.
           </p>
           <div class="legal-meta">
-            <span>Effective 13 December 2026</span>
-            <span>Applies to v2.5.4</span>
+            <span>Effective 20 December 2026</span>
+            <span>Applies to v2.6.0</span>
             <span>About 5 minutes</span>
           </div>
         </div>
@@ -108,11 +108,13 @@
             <div class="callout">
               <span>SUMMARY</span>
               <p>
-                There is no sign-in. Your library stays in local storage. A room only sends the
-                state needed to keep playback aligned: room code, display name, track, playhead,
-                queue and members. Audio never passes through our servers. This website sets one
-                cookie to remember your cookie choice, and loads cookieless, aggregate page
-                analytics only if you accept.
+                Rooms need no sign-in and your library stays in local storage. A room only sends
+                the state needed to keep playback aligned: room code, display name, track,
+                playhead, queue and members. Audio never passes through our servers. Friends is
+                optional: if you use it, a separate server stores your username, display name,
+                optional picture, friends, messages, groups and listening stats. This website
+                sets one cookie to remember your cookie choice, and loads cookieless, aggregate
+                page analytics only if you accept.
               </p>
             </div>
             <p>
@@ -131,7 +133,8 @@
               <li>your display name and interface preferences (accent, volume, mute);</li>
               <li>favorites, play history, recent searches and playlists you create;</li>
               <li>the last few room codes you joined, so they can be offered again;</li>
-              <li>your shuffle and repeat settings, and a custom relay URL if you set one.</li>
+              <li>your shuffle and repeat settings, and a custom relay URL if you set one;</li>
+              <li>if you use Friends, your username, sign-in token and Friends profile.</li>
             </ul>
             <p>
               None of this is uploaded to a cloud library. It is yours, on your machine, and it
@@ -171,13 +174,24 @@
               That state is visible to the other people in the room, by design. It is not used to
               build a profile, and it is not sold or shared for advertising.
             </p>
+            <h3>Friends server (optional)</h3>
+            <p>
+              When you set up Friends, the app sends these details to the separate syncBeat
+              friends server: your username, display name, optional profile picture, list of
+              friends and pending requests, direct messages, groups and group messages, songs
+              you share, your online status and last active time, what you are playing now, and
+              your weekly listening stats. Your friends and group members can see the profile
+              details, presence, now playing, stats, messages and shared songs. The server also
+              keeps your messages and group history so they load on your other devices. None of
+              this is sold or shared for advertising.
+            </p>
           </section>
 
           <section class="legal-section" id="never">
             <h2><span>04</span> What we never collect</h2>
             <ul>
-              <li>No email address, phone number or account identifier — there are no accounts.</li>
-              <li>No address book, contacts or social graph.</li>
+              <li>No email address, phone number or password. Rooms need no account; Friends uses only a username and a device token.</li>
+              <li>No address book or contact upload. Friend requests are sent by username only.</li>
               <li>No precise location. Your IP implies an approximate region, nothing finer.</li>
               <li>No audio recording, microphone access or listening history beyond a room.</li>
               <li>No advertising identifiers, cross-site trackers or fingerprinting scripts.</li>
@@ -193,6 +207,13 @@
               queue, history and PIN included. A member who drops has 45 seconds to reconnect before
               their place is released while someone else is still in the room. The room's track
               history holds at most 20 entries.
+            </p>
+            <p>
+              Friends data stays on the friends server until it is removed. Removing a friend
+              ends the connection for both people, and leaving a group removes your membership.
+              Messages you sent stay in the other person's chat history or the group history
+              unless the whole group is gone. The app also stores your Friends token on your
+              device; clearing app data removes it from that device.
             </p>
             <p>
               Standard server logs kept by the hosting provider may retain request metadata such
@@ -252,10 +273,17 @@
               under its own privacy terms. The analytics are cookieless and are not used for
               advertising or cross-site tracking.
             </p>
+            <h3>Render and Neon</h3>
+            <p>
+              The optional Friends server runs on Render, and its data is stored in a Neon
+              Postgres database. Render and Neon process Friends requests and data on our behalf
+              under their own privacy terms.
+            </p>
             <h3>No one else</h3>
             <p>
-              There are no other processors: no email platform, no CRM, no payment processor and
-              no advertising network. If that changes, this page changes with it.
+              Apart from YouTube, Cloudflare, Vercel, Render and Neon, there are no other
+              processors: no email platform, no CRM, no payment processor and no advertising
+              network. If that changes, this page changes with it.
             </p>
           </section>
 
@@ -271,6 +299,12 @@
                 immediately.
               </li>
               <li>
+                <strong>Friends data.</strong> Remove friends or leave groups in the Friends tab.
+                To erase your Friends profile, messages and stats from the friends server,
+                contact hello@syncbeat.app with your username; there is no self-serve delete
+                button yet.
+              </li>
+              <li>
                 <strong>Change your cookie choice.</strong> Use the Cookie settings link in the
                 footer to show the notice again, then pick Accept all or Necessary only. Deleting
                 the <code>sb_consent</code> cookie does the same.
@@ -281,8 +315,9 @@
               </li>
             </ul>
             <p>
-              Because there is no account, there is no profile to request, export or delete on our
-              side. Room state is transient by design.
+              Because rooms have no account, there is no room profile to request, export or
+              delete on our side. Room state is transient by design. Friends data is handled as
+              described above.
             </p>
           </section>
 
@@ -290,17 +325,17 @@
             <h2><span>09</span> Children</h2>
             <p>
               syncBeat is a general-purpose desktop tool and is not directed at children under 13.
-              We do not knowingly collect personal information from anyone, including children,
-              because there is no account or profile system to collect it into.
+              We do not knowingly collect personal information from anyone, including children.
+              Rooms need no account, and only the optional Friends feature stores a profile.
             </p>
           </section>
 
           <section class="legal-section" id="changes">
             <h2><span>10</span> Changes to this policy</h2>
             <p>
-              If the app starts handling data differently — for example if a hosted account or
-              optional sync-to-cloud feature is added — this page will be updated before that
-              feature ships, and the effective date at the top will change.
+              Version 2.6.0 added the optional Friends server described above. If the app starts
+              handling data differently again, this page will be updated before that change
+              ships, and the effective date at the top will change.
             </p>
           </section>
 

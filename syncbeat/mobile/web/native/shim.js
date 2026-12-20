@@ -2,8 +2,8 @@ import { search, suggestions, related, resolveAudio } from './youtube.js';
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 import { createAndroidUpdater } from './updater.js';
 
-const APP_VERSION = '2.5.4';
-const FRIENDS_SERVER = 'http://127.0.0.1:8788';
+const APP_VERSION = '2.6.0';
+const FRIENDS_SERVER = 'https://syncbeat-friends.onrender.com';
 
 let roomUpdateHandler = null;
 let roomStatusHandler = null;

@@ -54,7 +54,7 @@ function openSocket(token) {
         ws,
         inbox,
         send: (payload) => ws.send(JSON.stringify(payload)),
-        waitFor: (match, timeout = 6000) => {
+        waitFor: (match, timeout = 20000) => {
           const found = inbox.findIndex(match);
           if (found >= 0) return Promise.resolve(inbox.splice(found, 1)[0]);
           return new Promise((resolveWait, rejectWait) => {

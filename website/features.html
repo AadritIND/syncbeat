@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="google-site-verification" content="0RLSQ1Yn1U5tXEujAHoZkjaJh7Y1zWjrzFBymIPNQ20" />
     <title>syncBeat — Features</title>
-    <meta name="description" content="Every syncBeat feature: synchronized rooms, profile pictures, a shared queue, offline songs, typo search, PIN rooms and a local library." />
+    <meta name="description" content="Every syncBeat feature: synchronized rooms, friends and song sharing, a shared queue, offline songs, typo search, PIN rooms and a local library." />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://syncbeatt.vercel.app/features.html" />
     <meta name="theme-color" content="#f4efe4" />
@@ -24,7 +24,7 @@
     <meta property="og:site_name" content="syncBeat" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="syncBeat — Features" />
-    <meta property="og:description" content="Synchronized rooms, profile pictures, a shared queue, offline songs, typo search, PIN rooms and a local library." />
+    <meta property="og:description" content="Synchronized rooms, friends and song sharing, a shared queue, offline songs, typo search, PIN rooms and a local library." />
     <meta property="og:url" content="https://syncbeatt.vercel.app/features.html" />
     <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -32,7 +32,7 @@
     <meta property="og:image:alt" content="syncBeat — room sync song player for Windows, Mac and Android" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="syncBeat — Features" />
-    <meta name="twitter:description" content="Synchronized rooms, profile pictures, a shared queue, offline songs, typo search, PIN rooms and a local library." />
+    <meta name="twitter:description" content="Synchronized rooms, friends and song sharing, a shared queue, offline songs, typo search, PIN rooms and a local library." />
     <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
     <meta name="twitter:image:alt" content="syncBeat — room sync song player for Windows, Mac and Android" />
 
@@ -45,7 +45,7 @@
             "@id": "https://syncbeatt.vercel.app/features.html#webpage",
             "url": "https://syncbeatt.vercel.app/features.html",
             "name": "syncBeat — Features",
-            "description": "Every syncBeat feature: synchronized rooms, a shared queue, offline songs, typo search, PIN rooms and a local library.",
+                          "description": "Every syncBeat feature: synchronized rooms, friends and song sharing, a shared queue, offline songs, typo search, PIN rooms and a local library.",
             "isPartOf": { "@type": "WebSite", "name": "syncBeat", "url": "https://syncbeatt.vercel.app/" },
             "inLanguage": "en",
             "breadcrumb": { "@id": "https://syncbeatt.vercel.app/features.html#breadcrumb" }
@@ -90,7 +90,7 @@
         <a href="faq.html"><span>06</span> FAQ</a>
       </nav>
       <div class="menu-foot">
-        <a class="btn btn-brand" href="https://github.com/AadritIND/syncbeat/releases/download/v2.5.3/syncBeat-Setup-2.5.3.exe" download>
+        <a class="btn btn-brand" href="https://github.com/AadritIND/syncbeat/releases/download/v2.6.0/syncBeat-Setup-2.6.0.exe" download>
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
           Download for Windows
         </a>
@@ -98,7 +98,7 @@
           <a href="terms.html">Terms</a>
           <a href="privacy.html">Privacy</a>
           <a href="https://github.com/AadritIND/syncbeat" target="_blank" rel="noopener">GitHub</a>
-          <span>v2.5.4</span>
+          <span>v2.6.0</span>
         </div>
       </div>
     </div>
@@ -106,7 +106,7 @@
     <div class="announce" role="region" aria-label="Latest update">
       <a class="announce-link" href="whats-new.html">
         <b>NEW</b>
-        <span>2.5.4: smaller Android launcher icon</span>
+        <span>2.6.0: Friends, DMs, groups and song sharing</span>
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" /></svg>
       </a>
     </div>
@@ -115,7 +115,7 @@
       <a class="brand" href="index.html#top" aria-label="syncBeat home">
         <img class="brand-mark" src="assets/logo-mark.svg" alt="" />
         <span class="brand-word">sync<em>beat</em></span>
-        <span class="brand-badge">2.5</span>
+        <span class="brand-badge">2.6</span>
       </a>
 
       <nav class="nav-links" aria-label="Sections">
@@ -159,6 +159,8 @@
             <p>
               No feed, no recommendations, no growth loop. Just the parts of listening together
               that are easy to get wrong, built to hold up with fifty people in the room.
+              Version 2.6.0 also adds optional Friends: add people by username, send a message,
+              share a song and listen in groups.
             </p>
             <div class="hero-actions">
               <a class="btn btn-brand" href="index.html#download">
@@ -394,7 +396,7 @@
 
           <div class="spec-panel" data-reveal>
             <div class="spec-panel-head">
-              <span>syncBeat 2.5.4 — the receipt</span>
+              <span>syncBeat 2.6.0 — the receipt</span>
               <span class="spec-pill">Windows · Mac · Android</span>
             </div>
             <dl class="spec-list">
@@ -409,10 +411,11 @@
               <div><dt>Reconnect</dt><dd>45 seconds</dd></div>
               <div><dt>Prepare barrier</dt><dd>8 seconds before a multi-listener start</dd></div>
               <div><dt>Audio</dt><dd>Streamed from YouTube, never through the relay</dd></div>
-              <div><dt>Account</dt><dd>None. Library is saved on your machine.</dd></div>
+              <div><dt>Friends</dt><dd>Optional. Add by username, chat, groups and song sharing</dd></div>
+              <div><dt>Account</dt><dd>None needed for rooms. Library stays on your machine.</dd></div>
               <div><dt>Price</dt><dd class="spec-free">Free</dd></div>
             </dl>
-            <span class="spec-stamp" aria-hidden="true">v2.5.4<br />APPROVED</span>
+            <span class="spec-stamp" aria-hidden="true">v2.6.0<br />APPROVED</span>
           </div>
         </div>
       </section>
@@ -529,9 +532,9 @@
             <h2>Ready to <em class="serif">press play?</em></h2>
             <p>Free for Windows 10/11, macOS 11+ and Android 8+. No account, no trial, no catch.</p>
           </div>
-          <a class="btn btn-brand btn-lg magnetic" href="https://github.com/AadritIND/syncbeat/releases/download/v2.5.3/syncBeat-Setup-2.5.3.exe" download>
+          <a class="btn btn-brand btn-lg magnetic" href="https://github.com/AadritIND/syncbeat/releases/download/v2.6.0/syncBeat-Setup-2.6.0.exe" download>
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
-            Download v2.5.3
+            Download v2.6.0
           </a>
         </div>
 
@@ -544,7 +547,7 @@
               <span class="brand-word">sync<em>beat</em></span>
             </a>
             <p>Listen together, on the same beat.</p>
-            <span class="foot-ver">v2.5.4 · Windows 2.5.3 · macOS 2.5.3 · Android 2.5.4</span>
+            <span class="foot-ver">v2.6.0 · Windows 2.6.0 · macOS 2.6.0 · Android 2.6.0</span>
           </div>
 
           <nav class="foot-cols" aria-label="Footer">
@@ -561,10 +564,10 @@
               <span>Download</span>
               <a href="index.html#download">Installer</a>
               <a href="/app/" target="_blank" rel="noopener">Web app</a>
-              <a href="https://github.com/AadritIND/syncbeat/releases/download/v2.5.3/syncBeat-2.5.3-portable.exe" download>Portable build</a>
-              <a href="https://github.com/AadritIND/syncbeat/releases/download/mac-v2.5.3/syncBeat-2.5.3-mac-universal.dmg" download>Mac DMG</a>
+              <a href="https://github.com/AadritIND/syncbeat/releases/download/v2.6.0/syncBeat-2.6.0-portable.exe" download>Portable build</a>
+              <a href="https://github.com/AadritIND/syncbeat/releases/download/mac-v2.6.0/syncBeat-2.6.0-mac-universal.dmg" download>Mac DMG</a>
               <a href="mac-install.html">Mac install guide</a>
-              <a href="https://github.com/AadritIND/syncbeat/releases/download/v2.5.4/syncbeat-android-2.5.4.apk" download>Android APK</a>
+              <a href="https://github.com/AadritIND/syncbeat/releases/download/v2.6.0/syncbeat-android-2.6.0.apk" download>Android APK</a>
               <a href="terms.html">Terms</a>
               <a href="privacy.html">Privacy</a>
             </div>

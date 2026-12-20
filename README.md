@@ -13,6 +13,7 @@ This repository holds five things:
 | `syncbeat/mobile/`  | The Android app: Capacitor shell + Media3 playback service        |
 | `syncbeat/webapp/`  | The web app build: desktop renderer + browser bridge              |
 | `syncbeat/backend/` | The hosted room relay: Cloudflare Workers + Durable Objects       |
+| `syncbeat/friends-backend/` | Optional Friends server: Node + Postgres, hosted on Render + Neon |
 | `webapp-worker/`    | Cloudflare Worker that relays YouTube search and audio for the web app |
 | `downloads-worker/` | Cloudflare Worker that accelerates installer downloads            |
 | `website/`          | The marketing and download site (static HTML/CSS/JS, no build)    |
@@ -25,13 +26,14 @@ deleted from the relay immediately and its code is released.
 
 - **App downloads:** https://syncbeatt.vercel.app/#download
 - **Web app (no install):** https://syncbeatt.vercel.app/app/
-- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.5.2/syncbeat-android-2.5.2.apk
+- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.6.0/syncbeat-android-2.6.0.apk
 - **GitHub:** https://github.com/AadritIND/syncbeat
 - **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
+- **Friends server:** https://syncbeat-friends.onrender.com
 - **Web relay:** https://syncbeat-web.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 
-Current builds: **Windows 2.5.2**, **Mac 2.5.2** and **Android 2.5.2**.
+Current builds: **Windows 2.6.0**, **Mac 2.6.0** and **Android 2.6.0**.
 Windows and Android update themselves from inside the app; the Mac build is a
 fresh DMG.
 
@@ -59,9 +61,9 @@ npm run icons           # regenerate assets/icon.ico from the source mark
 
 The artifacts are:
 
-- `syncBeat-Setup-2.5.2.exe` — NSIS installer, start menu entry, desktop
+- `syncBeat-Setup-2.6.0.exe` — NSIS installer, start menu entry, desktop
   shortcut, uninstaller.
-- `syncBeat-2.5.2-portable.exe` — a single executable, no installation.
+- `syncBeat-2.6.0-portable.exe` — a single executable, no installation.
 
 The desktop source lives in `electron/` (main process, preload bridge, room
 WebSocket client, YouTube resolution helpers, config) and `src/` (renderer:
@@ -102,7 +104,7 @@ their popup opens the download page instead.
 
 The feed address lives in `package.json` under `build.publish`. It can be
 overridden at runtime with `SYNCBEAT_UPDATE_URL` (handy for testing against a
-local server), and `SYNCBEAT_FAKE_UPDATE=2.5.2` shows the popup without
+local server), and `SYNCBEAT_FAKE_UPDATE=2.6.0` shows the popup without
 publishing anything.
 
 The download Worker serves `latest.yml` and rewrites its installer and blockmap
@@ -129,7 +131,7 @@ cd android && ./gradlew.bat assembleRelease
 
 The signed APK is written to
 `syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
-publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.5.2.apk`.
+publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.6.0.apk`.
 
 ### Android updates
 
@@ -170,8 +172,10 @@ node website/server.mjs   # http://127.0.0.1:4173/app/
 ```
 
 Every personal thing — favorites, playlists, history, listening stats, name,
-volume — is stored in `localStorage` on that device only. There is no account
-and nothing is uploaded. Search, suggestions and audio go through
+volume — is stored in `localStorage` on that device only. Rooms need no
+account. If you choose to use Friends, your Friends profile and messages go to
+the separate Friends server; everything else stays on the device. Search,
+suggestions and audio go through
 `webapp-worker/`, because a browser cannot call YouTube's InnerTube API directly
 and a stream URL is tied to the IP that resolved it. Rooms use the same public
 room relay as the desktop app. Offline downloads need the desktop or Android
@@ -193,6 +197,19 @@ The production endpoint is
 endpoint for every room. Full API reference, WebSocket message protocol and
 deployment notes are in
 [`syncbeat/backend/README.md`](syncbeat/backend/README.md).
+
+## Friends backend
+
+The optional Friends feature uses a separate Node server with WebSocket support,
+hosted on Render with a Neon Postgres database:
+
+- Production: `https://syncbeat-friends.onrender.com`
+- Source, API and local run: [`syncbeat/friends-backend/README.md`](syncbeat/friends-backend/README.md)
+
+Locally it uses Node's built-in SQLite, so no database setup is needed. Set
+`DATABASE_URL` to a Postgres connection string to use Postgres. The desktop app
+reads the URL from `DEFAULT_FRIENDS_SERVER` in `syncbeat/electron/config.js`;
+Android and the web app read `FRIENDS_SERVER` in their `native/shim.js` files.
 
 ## Download Worker
 

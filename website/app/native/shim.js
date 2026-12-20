@@ -13,7 +13,8 @@ import { API_BASE } from '../config.js';
  * device only.
  */
 
-const APP_VERSION = '2.5.3';
+const APP_VERSION = '2.6.0';
+const FRIENDS_SERVER = 'https://syncbeat-friends.onrender.com';
 
 // The bundled player prefixes every /api/stream/ URL with this base.
 window.SYNCBEAT_STREAM_BASE = API_BASE;
@@ -109,6 +110,7 @@ const api = {
     platform: 'web',
     origin: location.origin,
     defaultServer: DEFAULT_ROOM_SERVER,
+    friendsServer: FRIENDS_SERVER,
   }),
 
   window: {

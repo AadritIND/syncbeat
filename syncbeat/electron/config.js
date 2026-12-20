@@ -9,8 +9,8 @@
 
 const DEFAULT_ROOM_SERVER = 'https://syncbeat-rooms.aadritchandravanci23.workers.dev';
 
-// Separate friends backend (syncbeat/friends-backend). Local dev default;
-// replace with the deployed HTTPS URL before release.
-const DEFAULT_FRIENDS_SERVER = 'http://127.0.0.1:8788';
+// Separate friends backend (syncbeat/friends-backend), hosted on Render with
+// Neon Postgres. Local dev runs on http://127.0.0.1:8788.
+const DEFAULT_FRIENDS_SERVER = 'https://syncbeat-friends.onrender.com';
 
 module.exports = { DEFAULT_ROOM_SERVER, DEFAULT_FRIENDS_SERVER };

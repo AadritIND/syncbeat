@@ -10,7 +10,7 @@ import { cleanAvatar, cleanUsername } from './util.js';
  * playing and profile updates. The account token lives in the local store.
  */
 
-export const DEFAULT_FRIENDS_SERVER = 'http://127.0.0.1:8788';
+export const DEFAULT_FRIENDS_SERVER = 'https://syncbeat-friends.onrender.com';
 
 function normalizeServer(input) {
   const raw = String(input || '').trim();
