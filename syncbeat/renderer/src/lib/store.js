@@ -19,6 +19,7 @@ const DEFAULTS = {
   onboarded: false,
   skippedUpdate: '',
   listening: emptyListening(),
+  friendsAccount: null,
   savedAt: 0,
 };
 
@@ -41,6 +42,22 @@ function normalize(raw) {
   data.searches = Array.isArray(data.searches) ? data.searches : [];
   data.playlists = Array.isArray(data.playlists) ? data.playlists : [];
   data.listening = normalizeListening(data.listening);
+  if (
+    data.friendsAccount &&
+    typeof data.friendsAccount === 'object' &&
+    typeof data.friendsAccount.token === 'string' &&
+    data.friendsAccount.token &&
+    typeof data.friendsAccount.userId === 'string' &&
+    data.friendsAccount.userId
+  ) {
+    data.friendsAccount = {
+      userId: data.friendsAccount.userId,
+      token: data.friendsAccount.token,
+      username: cleanUsername(data.friendsAccount.username || ''),
+    };
+  } else {
+    data.friendsAccount = null;
+  }
   data.savedAt = Number(data.savedAt) || 0;
 
   if (![0.3, 0.5, 0.8, 1].includes(Number(data.volume))) {

@@ -55,7 +55,7 @@ html = html.replace(
 
 html = html.replace(
   "connect-src 'self' https:;",
-  "connect-src 'self' https: wss: ws:;"
+  "connect-src 'self' https: wss: ws: http://127.0.0.1:* ws://127.0.0.1:*;"
 );
 
 if (!html.includes('native/shim.js')) {

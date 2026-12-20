@@ -17,6 +17,7 @@ import LibraryPage from './pages/LibraryPage.jsx';
 import PlaylistsPage from './pages/PlaylistsPage.jsx';
 import LikedSongsPage from './pages/LikedSongsPage.jsx';
 import ListeningPage from './pages/ListeningPage.jsx';
+import FriendsPage from './pages/FriendsPage.jsx';
 import RoomPage from './pages/RoomPage.jsx';
 
 const PAGES = {
@@ -26,6 +27,7 @@ const PAGES = {
   playlists: PlaylistsPage,
   liked: LikedSongsPage,
   listening: ListeningPage,
+  friends: FriendsPage,
   room: RoomPage,
 };
 
@@ -36,6 +38,7 @@ const TITLES = {
   playlists: 'Playlists',
   liked: 'Liked Songs',
   listening: 'Listening Stats',
+  friends: 'Friends',
   room: 'Listening Rooms',
 };
 

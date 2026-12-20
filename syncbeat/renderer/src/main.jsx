@@ -8,6 +8,7 @@ import './styles/components.css';
 import './styles/pages.css';
 import './styles/responsive.css';
 import './styles/iteration2.css';
+import './styles/friends.css';
 
 const root = createRoot(document.getElementById('root'));
 

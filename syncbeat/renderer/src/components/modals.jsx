@@ -13,12 +13,15 @@ import {
   ListMusic,
   Lock,
   Music,
+  Play,
   Plus,
   RefreshCw,
+  Search,
   ShieldCheck,
   Trash2,
   Unlock,
   UserPlus,
+  UsersRound,
 } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 import { avatarFromFile, cleanAvatar, cleanCodeInput, cleanUsername, copyText, plural } from '../lib/util.js';
@@ -961,6 +964,345 @@ export function ConfirmModal({ title, message, confirmLabel = 'Confirm', danger 
           {confirmLabel}
         </button>
       </div>
+    </Modal>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Friends: share a song                                               */
+/* ------------------------------------------------------------------ */
+
+function ShareSongRow({ track, tag, onShare, busy }) {
+  return (
+    <div className="share-row">
+      <Cover track={track} size="sm" />
+      <div className="share-row-copy">
+        <b title={track.title}>{track.title || 'Untitled track'}</b>
+        <small>
+          {track.author || track.artist || 'YouTube'}
+          {tag ? ` · ${tag}` : ''}
+        </small>
+      </div>
+      <button
+        type="button"
+        className="btn btn-secondary btn-sm"
+        disabled={busy}
+        onClick={() => onShare(track)}
+        aria-label={`Share ${track.title || 'this track'}`}
+      >
+        {busy ? <Spinner size={13} /> : <Plus size={14} />} Share
+      </button>
+    </div>
+  );
+}
+
+export function ShareSongModal({ scope, targetId, label, onClose }) {
+  const app = useApp();
+  const friends = app.friends;
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [busyId, setBusyId] = useState('');
+  const [error, setError] = useState('');
+  const seqRef = useRef(0);
+  const timerRef = useRef(null);
+
+  useEffect(
+    () => () => {
+      clearTimeout(timerRef.current);
+      seqRef.current += 1;
+    },
+    []
+  );
+
+  async function runSearch(raw) {
+    const clean = String(raw || '').trim();
+    if (clean.length < 2) return;
+    clearTimeout(timerRef.current);
+    const token = ++seqRef.current;
+    setLoading(true);
+    setError('');
+    setResults(null);
+    let response;
+    try {
+      response = await app.api.search(clean);
+    } catch (searchError) {
+      response = { ok: false, error: String(searchError?.message || 'Search failed') };
+    }
+    if (token !== seqRef.current) return;
+    setLoading(false);
+    if (!response?.ok) {
+      setError('Check your connection and try again.');
+      return;
+    }
+    setResults(Array.isArray(response.results) ? response.results : []);
+  }
+
+  const onChange = (value) => {
+    setQuery(value);
+    setError('');
+    clearTimeout(timerRef.current);
+    if (value.trim().length < 2) {
+      seqRef.current += 1;
+      setLoading(false);
+      setResults(null);
+      return;
+    }
+    timerRef.current = setTimeout(() => runSearch(value), 300);
+  };
+
+  const quick = [];
+  const seen = new Set();
+  const addQuick = (track, tag) => {
+    if (!track?.id || seen.has(track.id)) return;
+    seen.add(track.id);
+    quick.push({ track, tag });
+  };
+  addQuick(app.player.track, 'Now playing');
+  (app.soloQueue || []).slice(0, 6).forEach((track) => addQuick(track, 'In queue'));
+  (app.storeData.favorites || []).slice(0, 6).forEach((track) => addQuick(track, 'Liked'));
+  (app.storeData.history || []).slice(0, 6).forEach((track) => addQuick(track, 'Recent'));
+
+  const share = async (track) => {
+    if (busyId || !track?.id) return;
+    setBusyId(track.id);
+    const ok = await friends.shareTrack(track, { type: scope, id: targetId });
+    setBusyId('');
+    if (ok) {
+      app.toast(`Shared with ${label || 'chat'}`);
+      onClose();
+    }
+  };
+
+  return (
+    <Modal
+      title={
+        <>
+          Share a <em>song</em>
+        </>
+      }
+      subtitle={label ? `Send a track to ${label}. They can play it right from the chat.` : 'Send a track to this chat.'}
+      onClose={onClose}
+      wide
+    >
+      <div className="share-search">
+        <Search size={15} strokeWidth={1.9} aria-hidden="true" />
+        <input
+          id="share-song-search"
+          value={query}
+          placeholder="Search a song or artist…"
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              runSearch(query);
+            }
+          }}
+          autoComplete="off"
+          spellCheck="false"
+          aria-label="Search songs to share"
+          autoFocus
+        />
+        {loading ? <Spinner size={15} /> : null}
+      </div>
+
+      {query.trim().length >= 2 ? (
+        <>
+          <h4 className="share-section-title">Search results</h4>
+          <div className="share-list">
+            {loading ? (
+              <div className="share-hint">Searching…</div>
+            ) : error ? (
+              <div className="share-hint is-error">{error}</div>
+            ) : results ? (
+              results.length ? (
+                results.slice(0, 10).map((track) => (
+                  <ShareSongRow
+                    key={track.id}
+                    track={track}
+                    onShare={share}
+                    busy={busyId === track.id}
+                  />
+                ))
+              ) : (
+                <div className="share-hint">No matches. Try another spelling.</div>
+              )
+            ) : null}
+          </div>
+        </>
+      ) : null}
+
+      <h4 className="share-section-title">From this device</h4>
+      <div className="share-list">
+        {quick.length ? (
+          quick.slice(0, 12).map((item) => (
+            <ShareSongRow
+              key={`${item.tag}-${item.track.id}`}
+              track={item.track}
+              tag={item.tag}
+              onShare={share}
+              busy={busyId === item.track.id}
+            />
+          ))
+        ) : (
+          <div className="share-hint">Play, like or queue a song, or search above to share one.</div>
+        )}
+      </div>
+
+      <div className="modal-actions">
+        <button type="button" className="btn btn-ghost" onClick={onClose}>
+          Close
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Friends: create or manage a group                                   */
+/* ------------------------------------------------------------------ */
+
+export function GroupModal({ group = null, onClose }) {
+  const app = useApp();
+  const friends = app.friends;
+  const isManage = Boolean(group);
+  const [name, setName] = useState(group?.name || '');
+  const [selected, setSelected] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const existingIds = new Set((group?.members || []).map((member) => member.id));
+  const candidates = isManage
+    ? friends.friends.filter((friend) => !existingIds.has(friend.id))
+    : friends.friends;
+
+  const toggle = (id) => {
+    setSelected((previous) =>
+      previous.includes(id) ? previous.filter((value) => value !== id) : [...previous, id]
+    );
+    setError('');
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    const cleanName = name.trim();
+    if (!cleanName) {
+      setError('Give the group a name.');
+      return;
+    }
+    if (!isManage && !selected.length) {
+      setError('Pick at least one friend for the group.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      if (isManage) {
+        const patch = {};
+        if (cleanName !== group.name) patch.name = cleanName;
+        if (selected.length) patch.addIds = selected;
+        if (!Object.keys(patch).length) {
+          onClose();
+          return;
+        }
+        await friends.updateGroup(group.id, patch);
+        app.toast(selected.length ? 'Friends added to group' : 'Group renamed');
+      } else {
+        await friends.createGroup(cleanName, selected);
+        app.toast('Group created');
+      }
+      onClose();
+    } catch (groupError) {
+      setError(String(groupError?.message || 'Could not save the group.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal
+      title={
+        isManage ? (
+          <>
+            Manage <em>group</em>
+          </>
+        ) : (
+          <>
+            New <em>group</em>
+          </>
+        )
+      }
+      subtitle={
+        isManage
+          ? 'Rename the group or add more friends. Only the owner can change it.'
+          : 'Name the group and pick friends. Everyone can talk and share songs in it.'
+      }
+      onClose={onClose}
+      wide
+    >
+      <form className="form" onSubmit={submit}>
+        <div className="field">
+          <label htmlFor="group-name">Group name</label>
+          <input
+            className="input"
+            id="group-name"
+            maxLength={40}
+            placeholder="Late night crew"
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              setError('');
+            }}
+            autoComplete="off"
+            autoFocus
+          />
+        </div>
+
+        <div className="field">
+          <label>{isManage ? 'Add friends' : 'Pick friends'}</label>
+          {candidates.length ? (
+            <div className="group-friend-list">
+              {candidates.map((friend) => {
+                const picked = selected.includes(friend.id);
+                return (
+                  <button
+                    type="button"
+                    key={friend.id}
+                    className={`group-friend-row ${picked ? 'is-selected' : ''}`.trim()}
+                    onClick={() => toggle(friend.id)}
+                    aria-pressed={picked}
+                  >
+                    <UserAvatar name={friend.name} username={friend.username} avatar={friend.avatar} size="sm" />
+                    <span className="friend-request-copy">
+                      <b>{friend.name}</b>
+                      <small>@{friend.username}</small>
+                    </span>
+                    <span className="group-friend-check">{picked ? <Check size={13} /> : null}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="field-hint">
+              {isManage
+                ? 'All your friends are already in this group.'
+                : 'Add some friends first, then come back to create a group.'}
+            </p>
+          )}
+        </div>
+
+        {error ? <p className="form-error">{error}</p> : null}
+
+        <div className="modal-actions">
+          <button type="button" className="btn btn-ghost" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn btn-primary" type="submit" id="group-submit" disabled={busy}>
+            {busy ? <Spinner size={15} /> : <UsersRound size={15} />}
+            {isManage ? 'Save group' : 'Create group'}
+          </button>
+        </div>
+      </form>
     </Modal>
   );
 }

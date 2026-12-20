@@ -3,6 +3,7 @@ import { useApp } from '../lib/AppContext.jsx';
 import {
   ConfirmModal,
   CreateRoomModal,
+  GroupModal,
   InviteModal,
   JoinRoomModal,
   NameModal,
@@ -11,6 +12,7 @@ import {
   PlaylistPickerModal,
   RenamePlaylistModal,
   SettingsModal,
+  ShareSongModal,
 } from './modals.jsx';
 
 export default function ModalHost() {
@@ -66,6 +68,20 @@ export default function ModalHost() {
             onClose={onClose}
           />
         );
+      case 'share-song':
+        return (
+          <ShareSongModal
+            key={modal.id}
+            scope={modal.props?.scope}
+            targetId={modal.props?.targetId}
+            label={modal.props?.label}
+            onClose={onClose}
+          />
+        );
+      case 'create-group':
+        return <GroupModal key={modal.id} onClose={onClose} />;
+      case 'manage-group':
+        return <GroupModal key={modal.id} group={modal.props?.group} onClose={onClose} />;
       default:
         return null;
     }

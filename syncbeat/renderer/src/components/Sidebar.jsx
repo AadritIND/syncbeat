@@ -10,6 +10,7 @@ import {
   Plus,
   Search,
   Users,
+  UsersRound,
 } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 import { plural } from '../lib/util.js';
@@ -34,7 +35,10 @@ const GROUPS = [
   },
   {
     label: 'Social',
-    items: [{ id: 'room', label: 'Listening Rooms', icon: Users, live: true }],
+    items: [
+      { id: 'friends', label: 'Friends', icon: UsersRound, badge: true },
+      { id: 'room', label: 'Listening Rooms', icon: Users, live: true },
+    ],
   },
 ];
 
@@ -43,6 +47,7 @@ export default function Sidebar({ mobileOpen = false, onNavigate }) {
   const collapsed = mobileOpen ? false : app.sidebarCollapsed;
   const room = app.room;
   const memberCount = room ? room.members.filter((member) => member.connected).length : 0;
+  const friendBadge = (app.friends?.pendingCount || 0) + (app.friends?.unreadTotal || 0);
 
   return (
     <aside
@@ -108,6 +113,11 @@ export default function Sidebar({ mobileOpen = false, onNavigate }) {
                           </AnimatePresence>
                         ) : null}
                         {!collapsed && item.kbd ? <kbd className="nav-kbd">Ctrl K</kbd> : null}
+                        {item.badge && friendBadge > 0 ? (
+                          <span className="nav-badge" aria-label={`${friendBadge} friend updates`}>
+                            {friendBadge > 99 ? '99+' : friendBadge}
+                          </span>
+                        ) : null}
                         {item.live && room ? <span className="nav-live-dot" aria-label="In a room" /> : null}
                       </button>
                     </Tooltip>

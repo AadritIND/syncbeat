@@ -21,7 +21,7 @@ const youtube = require('./youtube');
 const { createOffline } = require('./offline');
 const updater = require('./updater');
 const { RoomClient } = require('./roomClient');
-const { DEFAULT_ROOM_SERVER } = require('./config');
+const { DEFAULT_ROOM_SERVER, DEFAULT_FRIENDS_SERVER } = require('./config');
 
 const IS_DEV = !app.isPackaged;
 const IS_MAC = process.platform === 'darwin';
@@ -756,6 +756,7 @@ function registerIpc() {
     electron: process.versions.electron,
     origin: appOrigin,
     defaultServer: DEFAULT_ROOM_SERVER,
+    friendsServer: DEFAULT_FRIENDS_SERVER,
   }));
 
   ipcMain.handle('search:query', async (_event, query) => {

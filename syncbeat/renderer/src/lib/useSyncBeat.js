@@ -4,6 +4,7 @@ import { Player } from './player.js';
 import { attachListeningTracker } from './listening.js';
 import { usePlayerSnapshot, useStoreData } from './hooks.js';
 import { clamp, cleanAvatar, cleanUsername, parseJoinTarget } from './util.js';
+import { useFriends } from './friends.js';
 
 export const api = window.syncbeat;
 export const player = new Player();
@@ -102,6 +103,17 @@ export function useSyncBeat() {
   const navigate = useCallback((view, options = {}) => {
     setNav((previous) => ({ view, options, key: previous.key + 1 }));
   }, []);
+
+  const friends = useFriends({
+    api,
+    appInfo,
+    store,
+    storeData,
+    storeVersion,
+    player,
+    playerState,
+    toast,
+  });
 
   /* ------------------------------------------------------------------ */
   /* Room clock + playback sync                                          */
@@ -809,6 +821,7 @@ export function useSyncBeat() {
     if (roomRef.current?.room) {
       Promise.resolve(api.room.updateProfile?.(next)).catch(() => {});
     }
+    Promise.resolve(friends.updateProfile?.(next)).catch(() => {});
     closeModalsOfType('settings');
     toast('Settings saved');
   }
@@ -1099,6 +1112,7 @@ export function useSyncBeat() {
       api,
       store,
       player,
+      friends,
       storeData,
       storeVersion,
       playerState,
@@ -1177,6 +1191,7 @@ export function useSyncBeat() {
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
+      friends,
       storeData,
       storeVersion,
       playerState,

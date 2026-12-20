@@ -1,0 +1,19 @@
+{
+  "name": "syncbeat-friends-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "syncBeat friends backend: profiles, presence, chat, groups, now playing and listening stats",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node src/index.js",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.1",
+    "ws": "^8.18.0"
+  }
+}

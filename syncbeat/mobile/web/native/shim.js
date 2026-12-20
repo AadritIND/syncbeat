@@ -3,6 +3,7 @@ import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 import { createAndroidUpdater } from './updater.js';
 
 const APP_VERSION = '2.5.4';
+const FRIENDS_SERVER = 'http://127.0.0.1:8788';
 
 let roomUpdateHandler = null;
 let roomStatusHandler = null;
@@ -128,6 +129,7 @@ const api = {
     platform: 'android',
     origin: location.origin,
     defaultServer: DEFAULT_ROOM_SERVER,
+    friendsServer: FRIENDS_SERVER,
   }),
 
   window: {
