@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
+  Camera,
   Check,
   Copy,
   Eye,
@@ -20,12 +21,12 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
-import { cleanCodeInput, copyText, plural } from '../lib/util.js';
+import { avatarFromFile, cleanAvatar, cleanCodeInput, cleanUsername, copyText, plural } from '../lib/util.js';
 import Modal from './Modal.jsx';
 import BrandMark from './BrandMark.jsx';
 import Cover from './Cover.jsx';
 import RoomCodeInput from './RoomCodeInput.jsx';
-import { EmptyState, IconButton, Spinner } from './ui.jsx';
+import { EmptyState, IconButton, Spinner, UserAvatar } from './ui.jsx';
 
 /* ------------------------------------------------------------------ */
 /* Create room                                                         */
@@ -125,9 +126,13 @@ export function CreateRoomModal({ onClose }) {
                   <p className="field-hint">This is how listeners see you in the room.</p>
                 </div>
                 <div className="room-setup-preview">
-                  <span className="room-setup-avatar" aria-hidden="true">
-                    {(cleanName[0] || 'L').toUpperCase()}
-                  </span>
+                  <UserAvatar
+                    className="room-setup-avatar"
+                    name={cleanName}
+                    username={app.storeData.username}
+                    avatar={app.storeData.avatar}
+                    aria-hidden="true"
+                  />
                   <div>
                     <b>{cleanName}</b>
                     <small>Host · ready to start a room</small>
@@ -298,12 +303,87 @@ export function JoinRoomModal({ onClose, prefill = '' }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Profile picture picker                                              */
+/* ------------------------------------------------------------------ */
+
+function ProfilePhotoPicker({ name, username, avatar, onChange }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const clean = cleanUsername(username);
+
+  const choose = async (event) => {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    setError('');
+    try {
+      const dataUrl = await avatarFromFile(file);
+      onChange(dataUrl);
+    } catch (pictureError) {
+      setError(String(pictureError?.message || 'Could not use that picture.'));
+    } finally {
+      input.value = '';
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="profile-photo-row">
+      <UserAvatar
+        className="profile-photo-avatar"
+        name={name}
+        username={username}
+        avatar={avatar}
+        size="xl"
+      />
+      <div className="profile-photo-copy">
+        <b>{String(name || '').trim() || 'Listener'}</b>
+        <span>{clean ? `@${clean}` : 'Add a username below'}</span>
+        <div className="profile-photo-actions">
+          <label className={`btn btn-secondary btn-sm profile-photo-btn ${busy ? 'is-busy' : ''}`.trim()}>
+            {busy ? <Spinner size={14} /> : <Camera size={14} />}
+            {avatar ? 'Change picture' : 'Add picture'}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={choose}
+              disabled={busy}
+              aria-label="Choose profile picture"
+            />
+          </label>
+          {avatar ? (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                onChange('');
+                setError('');
+              }}
+            >
+              <Trash2 size={14} /> Remove
+            </button>
+          ) : null}
+        </div>
+        {error ? (
+          <p className="form-error">{error}</p>
+        ) : (
+          <p className="field-hint">JPG, PNG, WebP or GIF. Cropped to a circle and kept on this device.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Name                                                                */
 /* ------------------------------------------------------------------ */
 
 export function NameModal({ title = 'What should we call you?', onClose }) {
   const app = useApp();
   const [name, setName] = useState(app.storeData.name || '');
+  const [username, setUsername] = useState(app.storeData.username || '');
+  const [avatar, setAvatar] = useState(app.storeData.avatar || '');
   const [error, setError] = useState('');
   const inputRef = useRef(null);
 
@@ -323,29 +403,54 @@ export function NameModal({ title = 'What should we call you?', onClose }) {
       inputRef.current?.focus();
       return;
     }
-    app.store.set({ name: clean });
+    app.store.set({ name: clean, username: cleanUsername(username), avatar: cleanAvatar(avatar) });
     app.resolveName(clean);
   };
 
   return (
-    <Modal title={title} subtitle="This is the name everyone sees when you join a room." onClose={onClose}>
-      <form className="form" onSubmit={submit}>
-        <div className="field">
-          <label htmlFor="name-input">Display name</label>
-          <input
-            className="input"
-            id="name-input"
-            ref={inputRef}
-            maxLength={24}
-            placeholder="e.g. Aarav"
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-              setError('');
-            }}
-            autoComplete="off"
-          />
-          {error ? <p className="form-error">{error}</p> : null}
+    <Modal
+      title={title}
+      subtitle="Your name, username and picture show in rooms."
+      onClose={onClose}
+      wide
+    >
+      <form className="form profile-form" onSubmit={submit}>
+        <ProfilePhotoPicker name={name} username={username} avatar={avatar} onChange={setAvatar} />
+        <div className="profile-fields">
+          <div className="field">
+            <label htmlFor="name-input">Display name</label>
+            <input
+              className="input"
+              id="name-input"
+              ref={inputRef}
+              maxLength={24}
+              placeholder="e.g. Aarav"
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                setError('');
+              }}
+              autoComplete="off"
+            />
+            {error ? <p className="form-error">{error}</p> : null}
+          </div>
+          <div className="field">
+            <label htmlFor="name-username">Username</label>
+            <div className="input-prefix">
+              <span aria-hidden="true">@</span>
+              <input
+                className="input"
+                id="name-username"
+                maxLength={24}
+                placeholder="yourname"
+                value={username}
+                onChange={(event) => setUsername(cleanUsername(event.target.value))}
+                autoComplete="off"
+                spellCheck="false"
+              />
+            </div>
+            <p className="field-hint">Letters, numbers, dots, dashes and underscores. Optional.</p>
+          </div>
         </div>
         <div className="modal-actions">
           <button className="btn btn-primary" type="submit">
@@ -522,12 +627,14 @@ export function InviteModal({ room, onClose }) {
 export function SettingsModal({ onClose }) {
   const app = useApp();
   const [name, setName] = useState(app.storeData.name || '');
+  const [username, setUsername] = useState(app.storeData.username || '');
+  const [avatar, setAvatar] = useState(app.storeData.avatar || '');
   const [checking, setChecking] = useState(false);
   const version = app.appInfo?.version || '2.0.0';
 
   const save = (event) => {
     event.preventDefault();
-    app.saveSettings({ name });
+    app.saveSettings({ name, username, avatar });
   };
 
   const checkUpdates = async () => {
@@ -555,20 +662,45 @@ export function SettingsModal({ onClose }) {
   };
 
   return (
-    <Modal title="Preferences" subtitle="The details, kept on this device." onClose={onClose} wide>
-      <form className="form" onSubmit={save}>
-        <div className="field">
-          <label htmlFor="set-name">Display name</label>
-          <input
-            className="input"
-            id="set-name"
-            maxLength={24}
-            value={name}
-            placeholder="Listener"
-            onChange={(event) => setName(event.target.value)}
-            autoComplete="off"
-          />
-          <p className="field-hint">This is what friends see when you join a room.</p>
+    <Modal
+      title="Profile & preferences"
+      subtitle="Your profile and details stay on this device."
+      onClose={onClose}
+      wide
+    >
+      <form className="form profile-form" onSubmit={save}>
+        <ProfilePhotoPicker name={name} username={username} avatar={avatar} onChange={setAvatar} />
+        <div className="profile-fields">
+          <div className="field">
+            <label htmlFor="set-name">Name</label>
+            <input
+              className="input"
+              id="set-name"
+              maxLength={24}
+              value={name}
+              placeholder="Listener"
+              onChange={(event) => setName(event.target.value)}
+              autoComplete="off"
+            />
+            <p className="field-hint">This is what friends see when you join a room.</p>
+          </div>
+          <div className="field">
+            <label htmlFor="set-username">Username</label>
+            <div className="input-prefix">
+              <span aria-hidden="true">@</span>
+              <input
+                className="input"
+                id="set-username"
+                maxLength={24}
+                value={username}
+                placeholder="yourname"
+                onChange={(event) => setUsername(cleanUsername(event.target.value))}
+                autoComplete="off"
+                spellCheck="false"
+              />
+            </div>
+            <p className="field-hint">Your handle in rooms. Letters, numbers, dots, dashes and underscores.</p>
+          </div>
         </div>
 
         <div className="field">

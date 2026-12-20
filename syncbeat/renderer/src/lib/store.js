@@ -1,9 +1,12 @@
 import { emptyListening, normalizeListening, recordListening as applyListening } from './listening.js';
+import { cleanAvatar, cleanUsername } from './util.js';
 
 const KEY = 'syncbeat:v2';
 
 const DEFAULTS = {
   name: '',
+  username: '',
+  avatar: '',
   accent: 'ember',
   volume: 0.8,
   muted: false,
@@ -30,6 +33,8 @@ function normalize(raw) {
   }
 
   data.name = typeof data.name === 'string' ? data.name.slice(0, 24) : '';
+  data.username = cleanUsername(data.username);
+  data.avatar = cleanAvatar(data.avatar);
   data.accent = ['ember', 'cobalt', 'moss'].includes(data.accent) ? data.accent : 'ember';
   data.favorites = Array.isArray(data.favorites) ? data.favorites : [];
   data.history = Array.isArray(data.history) ? data.history : [];

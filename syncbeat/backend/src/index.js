@@ -20,8 +20,10 @@ const MEMBER_GRACE_MS = 45 * 1000;
 const EMPTY_ROOM_GRACE_MS = 15 * 60 * 1000;
 const PREPARE_TIMEOUT_MS = 8 * 1000;
 const MAX_MESSAGE_BYTES = 64 * 1024;
+const MAX_AVATAR_CHARS = 40000;
+const AVATAR_DATA_URL = /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const ROOM_VERSION = '2.1.4';
+const ROOM_VERSION = '2.2.0';
 
 const HOST_ONLY_ACTIONS = new Set([
   'play_track',
@@ -74,6 +76,19 @@ function cleanCode(value) {
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
     .slice(0, 8);
+}
+
+function cleanUsername(value) {
+  return cleanText(value, 24)
+    .replace(/^@+/, '')
+    .replace(/[^a-zA-Z0-9._-]/g, '')
+    .slice(0, 24);
+}
+
+function cleanAvatar(value) {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!raw || raw.length > MAX_AVATAR_CHARS || !AVATAR_DATA_URL.test(raw)) return '';
+  return raw;
 }
 
 function isValidClientId(value) {
@@ -240,16 +255,30 @@ export class Room {
           clientId,
           publicId: attachment.publicId || (await publicIdFor(clientId)),
           name: attachment.name || 'Listener',
+          username: cleanUsername(attachment.username),
+          avatar: cleanAvatar(attachment.avatar),
           connected: true,
           disconnectedAt: null,
         };
         this.room.members.push(member);
         changed = true;
-      } else if (!member.connected || member.name !== attachment.name) {
-        member.connected = true;
-        member.disconnectedAt = null;
-        member.name = attachment.name || member.name;
-        changed = true;
+      } else {
+        const nextName = attachment.name || member.name;
+        const nextUsername = cleanUsername(attachment.username);
+        const nextAvatar = cleanAvatar(attachment.avatar);
+        if (
+          !member.connected ||
+          member.name !== nextName ||
+          (member.username || '') !== nextUsername ||
+          (member.avatar || '') !== nextAvatar
+        ) {
+          member.connected = true;
+          member.disconnectedAt = null;
+          member.name = nextName;
+          member.username = nextUsername;
+          member.avatar = nextAvatar;
+          changed = true;
+        }
       }
     }
     if (changed) {
@@ -320,6 +349,8 @@ export class Room {
       members: room.members.map((member) => ({
         clientId: member.publicId,
         name: member.name,
+        username: member.username || '',
+        avatar: member.avatar || '',
         connected: Boolean(member.connected),
         isHost: member.clientId === room.hostClientId,
       })),
@@ -514,6 +545,8 @@ export class Room {
     server.serializeAttachment({
       clientId: null,
       name: null,
+      username: null,
+      avatar: null,
       publicId: null,
       msgWindowStart: Date.now(),
       msgCount: 0,
@@ -642,6 +675,19 @@ export class Room {
     }
 
     switch (msg.type) {
+      case 'update_profile': {
+        member.name = cleanText(msg.name, 24) || member.name || 'Listener';
+        member.username = cleanUsername(msg.username);
+        member.avatar = cleanAvatar(msg.avatar);
+        ws.serializeAttachment({
+          ...attachment,
+          name: member.name,
+          username: member.username,
+          avatar: member.avatar,
+        });
+        await this.afterChange();
+        return;
+      }
       case 'set_host_only': {
         if (!isHost) return;
         this.room.hostOnlyControls = Boolean(msg.enabled);
@@ -809,6 +855,10 @@ export class Room {
     }
 
     const name = cleanText(msg.name, 24) || 'Listener';
+    const hasUsername = Object.prototype.hasOwnProperty.call(msg, 'username');
+    const hasAvatar = Object.prototype.hasOwnProperty.call(msg, 'avatar');
+    const username = hasUsername ? cleanUsername(msg.username) : null;
+    const avatar = hasAvatar ? cleanAvatar(msg.avatar) : null;
     const existing = this.findMember(clientId);
     let member = existing;
     let notice = null;
@@ -837,6 +887,8 @@ export class Room {
         clientId,
         publicId: await publicIdFor(clientId),
         name,
+        username: username || '',
+        avatar: avatar || '',
         connected: true,
         disconnectedAt: null,
       };
@@ -844,6 +896,8 @@ export class Room {
       notice = `${name} joined the room`;
     } else {
       member.name = name;
+      if (hasUsername) member.username = username || '';
+      if (hasAvatar) member.avatar = avatar || '';
       member.connected = true;
       member.disconnectedAt = null;
       if (!member.publicId) member.publicId = await publicIdFor(clientId);
@@ -864,6 +918,8 @@ export class Room {
       ...attachment,
       clientId,
       name,
+      username: member.username || '',
+      avatar: member.avatar || '',
       publicId: member.publicId,
     });
 
@@ -890,7 +946,14 @@ export class Room {
     const attachment = readAttachment(ws);
     if (!this.room || !attachment.clientId) return;
     const member = this.findMember(attachment.clientId);
-    ws.serializeAttachment({ ...attachment, clientId: null, name: null, publicId: null });
+    ws.serializeAttachment({
+      ...attachment,
+      clientId: null,
+      name: null,
+      username: null,
+      avatar: null,
+      publicId: null,
+    });
     if (!member) return;
     const name = member.name || 'Someone';
     this.removeMember(member.clientId);

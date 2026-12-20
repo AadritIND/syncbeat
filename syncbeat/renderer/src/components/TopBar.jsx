@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Copy, Menu, Minus, Search, Square, X } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
-import { initials, avatarColor } from '../lib/util.js';
+import { cleanUsername } from '../lib/util.js';
 import BrandMark from './BrandMark.jsx';
+import { UserAvatar } from './ui.jsx';
 
 export default function TopBar({ onMenu }) {
   const app = useApp();
@@ -15,6 +16,8 @@ export default function TopBar({ onMenu }) {
   }, [api]);
 
   const displayName = String(storeData.name || '').trim() || 'Listener';
+  const username = cleanUsername(storeData.username);
+  const profileSub = username ? `@${username}` : room ? 'In a listening room' : 'This device';
 
   const submit = (event) => {
     event?.preventDefault?.();
@@ -82,12 +85,10 @@ export default function TopBar({ onMenu }) {
         onClick={() => app.openModal('settings')}
         title="Profile and settings"
       >
-        <span className="avatar" style={{ background: avatarColor(displayName) }}>
-          {initials(displayName)}
-        </span>
+        <UserAvatar name={displayName} username={username} avatar={storeData.avatar} />
         <span className="profile-copy">
           <span className="profile-name">{displayName}</span>
-          <span className="profile-sub">{room ? 'In a listening room' : 'This device'}</span>
+          <span className="profile-sub">{profileSub}</span>
         </span>
       </button>
 

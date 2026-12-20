@@ -42,6 +42,62 @@ export function avatarColor(seed) {
   return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 }
 
+export const MAX_AVATAR_CHARS = 40000;
+const AVATAR_DATA_URL = /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+export function cleanUsername(value) {
+  return String(value || '')
+    .trim()
+    .replace(/^@+/, '')
+    .replace(/[^a-zA-Z0-9._-]/g, '')
+    .slice(0, 24);
+}
+
+export function cleanAvatar(value) {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!raw || raw.length > MAX_AVATAR_CHARS || !AVATAR_DATA_URL.test(raw)) return '';
+  return raw;
+}
+
+export async function avatarFromFile(file) {
+  if (!file || !String(file.type || '').startsWith('image/')) {
+    throw new Error('Pick an image file.');
+  }
+  if (Number(file.size) > 12 * 1024 * 1024) {
+    throw new Error('That picture is too large. Pick one under 12 MB.');
+  }
+  const url = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Could not read that picture. Try another one.'));
+    reader.readAsDataURL(file);
+  });
+  const image = await new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Could not read that picture. Try another one.'));
+    img.src = url;
+  });
+  const size = 192;
+  const sourceSize = Math.min(image.naturalWidth || image.width, image.naturalHeight || image.height);
+  if (!sourceSize) throw new Error('Could not read that picture. Try another one.');
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Could not prepare that picture.');
+  ctx.fillStyle = '#f5f4ef';
+  ctx.fillRect(0, 0, size, size);
+  const sx = ((image.naturalWidth || image.width) - sourceSize) / 2;
+  const sy = ((image.naturalHeight || image.height) - sourceSize) / 2;
+  ctx.drawImage(image, sx, sy, sourceSize, sourceSize, 0, 0, size, size);
+  for (const quality of [0.8, 0.68, 0.55]) {
+    const dataUrl = canvas.toDataURL('image/jpeg', quality);
+    if (dataUrl.length <= MAX_AVATAR_CHARS) return dataUrl;
+  }
+  throw new Error('That picture is too detailed. Pick a simpler one.');
+}
+
 export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }

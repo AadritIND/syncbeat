@@ -3,7 +3,7 @@ import { store } from './store.js';
 import { Player } from './player.js';
 import { attachListeningTracker } from './listening.js';
 import { usePlayerSnapshot, useStoreData } from './hooks.js';
-import { clamp, parseJoinTarget } from './util.js';
+import { clamp, cleanAvatar, cleanUsername, parseJoinTarget } from './util.js';
 
 export const api = window.syncbeat;
 export const player = new Player();
@@ -701,6 +701,8 @@ export function useSyncBeat() {
     try {
       const result = await api.room.create({
         name,
+        username: cleanUsername(store.data.username),
+        avatar: cleanAvatar(store.data.avatar),
         pin,
       });
       if (!result?.ok) setPendingJoin(null);
@@ -724,6 +726,8 @@ export function useSyncBeat() {
       const result = await api.room.join({
         code: target.code,
         name,
+        username: cleanUsername(store.data.username),
+        avatar: cleanAvatar(store.data.avatar),
         pin,
       });
       if (!result?.ok) setPendingJoin(null);
@@ -794,9 +798,17 @@ export function useSyncBeat() {
     openModal('invite', { room });
   }
 
-  function saveSettings({ name }) {
-    const cleanName = String(name || '').trim() || 'Listener';
-    store.set({ name: cleanName });
+  function saveSettings({ name, username, avatar }) {
+    const cleanName = String(name || '').trim().slice(0, 24) || 'Listener';
+    const next = {
+      name: cleanName,
+      username: cleanUsername(username),
+      avatar: cleanAvatar(avatar),
+    };
+    store.set(next);
+    if (roomRef.current?.room) {
+      Promise.resolve(api.room.updateProfile?.(next)).catch(() => {});
+    }
     closeModalsOfType('settings');
     toast('Settings saved');
   }

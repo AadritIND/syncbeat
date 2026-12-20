@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import { Music } from 'lucide-react';
+import { avatarColor, cleanAvatar, initials } from '../lib/util.js';
 
 export function Tooltip({ label, side = 'top', children, className = '' }) {
   if (!label) return children;
@@ -36,6 +37,20 @@ export const IconButton = forwardRef(function IconButton(
     </button>
   );
 });
+
+export function UserAvatar({ name, username, avatar, size = 'md', className = '', ...rest }) {
+  const src = cleanAvatar(avatar);
+  const label = String(name || username || '').trim() || 'Listener';
+  return (
+    <span
+      className={`avatar avatar-${size} ${src ? 'has-avatar' : ''} ${className}`.trim()}
+      style={src ? undefined : { background: avatarColor(label) }}
+      {...rest}
+    >
+      {src ? <img src={src} alt="" draggable="false" /> : initials(label)}
+    </span>
+  );
+}
 
 export function Spinner({ size = 16, className = '' }) {
   return (

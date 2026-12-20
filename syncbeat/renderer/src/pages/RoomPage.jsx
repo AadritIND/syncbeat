@@ -55,7 +55,7 @@ import SwipeRow from '../components/SwipeRow.jsx';
 import TiltCard from '../components/TiltCard.jsx';
 import VolumeControl from '../components/VolumeControl.jsx';
 import Magnet from '../components/reactbits/Magnet.jsx';
-import { Badge, EmptyState, IconButton, SkeletonRows, Spinner } from '../components/ui.jsx';
+import { Badge, EmptyState, IconButton, SkeletonRows, Spinner, UserAvatar } from '../components/ui.jsx';
 
 /* ------------------------------------------------------------------ */
 /* Room lobby                                                          */
@@ -473,9 +473,7 @@ function PeoplePanel({ room, selfId, onInvite }) {
               exit={{ opacity: 0, x: 8 }}
               transition={{ duration: 0.2 }}
             >
-              <span className="avatar" style={{ background: avatarColor(member.name || 'Listener') }}>
-                {initials(member.name || 'Listener')}
-              </span>
+              <UserAvatar name={member.name} username={member.username} avatar={member.avatar} />
               <div className="room-person-copy">
                 <span className="room-person-name">
                   <b title={member.name}>{member.name || 'Listener'}</b>
@@ -488,6 +486,7 @@ function PeoplePanel({ room, selfId, onInvite }) {
                 </span>
                 <small>
                   <span className={`status-dot ${member.connected ? '' : 'is-off'}`} />
+                  {member.username ? `@${member.username} · ` : ''}
                   {member.connected ? 'Listening' : 'Reconnecting'}
                 </small>
               </div>
@@ -842,15 +841,15 @@ export default function RoomPage() {
                     {members.slice(0, 5).map((member) => (
                       <motion.span
                         key={member.clientId}
-                        className="avatar avatar-sm"
-                        style={{ background: avatarColor(member.name || 'Listener') }}
-                        title={member.name}
+                        className={`avatar avatar-sm ${member.avatar ? 'has-avatar' : ''}`.trim()}
+                        style={member.avatar ? undefined : { background: avatarColor(member.name || 'Listener') }}
+                        title={member.username ? `${member.name} (@${member.username})` : member.name}
                         initial={{ scale: 0.5, opacity: 0, x: -6 }}
                         animate={{ scale: 1, opacity: 1, x: 0 }}
                         exit={{ scale: 0.5, opacity: 0, x: 6 }}
                         transition={{ type: 'spring', stiffness: 320, damping: 24 }}
                       >
-                        {initials(member.name || 'Listener')}
+                        {member.avatar ? <img src={member.avatar} alt="" draggable="false" /> : initials(member.name || 'Listener')}
                       </motion.span>
                     ))}
                   </AnimatePresence>

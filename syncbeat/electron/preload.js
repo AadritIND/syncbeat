@@ -64,6 +64,7 @@ contextBridge.exposeInMainWorld('syncbeat', {
   room: {
     create: (payload) => ipcRenderer.invoke('room:create', payload),
     join: (payload) => ipcRenderer.invoke('room:join', payload),
+    updateProfile: (payload) => ipcRenderer.invoke('room:update-profile', payload),
     submitPin: (pin) => ipcRenderer.invoke('room:pin', pin),
     leave: () => ipcRenderer.invoke('room:leave'),
     action: (payload) => ipcRenderer.invoke('room:action', payload),

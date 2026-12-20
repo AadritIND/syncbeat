@@ -832,7 +832,7 @@ function registerIpc() {
       return { ok: false, error: 'No room server is available.' };
     }
     try {
-      await roomClient.create(payload?.name, payload?.pin);
+      await roomClient.create(payload || {}, payload?.pin);
       return { ok: true, server: activeRoomServer() };
     } catch (error) {
       const message = String(error?.message || 'Could not create the room.');
@@ -849,9 +849,13 @@ function registerIpc() {
       sendToWindow('room:status', { status: 'idle' });
       return { ok: false, error: 'No room server is available.' };
     }
-    roomClient.join(payload?.code, payload?.name, payload?.pin);
+    roomClient.join(payload?.code, payload || {}, payload?.pin);
     return { ok: true, server: activeRoomServer() };
   });
+
+  ipcMain.handle('room:update-profile', (_event, payload) => ({
+    ok: roomClient ? roomClient.updateProfile(payload || {}) : false,
+  }));
 
   ipcMain.handle('room:pin', (_event, pin) => {
     roomClient?.submitPin(pin);

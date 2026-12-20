@@ -2535,6 +2535,150 @@
 }
 
 /* --------------------------------------------------------------------------
+   Profile picture, username and display name
+   -------------------------------------------------------------------------- */
+
+.avatar {
+  overflow: hidden;
+}
+
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar.has-avatar {
+  background: var(--surface-2);
+}
+
+.avatar-lg {
+  width: 40px;
+  height: 40px;
+  font-size: 13px;
+}
+
+.avatar-xl {
+  width: 68px;
+  height: 68px;
+  font-size: 20px;
+}
+
+.room-setup-avatar.avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 12px;
+}
+
+.profile-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.profile-photo-avatar {
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+.profile-photo-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 2px;
+}
+
+.profile-photo-copy b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-photo-copy > span {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.profile-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.profile-photo-btn {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.profile-photo-btn.is-busy {
+  opacity: 0.65;
+}
+
+.profile-photo-btn input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.profile-photo-copy .field-hint,
+.profile-photo-copy .form-error {
+  margin-top: 4px;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.input-prefix {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-prefix > span {
+  position: absolute;
+  left: 11px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.input-prefix .input {
+  width: 100%;
+  padding-left: 27px;
+}
+
+@media (max-width: 480px) {
+  .profile-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-photo-row {
+    align-items: flex-start;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Touch drag reorder (Android)
    -------------------------------------------------------------------------- */
 

@@ -53,6 +53,33 @@ function cleanCode(input) {
   return raw.slice(0, 8).toUpperCase();
 }
 
+const MAX_AVATAR_CHARS = 40000;
+const AVATAR_DATA_URL = /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+function cleanProfileUsername(value) {
+  return String(value || '')
+    .trim()
+    .replace(/^@+/, '')
+    .replace(/[^a-zA-Z0-9._-]/g, '')
+    .slice(0, 24);
+}
+
+function cleanProfileAvatar(value) {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!raw || raw.length > MAX_AVATAR_CHARS || !AVATAR_DATA_URL.test(raw)) return '';
+  return raw;
+}
+
+function profileFrom(input) {
+  const data = typeof input === 'string' ? { name: input } : input && typeof input === 'object' ? input : {};
+  return {
+    name: String(data.name || 'Listener').trim().slice(0, 24) || 'Listener',
+    username: cleanProfileUsername(data.username),
+    avatar: cleanProfileAvatar(data.avatar),
+    pin: data.pin ? String(data.pin).slice(0, 12) : '',
+  };
+}
+
 class RoomClient {
   constructor(options = {}) {
     this.clientId = options.clientId || `s_${crypto.randomBytes(16).toString('hex')}`;
@@ -65,6 +92,8 @@ class RoomClient {
     this.ws = null;
     this.code = null;
     this.name = 'Listener';
+    this.username = '';
+    this.avatar = '';
     this.pin = null;
     this.mode = null;
     this.selfId = null;
@@ -88,14 +117,17 @@ class RoomClient {
     return normalizeServer(DEFAULT_ROOM_SERVER);
   }
 
-  async create(name, pin) {
+  async create(profileInput, pin) {
+    const profile = profileFrom(profileInput);
     this.reset();
     this.closedByUser = false;
     this.creating = true;
     this.mode = 'create';
     this.legacyCreate = false;
-    this.name = String(name || 'Listener').slice(0, 24);
-    this.pin = String(pin || '').slice(0, 12) || null;
+    this.name = profile.name;
+    this.username = profile.username;
+    this.avatar = profile.avatar;
+    this.pin = String(pin || profile.pin || '').slice(0, 12) || null;
     this.code = null;
 
     const endpoint = this.endpoint();
@@ -112,6 +144,8 @@ class RoomClient {
         body: JSON.stringify({
           clientId: this.clientId,
           name: this.name,
+          username: this.username,
+          avatar: this.avatar,
           pin: this.pin || '',
         }),
         signal: AbortSignal.timeout(15000),
@@ -158,16 +192,32 @@ class RoomClient {
     this.fail(detail || `Could not create a room (HTTP ${response.status}).`);
   }
 
-  join(codeInput, name, pin) {
+  join(codeInput, profileInput, pin) {
+    const profile = profileFrom(profileInput);
     this.reset();
     this.closedByUser = false;
     this.mode = 'join';
     this.legacyCreate = false;
-    this.name = String(name || 'Listener').slice(0, 24);
-    this.pin = String(pin || '').slice(0, 12) || null;
+    this.name = profile.name;
+    this.username = profile.username;
+    this.avatar = profile.avatar;
+    this.pin = String(pin || profile.pin || '').slice(0, 12) || null;
     this.code = cleanCode(codeInput);
     this.creating = false;
     this.open();
+  }
+
+  updateProfile(profileInput) {
+    const profile = profileFrom(profileInput);
+    this.name = profile.name;
+    this.username = profile.username;
+    this.avatar = profile.avatar;
+    return this.send({
+      type: 'update_profile',
+      name: this.name,
+      username: this.username,
+      avatar: this.avatar,
+    });
   }
 
   submitPin(pin) {
@@ -266,6 +316,8 @@ class RoomClient {
           type: 'create_room',
           clientId: this.clientId,
           name: this.name,
+          username: this.username,
+          avatar: this.avatar,
           ...(this.pin ? { pin: this.pin } : {}),
         });
       } else {
@@ -359,6 +411,8 @@ class RoomClient {
       type: 'join_room',
       clientId: this.clientId,
       name: this.name,
+      username: this.username,
+      avatar: this.avatar,
       code: this.code,
       ...(this.pin ? { pin: this.pin } : {}),
     });

@@ -2,7 +2,7 @@ import { search, suggestions, related, resolveAudio } from './youtube.js';
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 import { createAndroidUpdater } from './updater.js';
 
-const APP_VERSION = '2.5.2';
+const APP_VERSION = '2.5.3';
 
 let roomUpdateHandler = null;
 let roomStatusHandler = null;
@@ -29,6 +29,8 @@ function saveRoomSession(force = false) {
       JSON.stringify({
         code,
         name: room.name || 'Listener',
+        username: room.username || '',
+        avatar: room.avatar || '',
         pin: room.pin || '',
         savedAt: now,
       })
@@ -181,13 +183,25 @@ const api = {
 
   room: {
     create: async (payload = {}) => {
-      await room.create(payload.name, payload.pin);
+      await room.create(
+        { name: payload.name, username: payload.username, avatar: payload.avatar },
+        payload.pin
+      );
       saveRoomSession(true);
       return { ok: true, server: room.endpoint().http };
     },
     join: async (payload = {}) => {
-      room.join(payload.code, payload.name, payload.pin);
+      room.join(
+        payload.code,
+        { name: payload.name, username: payload.username, avatar: payload.avatar },
+        payload.pin
+      );
       return { ok: true, server: room.endpoint().http };
+    },
+    updateProfile: async (payload = {}) => {
+      const ok = room.updateProfile(payload);
+      saveRoomSession(true);
+      return { ok };
     },
     submitPin: async (pin) => {
       room.submitPin(pin);
@@ -198,7 +212,11 @@ const api = {
       if (!saved) return { ok: false };
       resumeAttempt = true;
       resumeNavigation = true;
-      room.join(saved.code, saved.name || 'Listener', saved.pin || '');
+      room.join(
+        saved.code,
+        { name: saved.name || 'Listener', username: saved.username || '', avatar: saved.avatar || '' },
+        saved.pin || ''
+      );
       return { ok: true, code: saved.code };
     },
     leave: async () => {
