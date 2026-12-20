@@ -31,7 +31,7 @@ import { EmptyState, IconButton, Spinner, UserAvatar } from '../components/ui.js
 /* Small helpers                                                       */
 /* ------------------------------------------------------------------ */
 
-function relativeTime(timestamp) {
+export function relativeTime(timestamp) {
   const value = Number(timestamp) || 0;
   if (!value) return '';
   const diff = Math.max(0, Date.now() - value);
@@ -45,14 +45,14 @@ function relativeTime(timestamp) {
   return new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-function presenceText(person) {
+export function presenceText(person) {
   if (!person) return 'Offline';
   if (person.online) return 'Online';
   if (person.lastSeen) return `Active ${relativeTime(person.lastSeen)}`;
   return 'Offline';
 }
 
-function nowPlayingText(person) {
+export function nowPlayingText(person) {
   const np = person?.nowPlaying;
   if (!np?.track) return '';
   const verb = np.playing ? 'Listening to' : 'Paused on';
@@ -68,7 +68,7 @@ function chatTime(timestamp) {
     : date.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
-function trackShape(track) {
+export function trackShape(track) {
   if (!track?.id) return null;
   return {
     id: track.id,
@@ -145,8 +145,8 @@ function FriendsSetup() {
             Your <em>friends</em>
           </h1>
           <p>
-            Add friends by username. See who is online, what they are listening to, their listening stats, and talk
-            or share songs in chats and groups.
+            Add friends by username, see who is online, what they are listening to and their listening stats. Chats
+            have their own screen.
           </p>
         </div>
       </header>
@@ -239,7 +239,7 @@ function FriendsSetup() {
 /* Friend row + list                                                   */
 /* ------------------------------------------------------------------ */
 
-function FriendRow({ friend, activeId, unreadCount, onOpen }) {
+export function FriendRow({ friend, activeId, unreadCount, onOpen }) {
   const np = friend.nowPlaying?.track;
   const subtitle = np ? nowPlayingText(friend) : presenceText(friend);
   return (
@@ -269,7 +269,7 @@ function FriendRow({ friend, activeId, unreadCount, onOpen }) {
   );
 }
 
-function GroupRow({ group, activeId, unreadCount, onOpen }) {
+export function GroupRow({ group, activeId, unreadCount, onOpen }) {
   const last = group.lastMessage;
   const preview = last
     ? last.kind === 'track'
@@ -356,7 +356,7 @@ function ChatBubble({ message, mine, sender, showSender }) {
   );
 }
 
-function ChatThread({ type, targetId, targetLabel, messages, typing, showSender }) {
+export function ChatThread({ type, targetId, targetLabel, messages, typing, showSender }) {
   const app = useApp();
   const friends = app.friends;
   const [text, setText] = useState('');
@@ -510,7 +510,11 @@ function FriendPanel({ friend }) {
   const np = friend.nowPlaying;
   const npTrack = trackShape(np?.track);
   const stats = friend.stats;
-  const messages = friends.activeMessages;
+
+  const openMessage = () => {
+    friends.openChat('dm', friend.id);
+    app.navigate('chats');
+  };
 
   const removeFriend = () => {
     app.openModal('confirm', {
@@ -552,6 +556,9 @@ function FriendPanel({ friend }) {
           </span>
         </div>
         <div className="friend-head-actions">
+          <button type="button" className="btn btn-primary btn-sm" onClick={openMessage} data-open-chat="dm">
+            <MessageCircle size={14} /> Message
+          </button>
           <button type="button" className="btn btn-secondary btn-sm" onClick={shareSong}>
             <Share2 size={14} /> Share song
           </button>
@@ -625,14 +632,9 @@ function FriendPanel({ friend }) {
         </div>
       </div>
 
-      <ChatThread
-        type="dm"
-        targetId={friend.id}
-        targetLabel={friend.name}
-        messages={messages}
-        typing={friends.activeTyping}
-        showSender={false}
-      />
+      <p className="friend-chat-note">
+        <MessageCircle size={14} /> Messages and song shares open on the Chats screen.
+      </p>
     </section>
   );
 }
@@ -646,7 +648,11 @@ function GroupPanel({ group }) {
   const friends = app.friends;
   const meId = friends.me?.id || friends.account?.userId;
   const isOwner = group.ownerId === meId;
-  const messages = friends.activeMessages;
+
+  const openChat = () => {
+    friends.openChat('group', group.id);
+    app.navigate('chats');
+  };
 
   const leave = () => {
     app.openModal('confirm', {
@@ -684,6 +690,9 @@ function GroupPanel({ group }) {
           </span>
         </div>
         <div className="friend-head-actions">
+          <button type="button" className="btn btn-primary btn-sm" onClick={openChat} data-open-chat="group">
+            <MessageCircle size={14} /> Open chat
+          </button>
           <button type="button" className="btn btn-secondary btn-sm" onClick={shareSong}>
             <Share2 size={14} /> Share song
           </button>
@@ -715,14 +724,9 @@ function GroupPanel({ group }) {
         ))}
       </div>
 
-      <ChatThread
-        type="group"
-        targetId={group.id}
-        targetLabel={group.name}
-        messages={messages}
-        typing={friends.activeTyping}
-        showSender
-      />
+      <p className="friend-chat-note">
+        <MessageCircle size={14} /> Group messages and song shares open on the Chats screen.
+      </p>
     </section>
   );
 }
@@ -740,12 +744,14 @@ export default function FriendsPage() {
   const [addMessage, setAddMessage] = useState('');
   const [addError, setAddError] = useState('');
   const [filter, setFilter] = useState('');
+  const [selected, setSelected] = useState(() => app.viewOptions?.select || null);
 
   if (!friends.account || !friends.me) {
     return <FriendsSetup />;
   }
 
-  const active = friends.active;
+  const selectedFriend = selected?.type === 'dm' ? friends.friends.find((friend) => friend.id === selected.id) || null : null;
+  const selectedGroup = selected?.type === 'group' ? friends.groups.find((group) => group.id === selected.id) || null : null;
   const query = filter.trim().toLowerCase();
   const friendsList = [...friends.friends]
     .sort((a, b) => {
@@ -812,10 +818,16 @@ export default function FriendsPage() {
           <p>
             {friends.friends.length
               ? `${plural(friends.friends.length, 'friend')} · ${onlineCount} online · ${plural(friends.groups.length, 'group')}`
-              : 'Add friends by username to chat, share songs and listen together.'}
+              : 'Add friends by username to see their presence, now playing and listening stats.'}
           </p>
         </div>
         <div className="friends-head-actions">
+          <button type="button" className="btn btn-primary btn-sm friends-chat-link" onClick={() => app.navigate('chats')} data-nav-chats>
+            <MessageCircle size={15} /> Chats
+            {friends.unreadTotal > 0 ? (
+              <span className="friends-chat-count">{friends.unreadTotal > 99 ? '99+' : friends.unreadTotal}</span>
+            ) : null}
+          </button>
           <span className="friends-me">
             <UserAvatar name={friends.me.name} username={friends.me.username} avatar={friends.me.avatar} size="sm" />
             <span>
@@ -961,9 +973,9 @@ export default function FriendsPage() {
                     <FriendRow
                       key={friend.id}
                       friend={friend}
-                      activeId={active?.type === 'dm' ? active.id : null}
+                      activeId={selected?.type === 'dm' ? selected.id : null}
                       unreadCount={friends.unread[`dm:${friend.id}`] || 0}
-                      onOpen={(id) => friends.openChat('dm', id)}
+                      onOpen={(id) => setSelected({ type: 'dm', id })}
                     />
                   ))
                 ) : (
@@ -995,9 +1007,9 @@ export default function FriendsPage() {
                     <GroupRow
                       key={group.id}
                       group={group}
-                      activeId={active?.type === 'group' ? active.id : null}
+                      activeId={selected?.type === 'group' ? selected.id : null}
                       unreadCount={friends.unread[`group:${group.id}`] || 0}
-                      onOpen={(id) => friends.openChat('group', id)}
+                      onOpen={(id) => setSelected({ type: 'group', id })}
                     />
                   ))
                 ) : (
@@ -1016,19 +1028,19 @@ export default function FriendsPage() {
           )}
         </aside>
 
-        {friends.activeFriend ? (
-          <FriendPanel friend={friends.activeFriend} />
-        ) : friends.activeGroup ? (
-          <GroupPanel group={friends.activeGroup} />
+        {selectedFriend ? (
+          <FriendPanel friend={selectedFriend} />
+        ) : selectedGroup ? (
+          <GroupPanel group={selectedGroup} />
         ) : (
           <section className="panel friends-empty">
             <EmptyState
-              icon={MessageCircle}
-              title={friends.friends.length ? 'Pick a friend to start' : 'Your social space is ready'}
+              icon={UsersRound}
+              title={friends.friends.length ? 'Pick a friend to view their profile' : 'Your social space is ready'}
               text={
                 friends.friends.length
-                  ? 'Select a friend to see their profile, listening stats and chat. Pick a group to talk and share songs.'
-                  : 'Add a friend by username. Once they accept, you can see when they are online, what they are listening to, their stats, and talk or share songs.'
+                  ? 'Select a friend to see their profile, now playing and listening stats. Open the Chats screen to send a message or share a song.'
+                  : 'Add a friend by username. Once they accept, you can see when they are online, what they are listening to and their stats. Open Chats to message or share songs.'
               }
             />
           </section>

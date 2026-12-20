@@ -740,10 +740,9 @@ export function useFriends({
       });
       if (!result.ok) throw new Error(result.error || 'Could not create the group.');
       await refreshSocial();
-      if (result.groupId) openChat('group', result.groupId);
       return result.groupId;
     },
-    [openChat, refreshSocial, request]
+    [refreshSocial, request]
   );
 
   const updateGroup = useCallback(

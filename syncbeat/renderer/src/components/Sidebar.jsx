@@ -5,6 +5,7 @@ import {
   Home,
   Library,
   ListMusic,
+  MessageCircle,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -37,6 +38,7 @@ const GROUPS = [
     label: 'Social',
     items: [
       { id: 'friends', label: 'Friends', icon: UsersRound, badge: true },
+      { id: 'chats', label: 'Chats', icon: MessageCircle, badge: true },
       { id: 'room', label: 'Listening Rooms', icon: Users, live: true },
     ],
   },
@@ -47,7 +49,8 @@ export default function Sidebar({ mobileOpen = false, onNavigate }) {
   const collapsed = mobileOpen ? false : app.sidebarCollapsed;
   const room = app.room;
   const memberCount = room ? room.members.filter((member) => member.connected).length : 0;
-  const friendBadge = (app.friends?.pendingCount || 0) + (app.friends?.unreadTotal || 0);
+  const badgeFor = (itemId) =>
+    itemId === 'chats' ? app.friends?.unreadTotal || 0 : itemId === 'friends' ? app.friends?.pendingCount || 0 : 0;
 
   return (
     <aside
@@ -78,6 +81,7 @@ export default function Sidebar({ mobileOpen = false, onNavigate }) {
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const active = app.view === item.id;
+                  const badgeCount = item.badge ? badgeFor(item.id) : 0;
                   return (
                     <Tooltip key={item.id} label={collapsed ? item.label : null} side="right">
                       <button
@@ -113,9 +117,9 @@ export default function Sidebar({ mobileOpen = false, onNavigate }) {
                           </AnimatePresence>
                         ) : null}
                         {!collapsed && item.kbd ? <kbd className="nav-kbd">Ctrl K</kbd> : null}
-                        {item.badge && friendBadge > 0 ? (
-                          <span className="nav-badge" aria-label={`${friendBadge} friend updates`}>
-                            {friendBadge > 99 ? '99+' : friendBadge}
+                        {badgeCount > 0 ? (
+                          <span className="nav-badge" aria-label={`${badgeCount} updates`}>
+                            {badgeCount > 99 ? '99+' : badgeCount}
                           </span>
                         ) : null}
                         {item.live && room ? <span className="nav-live-dot" aria-label="In a room" /> : null}

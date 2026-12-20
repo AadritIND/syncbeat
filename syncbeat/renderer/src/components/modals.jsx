@@ -1208,8 +1208,12 @@ export function GroupModal({ group = null, onClose }) {
         await friends.updateGroup(group.id, patch);
         app.toast(selected.length ? 'Friends added to group' : 'Group renamed');
       } else {
-        await friends.createGroup(cleanName, selected);
+        const groupId = await friends.createGroup(cleanName, selected);
         app.toast('Group created');
+        if (groupId) {
+          friends.openChat('group', groupId);
+          if (app.view !== 'chats') app.navigate('chats');
+        }
       }
       onClose();
     } catch (groupError) {

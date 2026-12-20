@@ -18,6 +18,7 @@ import PlaylistsPage from './pages/PlaylistsPage.jsx';
 import LikedSongsPage from './pages/LikedSongsPage.jsx';
 import ListeningPage from './pages/ListeningPage.jsx';
 import FriendsPage from './pages/FriendsPage.jsx';
+import ChatsPage from './pages/ChatsPage.jsx';
 import RoomPage from './pages/RoomPage.jsx';
 
 const PAGES = {
@@ -28,6 +29,7 @@ const PAGES = {
   liked: LikedSongsPage,
   listening: ListeningPage,
   friends: FriendsPage,
+  chats: ChatsPage,
   room: RoomPage,
 };
 
@@ -39,6 +41,7 @@ const TITLES = {
   liked: 'Liked Songs',
   listening: 'Listening Stats',
   friends: 'Friends',
+  chats: 'Chats',
   room: 'Listening Rooms',
 };
 
@@ -53,6 +56,11 @@ export default function App() {
     scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
     setMobileNavOpen(false);
   }, [app.view, app.navKey]);
+
+  // A chat counts as read only while the Chats screen is open.
+  useEffect(() => {
+    if (app.view !== 'chats') app.friends?.clearActive?.();
+  }, [app.view]);
 
   useEffect(() => {
     if (!mobileNavOpen) return undefined;
