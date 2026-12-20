@@ -2447,7 +2447,15 @@
   align-items: stretch;
   justify-content: space-between;
   border-radius: inherit;
+  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.swipe-row.is-swiping .swipe-row-actions {
+  opacity: 1;
+  visibility: visible;
 }
 
 .swipe-row-action {
@@ -2474,8 +2482,8 @@
 
 .swipe-action-right {
   justify-content: flex-start;
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--surface-2);
+  color: var(--text-2);
 }
 
 .swipe-action-left {
@@ -2499,6 +2507,11 @@
 .swipe-row.is-swiping .swipe-row-inner {
   background: var(--surface);
   transition: none;
+}
+
+.swipe-row.is-swiping .track-row,
+.swipe-row.is-swiping .queue-row {
+  background: var(--surface);
 }
 
 .queue-row-hints {
