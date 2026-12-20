@@ -13,7 +13,7 @@ import { API_BASE } from '../config.js';
  * device only.
  */
 
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.7.0';
 const FRIENDS_SERVER = 'https://syncbeat-friends.onrender.com';
 
 // The bundled player prefixes every /api/stream/ URL with this base.
