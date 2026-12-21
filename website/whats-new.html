@@ -6,7 +6,7 @@
     <title>What's new — syncBeat</title>
     <meta
       name="description"
-      content="New in syncBeat 2.8.0: friend chats open from Friends on a full screen, with a separate profile and stats screen for each friend. Read the release notes."
+      content="New in syncBeat 2.8.1: songs load and play faster on Windows, Android and the web app. Read the release notes."
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://syncbeatt.vercel.app/whats-new.html" />
@@ -27,7 +27,7 @@
     <meta property="og:site_name" content="syncBeat" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="What's new — syncBeat" />
-    <meta property="og:description" content="Friend chats on their own screen and a full stats profile for every friend in syncBeat 2.8.0. Read the release notes." />
+    <meta property="og:description" content="Songs load and play faster on Windows, Android and the web app in syncBeat 2.8.1. Read the release notes." />
     <meta property="og:url" content="https://syncbeatt.vercel.app/whats-new.html" />
     <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -35,7 +35,7 @@
     <meta property="og:image:alt" content="syncBeat — room sync song player for Windows, Mac and Android" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="What's new — syncBeat" />
-    <meta name="twitter:description" content="Friend chats on their own screen and a full stats profile for every friend in syncBeat 2.8.0. Read the release notes." />
+    <meta name="twitter:description" content="Songs load and play faster on Windows, Android and the web app in syncBeat 2.8.1. Read the release notes." />
     <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
 
     <script type="application/ld+json">
@@ -47,7 +47,7 @@
             "@id": "https://syncbeatt.vercel.app/whats-new.html#webpage",
             "url": "https://syncbeatt.vercel.app/whats-new.html",
             "name": "What's new — syncBeat",
-            "description": "New in syncBeat 2.8.0: friend chats open from Friends on a full screen, with a separate profile and stats screen for each friend.",
+            "description": "New in syncBeat 2.8.1: songs load and play faster on Windows, Android and the web app. Read the release notes.",
             "isPartOf": {
               "@type": "WebSite",
               "name": "syncBeat",
@@ -104,10 +104,9 @@
           </div>
           <h1 class="legal-title">New in <em>syncBeat.</em></h1>
           <p class="legal-sub">
-            The latest release is 2.8.0. The separate Chats tab is gone: pick a friend or group
-            on Friends to open a full chat screen, then tap the friend's profile to see all their
-            stats on a separate screen. Android also keeps the 2.7.1 pause icon fix. Rooms still
-            need no account.
+            The latest release is 2.8.1. Songs load and play faster on Windows, Android and the web
+            app, with a warm cache, a warmer next song and a sturdier stream check. The full-screen
+            friend chats and stats profiles from 2.8.0 are still here. Rooms still need no account.
           </p>
           <div class="legal-meta">
             <span>Updated 21 December 2026</span>
@@ -120,28 +119,60 @@
       <div class="shell legal-body">
         <aside class="legal-toc" aria-label="On this page">
           <span class="mono">ON THIS PAGE</span>
-          <a href="#v280">01 · 2.8.0 friend chats &amp; stats</a>
-          <a href="#v271">02 · 2.7.1 Android pause icon</a>
-          <a href="#v270">03 · 2.7.0 Chats screen</a>
-          <a href="#v260">04 · 2.6.0 Friends</a>
-          <a href="#v254">05 · 2.5.4 Android icon</a>
-          <a href="#v253">06 · 2.5.3 profiles</a>
-          <a href="#v252">07 · 2.5.2 search row fix</a>
-          <a href="#v251">08 · 2.5.1 Android touch</a>
-          <a href="#v250">09 · 2.5.0 upgrade</a>
-          <a href="#v241">10 · 2.4.1 update fix</a>
-          <a href="#v240">11 · 2.4.0 logo</a>
-          <a href="#v230">12 · 2.3.0 redesign</a>
-          <a href="#design">13 · The layout</a>
-          <a href="#devices">14 · Every device</a>
-          <a href="#rename">15 · Playlist control</a>
-          <a href="#earlier">16 · Earlier releases</a>
-          <a href="#download">17 · Download</a>
+          <a href="#v281">01 · 2.8.1 faster song load</a>
+          <a href="#v280">02 · 2.8.0 friend chats &amp; stats</a>
+          <a href="#v271">03 · 2.7.1 Android pause icon</a>
+          <a href="#v270">04 · 2.7.0 Chats screen</a>
+          <a href="#v260">05 · 2.6.0 Friends</a>
+          <a href="#v254">06 · 2.5.4 Android icon</a>
+          <a href="#v253">07 · 2.5.3 profiles</a>
+          <a href="#v252">08 · 2.5.2 search row fix</a>
+          <a href="#v251">09 · 2.5.1 Android touch</a>
+          <a href="#v250">10 · 2.5.0 upgrade</a>
+          <a href="#v241">11 · 2.4.1 update fix</a>
+          <a href="#v240">12 · 2.4.0 logo</a>
+          <a href="#v230">13 · 2.3.0 redesign</a>
+          <a href="#design">14 · The layout</a>
+          <a href="#devices">15 · Every device</a>
+          <a href="#rename">16 · Playlist control</a>
+          <a href="#earlier">17 · Earlier releases</a>
+          <a href="#download">18 · Download</a>
         </aside>
 
         <div class="legal-main">
+          <section class="legal-section" id="v281">
+            <h2><span>01</span> 2.8.1 — songs load and play faster</h2>
+            <p>
+              Version 2.8.1 cuts the wait between pressing play and hearing the song on
+              Windows, Android and the web app. The app remembers recently resolved streams, so
+              repeat songs start at once even after a restart, and it warms the next song in the
+              queue while the current one plays.
+            </p>
+            <p>
+              Stream checks are faster and sturdier too. The resolver gets a fresh YouTube
+              visitor pass as soon as a cached one is refused, and it falls back to a backup
+              client. The web app also asks several YouTube hosts at once and the web player
+              retries a busy stream straight away instead of waiting. On Android, playback starts
+              after a half-second buffer instead of three seconds, and the playback service starts
+              with the app so the first song does not wait for it.
+            </p>
+            <p>
+              Everything from 2.8.0 stays in this build: Friends opens full-screen chats, and a
+              friend's profile opens on its own screen with all weekly stats. Windows, Mac,
+              Android and the web app all move to 2.8.1.
+            </p>
+            <div class="callout">
+              <span>UPDATE INSIDE THE APP</span>
+              <p>
+                Windows and Android show the update prompt on launch. The Mac build is a fresh
+                DMG; download it from the site and replace the old app in Applications. The web
+                app loads the new build when you open it.
+              </p>
+            </div>
+          </section>
+
           <section class="legal-section" id="v280">
-            <h2><span>01</span> 2.8.0 — friend chats and profiles on their own screens</h2>
+            <h2><span>02</span> 2.8.0 — friend chats and profiles on their own screens</h2>
             <p>
               Version 2.8.0 removes the separate Chats item from the navigation bar. Friends is
               the one social screen: it lists your friends and groups, and picking one opens a
@@ -171,7 +202,7 @@
           </section>
 
           <section class="legal-section" id="v271">
-            <h2><span>02</span> 2.7.1 — the Android pause button shows the right icon</h2>
+            <h2><span>03</span> 2.7.1 — the Android pause button shows the right icon</h2>
             <p>
               Version 2.7.1 is an Android-only fix for the player's play/pause button. After you
               paused a song, the button kept showing the pause icon until something else
@@ -194,7 +225,7 @@
           </section>
 
           <section class="legal-section" id="v270">
-            <h2><span>03</span> 2.7.0 — Chats gets its own screen</h2>
+            <h2><span>04</span> 2.7.0 — Chats gets its own screen</h2>
             <p>
               Version 2.7.0 moves conversations out of the Friends page and into a separate Chats
               screen on Windows, Mac, Android and the web app. The Friends page now shows your
@@ -225,7 +256,7 @@
           </section>
 
           <section class="legal-section" id="v260">
-            <h2><span>04</span> 2.6.0 — Friends, messages, groups and song sharing</h2>
+            <h2><span>05</span> 2.6.0 — Friends, messages, groups and song sharing</h2>
             <p>
               Version 2.6.0 adds a Friends tab to Windows, Mac, Android and the web app. Set a
               username, display name and optional picture, then add friends by their username.
@@ -255,7 +286,7 @@
           </section>
 
           <section class="legal-section" id="v254">
-            <h2><span>05</span> 2.5.4 — a smaller Android launcher icon</h2>
+            <h2><span>06</span> 2.5.4 — a smaller Android launcher icon</h2>
             <p>
               Version 2.5.4 is an Android-only fix for the home screen icon. The logo in the
               adaptive icon was too close to the edge of the mask, so some launchers cropped
@@ -278,7 +309,7 @@
           </section>
 
           <section class="legal-section" id="v253">
-            <h2><span>06</span> 2.5.3 — profile pictures, usernames and names</h2>
+            <h2><span>07</span> 2.5.3 — profile pictures, usernames and names</h2>
             <p>
               Version 2.5.3 adds a profile you can make your own. Open Preferences from your
               name in the top bar and choose a profile picture, a username and a display name.
@@ -303,7 +334,7 @@
           </section>
 
           <section class="legal-section" id="v252">
-            <h2><span>07</span> 2.5.2 — clean search rows</h2>
+            <h2><span>08</span> 2.5.2 — clean search rows</h2>
             <p>
               Version 2.5.2 fixes the overlapping rows in search results. The swipe action layer
               was visible through transparent search rows and placed a green block over the song
@@ -327,7 +358,7 @@
           </section>
 
           <section class="legal-section" id="v251">
-            <h2><span>08</span> 2.5.1 — Android swipe, drag and a smaller logo</h2>
+            <h2><span>09</span> 2.5.1 — Android swipe, drag and a smaller logo</h2>
             <p>
               Version 2.5.1 makes the Android app respond to touch. Swipe right on any song row
               to add it to Liked Songs. This works on search results, your library, Liked Songs,
@@ -363,7 +394,7 @@
           </section>
 
           <section class="legal-section" id="v250">
-            <h2><span>09</span> 2.5.0 — a richer, more interactive syncBeat</h2>
+            <h2><span>10</span> 2.5.0 — a richer, more interactive syncBeat</h2>
             <p>
               Version 2.5.0 adds a live audio visualizer that moves with the song that is
               playing. Cards tilt and catch the light, panels use a soft bento-glass finish, and
@@ -398,7 +429,7 @@
           </section>
 
           <section class="legal-section" id="v241">
-            <h2><span>10</span> 2.4.1 — the update button returns</h2>
+            <h2><span>11</span> 2.4.1 — the update button returns</h2>
             <p>
               Version 2.4.1 fixes the update flow on Windows and Android. If you chose Later for
               an update, then opened Preferences and pressed Check for updates, the app showed a
@@ -411,7 +442,7 @@
           </section>
 
           <section class="legal-section" id="v240">
-            <h2><span>11</span> 2.4.0 — the new syncBeat logo</h2>
+            <h2><span>12</span> 2.4.0 — the new syncBeat logo</h2>
             <p>
               Version 2.4.0 puts the new syncBeat logo on every app screen: the top bar, home,
               the player, rooms, the update popup and Preferences. The app icons, the Android
@@ -424,7 +455,7 @@
           </section>
 
           <section class="legal-section" id="v230">
-            <h2><span>12</span> 2.3.0 — a whole new look</h2>
+            <h2><span>13</span> 2.3.0 — a whole new look</h2>
             <p>
               Version 2.3.0 replaces the interface across the whole app. The sidebar, top bar,
               player, queue and every page are rebuilt with a calmer layout, clearer type and
@@ -439,7 +470,7 @@
           </section>
 
           <section class="legal-section" id="design">
-            <h2><span>13</span> The layout, in plain terms</h2>
+            <h2><span>14</span> The layout, in plain terms</h2>
             <p>
               The sidebar groups navigation into Main, Personal and Social, and the top bar
               shows the current page and quick actions. The player stays at the bottom with
@@ -457,7 +488,7 @@
           </section>
 
           <section class="legal-section" id="devices">
-            <h2><span>14</span> Every device, one UI</h2>
+            <h2><span>15</span> Every device, one UI</h2>
             <p>
               Windows, macOS, Android and the web app now share the same React interface,
               styles and player controls. Pick up a room on your phone and continue at the
@@ -473,7 +504,7 @@
           </section>
 
           <section class="legal-section" id="rename">
-            <h2><span>15</span> Playlist control</h2>
+            <h2><span>16</span> Playlist control</h2>
             <p>
               Open a playlist and press <em>Rename</em>, or use the menu on a playlist card.
               Type the new name and save. The name updates on the card, the playlist page and
@@ -487,9 +518,9 @@
           </section>
 
           <section class="legal-section" id="earlier">
-            <h2><span>16</span> Earlier releases</h2>
+            <h2><span>17</span> Earlier releases</h2>
             <p>
-              These changes are included in 2.8.0 on every platform.
+              These changes are included in 2.8.1 on every platform.
             </p>
             <ul>
               <li><strong>2.7.1</strong> — the Android play/pause button switches to the play icon at once.</li>
@@ -526,9 +557,9 @@
           </section>
 
           <section class="legal-end" id="download">
-            <h2><span>17</span> Try 2.8.0</h2>
+            <h2><span>18</span> Try 2.8.1</h2>
             <p>
-              Download syncBeat 2.8.0 for Windows, Mac or Android. Or open the web app and start
+              Download syncBeat 2.8.1 for Windows, Mac or Android. Or open the web app and start
               a room without installing anything.
             </p>
             <a class="link-arrow" href="index.html#download">Download syncBeat <span aria-hidden="true">→</span></a>
