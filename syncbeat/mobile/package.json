@@ -1,6 +1,6 @@
 {
   "name": "syncbeat-android",
-  "version": "2.7.0",
+  "version": "2.7.1",
   "private": true,
   "description": "syncBeat for Android",
   "type": "module",

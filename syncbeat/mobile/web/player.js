@@ -429,10 +429,16 @@ export class Player {
 
   pause() {
     this.wantsPlay = false;
+    const wasPlaying = this.lastPlaying;
+    if (wasPlaying) {
+      this.lastPosition = this.getPosition();
+      this.lastPositionAt = performance.now();
+    }
     this.lastPlaying = false;
-    this.lastPosition = this.getPosition();
-    this.lastPositionAt = performance.now();
     this.media()?.pause().catch(() => {});
+    // The poll loop only emits `state` when the native flag changes, so a
+    // pause must announce itself or the play/pause icon stays on pause.
+    if (wasPlaying) this.emit('state', { playing: false });
   }
 
   toggle() {
