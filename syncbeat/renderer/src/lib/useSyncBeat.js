@@ -9,7 +9,7 @@ import { useFriends } from './friends.js';
 export const api = window.syncbeat;
 export const player = new Player();
 
-const PREWARM_DELAY = 220;
+const PREWARM_DELAY = 80;
 
 export function useSyncBeat() {
   const storeData = useStoreData();
@@ -249,6 +249,9 @@ export function useSyncBeat() {
     player.load(track, { source: 'solo', autoplay: true, startAt: 0 });
     store.addHistory(track);
     bumpSolo();
+    // Warm the next song while this one plays, so queue changes start fast.
+    const next = solo.queue.length > 1 ? solo.queue[(solo.index + 1) % solo.queue.length] : null;
+    if (next?.id && next.id !== track.id) prewarmTrack(next.id);
   }
 
   function playSolo(track, list) {

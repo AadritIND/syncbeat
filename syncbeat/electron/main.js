@@ -910,6 +910,37 @@ function registerMediaKeys() {
 /* ------------------------------------------------------------------ */
 /* Boot                                                                */
 /* ------------------------------------------------------------------ */
+/* Stream URL cache (keeps repeat songs starting at once)              */
+/* ------------------------------------------------------------------ */
+
+function streamCachePath() {
+  return path.join(app.getPath('userData'), 'stream-cache.json');
+}
+
+let streamCacheTimer = null;
+
+function saveStreamCache() {
+  clearTimeout(streamCacheTimer);
+  streamCacheTimer = setTimeout(() => {
+    try {
+      fs.mkdirSync(path.dirname(streamCachePath()), { recursive: true });
+      fs.writeFileSync(streamCachePath(), JSON.stringify(youtube.exportStreamCache()), 'utf8');
+    } catch {
+      /* non-fatal */
+    }
+  }, 500);
+}
+
+function loadStreamCache() {
+  try {
+    youtube.importStreamCache(JSON.parse(fs.readFileSync(streamCachePath(), 'utf8')));
+  } catch {
+    /* no cache yet */
+  }
+  youtube.setStreamCacheListener(saveStreamCache);
+}
+
+/* ------------------------------------------------------------------ */
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -924,6 +955,8 @@ if (!gotLock) {
 
   app.whenReady().then(async () => {
     try {
+      loadStreamCache();
+      youtube.warmUp();
       offlineStore = createOffline({
         dir: path.join(app.getPath('userData'), 'offline'),
         youtube,
@@ -951,6 +984,12 @@ if (!gotLock) {
   app.on('will-quit', () => {
     globalShortcut.unregisterAll();
     roomClient?.leave();
+    clearTimeout(streamCacheTimer);
+    try {
+      fs.writeFileSync(streamCachePath(), JSON.stringify(youtube.exportStreamCache()), 'utf8');
+    } catch {
+      /* non-fatal */
+    }
   });
 }
 

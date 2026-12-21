@@ -19,11 +19,16 @@ const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const VISIONOS_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
+const AVR_UA =
+  'com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip';
 
 const STREAM_TTL_MS = 90 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 20000;
+const PLAYER_TIMEOUT_MS = 6000;
+const AUDIO_TIMEOUT_MS = 12000;
 
 const streamCache = new Map();
+const pendingStreams = new Map();
 let visitorData = '';
 let visitorAt = 0;
 
@@ -119,7 +124,11 @@ async function relay(request, cors) {
   for (const [name, value] of Object.entries(pass)) {
     if (typeof value !== 'string') continue;
     const key = name.toLowerCase();
-    if (['user-agent', 'origin', 'referer', 'x-youtube-client-name', 'x-youtube-client-version', 'content-type'].includes(key)) {
+    if (
+      ['user-agent', 'origin', 'referer', 'x-youtube-client-name', 'x-youtube-client-version', 'content-type'].includes(
+        key
+      )
+    ) {
       headers[name] = value;
     }
   }
@@ -179,46 +188,82 @@ async function suggest(request, cors) {
 /* Audio streams                                                       */
 /* ------------------------------------------------------------------ */
 
-async function playerRequest(videoId, visitor) {
-  const client = {
-    clientName: 'VISIONOS',
-    clientVersion: '1.02',
-    deviceMake: 'Apple',
-    deviceModel: 'RealityDevice17,1',
+const PLAYER_CLIENTS = [
+  {
+    name: 'VISIONOS',
+    id: 101,
+    version: '1.02',
     userAgent: VISIONOS_UA,
-    osName: 'visionOS',
-    osVersion: '26.5.23O471',
-    hl: 'en',
-    gl: 'US',
-  };
-  if (visitor) client.visitorData = visitor;
+    client: {
+      clientName: 'VISIONOS',
+      clientVersion: '1.02',
+      deviceMake: 'Apple',
+      deviceModel: 'RealityDevice17,1',
+      userAgent: VISIONOS_UA,
+      osName: 'visionOS',
+      osVersion: '26.5.23O471',
+      hl: 'en',
+      gl: 'US',
+    },
+  },
+  {
+    name: 'ANDROID_VR',
+    id: 28,
+    version: '1.65.10',
+    userAgent: AVR_UA,
+    client: {
+      clientName: 'ANDROID_VR',
+      clientVersion: '1.65.10',
+      deviceMake: 'Oculus',
+      deviceModel: 'Quest 3',
+      androidSdkVersion: 32,
+      userAgent: AVR_UA,
+      osName: 'Android',
+      osVersion: '12L',
+      hl: 'en',
+      gl: 'US',
+    },
+  },
+];
+
+// YouTube's bot check depends on the egress IP, and some Cloudflare IPs are
+// flagged on one host while another host answers normally. The first host is
+// the regular one; the others are tried in parallel when it refuses.
+const PLAYER_HOSTS = [
+  'https://www.youtube.com',
+  'https://youtubei.googleapis.com',
+  'https://music.youtube.com',
+  'https://m.youtube.com',
+];
+
+async function playerRequest(client, videoId, visitor, host) {
+  const context = { client: { ...client.client } };
+  if (visitor) context.client.visitorData = visitor;
 
   return withTimeout(async (signal) => {
-    const res = await fetch(
-      `https://www.youtube.com/youtubei/v1/player?key=${INNERTUBE_KEY}&prettyPrint=false`,
-      {
-        method: 'POST',
-        signal,
-        headers: {
-          'Content-Type': 'application/json',
-          'User-Agent': VISIONOS_UA,
-          'X-Youtube-Client-Name': '101',
-          'X-Youtube-Client-Version': '1.02',
-          Origin: 'https://www.youtube.com',
-          Referer: `https://www.youtube.com/watch?v=${videoId}`,
-        },
-        body: JSON.stringify({
-          context: { client },
-          videoId,
-          playbackContext: { contentPlaybackContext: { html5Preference: 'HTML5_PREF_WANTS' } },
-          contentCheckOk: true,
-          racyCheckOk: true,
-        }),
-      }
-    );
+    const res = await fetch(`${host}/youtubei/v1/player?key=${INNERTUBE_KEY}&prettyPrint=false`, {
+      method: 'POST',
+      signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'User-Agent': client.userAgent,
+        'X-Youtube-Client-Name': String(client.id),
+        'X-Youtube-Client-Version': client.version,
+        Origin: 'https://www.youtube.com',
+        Referer: `https://www.youtube.com/watch?v=${videoId}`,
+      },
+      body: JSON.stringify({
+        context,
+        videoId,
+        playbackContext: { contentPlaybackContext: { html5Preference: 'HTML5_PREF_WANTS' } },
+        contentCheckOk: true,
+        racyCheckOk: true,
+      }),
+    });
     if (!res.ok) throw new Error(`player HTTP ${res.status}`);
     return res.json();
-  });
+  }, PLAYER_TIMEOUT_MS);
 }
 
 async function mintVisitor() {
@@ -226,10 +271,14 @@ async function mintVisitor() {
     const html = await withTimeout(async (signal) => {
       const res = await fetch('https://www.youtube.com/', {
         signal,
-        headers: { 'User-Agent': BROWSER_UA, 'Accept-Language': 'en-US,en;q=0.9' },
+        headers: {
+          'User-Agent': BROWSER_UA,
+          'Accept-Language': 'en-US,en;q=0.9',
+          'Content-Type': 'text/html',
+        },
       });
       return res.ok ? res.text() : '';
-    }, 12000);
+    }, PLAYER_TIMEOUT_MS + 2000);
     const match =
       html.match(/"VISITOR_DATA"\s*:\s*"([^"]+)"/) || html.match(/"visitorData"\s*:\s*"([^"]+)"/);
     if (match?.[1]) {
@@ -242,67 +291,166 @@ async function mintVisitor() {
   return '';
 }
 
-async function resolveAudio(videoId) {
-  const cached = streamCache.get(videoId);
-  if (cached && cached.expiresAt > Date.now()) return cached;
-
-  let visitor = freshVisitor();
-  let data = null;
-  try {
-    data = await playerRequest(videoId, visitor);
-  } catch {
-    data = null;
-  }
-
-  if (data?.playabilityStatus?.status !== 'OK') {
-    const minted = freshVisitor() || (await mintVisitor());
-    if (minted && minted !== visitor) {
-      visitor = minted;
-      try {
-        data = await playerRequest(videoId, visitor);
-      } catch {
-        data = null;
-      }
-    }
-  }
-
-  if (!data) throw new Error('YouTube player did not answer');
-  rememberVisitor(data?.responseContext?.visitorData);
-
-  if (data?.playabilityStatus?.status !== 'OK') {
-    throw new Error(data?.playabilityStatus?.reason || 'Video unavailable');
-  }
-
+function audioCandidates(data) {
   const formats = [];
   for (const key of ['adaptiveFormats', 'formats']) {
     const list = data?.streamingData?.[key];
     if (Array.isArray(list)) formats.push(...list);
   }
-
   const audio = formats.filter(
     (format) =>
       typeof format?.mimeType === 'string' &&
       format.mimeType.startsWith('audio/') &&
       typeof format.url === 'string'
   );
-  if (!audio.length) throw new Error('No playable audio stream');
-
+  if (!audio.length) return [];
   const mp4 = audio.filter((format) => format.mimeType.startsWith('audio/mp4'));
   const pool = mp4.length ? mp4 : audio;
   pool.sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
-  const chosen = pool[0];
+  return pool.slice(0, 2);
+}
 
-  const entry = {
-    url: chosen.url,
-    mimeType: String(chosen.mimeType).split(';')[0].trim(),
-    expiresAt: Date.now() + STREAM_TTL_MS,
-  };
-  streamCache.set(videoId, entry);
+function trimStreamCache() {
   if (streamCache.size > 120) {
     const oldest = [...streamCache.entries()].sort((a, b) => a[1].expiresAt - b[1].expiresAt)[0];
     if (oldest) streamCache.delete(oldest[0]);
   }
+}
+
+function storeEntry(videoId, client, chosen) {
+  const entry = {
+    url: chosen.url,
+    mimeType: String(chosen.mimeType).split(';')[0].trim(),
+    expiresAt: Date.now() + STREAM_TTL_MS,
+    contentLength: Number(chosen.contentLength) || 0,
+    userAgent: client.userAgent,
+    client: client.name,
+  };
+  streamCache.set(videoId, entry);
+  trimStreamCache();
   return entry;
+}
+
+function entryFromData(videoId, client, data) {
+  if (data?.playabilityStatus?.status !== 'OK') return null;
+  const candidates = audioCandidates(data);
+  if (!candidates.length) return null;
+  const nextVisitor = data?.responseContext?.visitorData;
+  if (typeof nextVisitor === 'string' && nextVisitor) rememberVisitor(nextVisitor);
+  return storeEntry(videoId, client, candidates[0]);
+}
+
+/**
+ * Fire every client and host together and take the first playable answer.
+ * This both hides slow hosts and works around Cloudflare egress IPs that
+ * YouTube's bot check refuses on some hosts.
+ */
+function raceAll(videoId, clients, visitor) {
+  return new Promise((resolve) => {
+    const attempts = clients.length * PLAYER_HOSTS.length;
+    if (!attempts) {
+      resolve(null);
+      return;
+    }
+    let pending = attempts;
+    let finished = false;
+    const done = (entry) => {
+      if (finished) return;
+      if (entry) {
+        finished = true;
+        resolve(entry);
+        return;
+      }
+      pending -= 1;
+      if (pending === 0) {
+        finished = true;
+        resolve(null);
+      }
+    };
+
+    for (const client of clients) {
+      for (const host of PLAYER_HOSTS) {
+        playerRequest(client, videoId, visitor, host)
+          .then((data) => done(entryFromData(videoId, client, data)))
+          .catch(() => done(null));
+      }
+    }
+  });
+}
+
+async function resolveAudioFresh(videoId, { skipClient = '' } = {}) {
+  const clients = PLAYER_CLIENTS.filter((client) => client.name !== skipClient);
+  if (!clients.length) throw new Error('Video unavailable');
+
+  let visitor = freshVisitor();
+  if (!visitor) {
+    // On a cold isolate, mint a visitor and try without one in parallel.
+    const mintTask = mintVisitor();
+    const cold = await raceAll(videoId, clients, '');
+    if (cold) return cold;
+    visitor = (await mintTask.catch(() => '')) || freshVisitor() || '';
+    if (!visitor) {
+      visitor = await mintVisitor().catch(() => '');
+    }
+    if (visitor) {
+      const entry = await raceAll(videoId, clients, visitor);
+      if (entry) return entry;
+    }
+  } else {
+    const entry = await raceAll(videoId, clients, visitor);
+    if (entry) return entry;
+    // The cached visitor went stale. Mint a new one and try once more.
+  }
+
+  const minted = await mintVisitor().catch(() => '');
+  if (minted) {
+    const entry = await raceAll(videoId, clients, minted);
+    if (entry) return entry;
+  }
+
+  throw new Error('Stream unavailable right now. Please try again.');
+}
+
+async function resolveAudio(videoId) {
+  const cached = streamCache.get(videoId);
+  if (cached && cached.expiresAt > Date.now()) return cached;
+
+  if (pendingStreams.has(videoId)) return pendingStreams.get(videoId);
+  const task = resolveAudioFresh(videoId);
+  pendingStreams.set(videoId, task);
+  task.then(
+    () => pendingStreams.delete(videoId),
+    () => pendingStreams.delete(videoId)
+  );
+  return task;
+}
+
+async function openUpstream(entry, request) {
+  const range = request.headers.get('Range');
+  const headers = {
+    'User-Agent': entry.userAgent || VISIONOS_UA,
+    Referer: 'https://www.youtube.com/',
+  };
+  if (range) headers.Range = range;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), AUDIO_TIMEOUT_MS);
+  try {
+    const res = await fetch(entry.url, { headers, redirect: 'follow', signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok && res.status !== 206) {
+      try {
+        await res.body?.cancel();
+      } catch {
+        /* ignore */
+      }
+      return null;
+    }
+    return res;
+  } catch {
+    clearTimeout(timer);
+    return null;
+  }
 }
 
 async function stream(request, videoId, cors) {
@@ -326,21 +474,21 @@ async function stream(request, videoId, cors) {
     });
   }
 
-  const range = request.headers.get('Range');
-  const headers = { 'User-Agent': VISIONOS_UA };
-  if (range) headers.Range = range;
-
-  let upstream;
-  try {
-    upstream = await fetch(entry.url, { headers, redirect: 'follow' });
-  } catch {
-    return json({ error: 'Audio server did not answer' }, 502, cors);
-  }
-
-  if (!upstream.ok && upstream.status !== 206) {
-    // The URL may have expired. Drop the cache so the next try resolves fresh.
+  let upstream = await openUpstream(entry, request);
+  if (!upstream) {
+    // The resolved URL was refused or expired. Resolve again with the other
+    // client and retry once before giving up.
     streamCache.delete(videoId);
-    return json({ error: `Audio HTTP ${upstream.status}` }, 502, cors);
+    try {
+      entry = await resolveAudioFresh(videoId, { skipClient: entry.client });
+      upstream = await openUpstream(entry, request);
+    } catch {
+      upstream = null;
+    }
+    if (!upstream) {
+      streamCache.delete(videoId);
+      return json({ error: 'Audio server refused the stream' }, 502, cors);
+    }
   }
 
   const out = new Headers(cors);
@@ -367,7 +515,7 @@ export default {
     }
 
     if (url.pathname === '/health') {
-      return json({ ok: true, service: 'syncbeat-web', version: '1.0.0' }, 200, cors);
+      return json({ ok: true, service: 'syncbeat-web', version: '1.1.0' }, 200, cors);
     }
 
     if (url.pathname === '/api/relay' && request.method === 'POST') {

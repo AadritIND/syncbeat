@@ -183,11 +183,14 @@ public class PlaybackService extends MediaSessionService {
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
                 .setUserAgent(USER_AGENT)
                 .setAllowCrossProtocolRedirects(true)
-                .setConnectTimeoutMs(20000)
-                .setReadTimeoutMs(45000);
+                .setConnectTimeoutMs(12000)
+                .setReadTimeoutMs(30000);
 
+        // Start as soon as the first half second of audio arrives instead of
+        // waiting for a three second buffer. Enough is still buffered ahead
+        // for smooth playback (30 s target, 2 min ceiling).
         DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(30000, 120000, 3000, 6000)
+                .setBufferDurationsMs(30000, 120000, 500, 1000)
                 .build();
 
         player = new ExoPlayer.Builder(this)

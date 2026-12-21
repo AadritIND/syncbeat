@@ -273,7 +273,9 @@ export class Player {
     this.emit('loading', true);
     this.emit('buffering', true);
 
-    const delay = Math.min(5000, 300 * 2 ** (this.recoveries - 1));
+    // Retry a failed load at once; a new request often reaches a healthy
+    // server right away. Later retries back off so a long outage is calm.
+    const delay = this.recoveries <= 1 ? 0 : Math.min(5000, 300 * 2 ** (this.recoveries - 2));
     clearTimeout(this.recoveryTimer);
     this.recoveryTimer = setTimeout(() => {
       this.recovering = false;

@@ -670,19 +670,51 @@ async function related(videoId, seedTitle = '', { limit = 20 } = {}) {
 /* Stream resolution                                                    */
 /* ------------------------------------------------------------------ */
 
-async function playerRequest(videoId, visitor) {
-  const client = {
-    clientName: 'VISIONOS',
-    clientVersion: '1.02',
-    deviceMake: 'Apple',
-    deviceModel: 'RealityDevice17,1',
+const PLAYER_CLIENTS = [
+  {
+    name: 'VISIONOS',
+    id: 101,
+    version: '1.02',
     userAgent: VISIONOS_UA,
-    osName: 'visionOS',
-    osVersion: '26.5.23O471',
-    hl: 'en',
-    gl: 'US',
-  };
-  if (visitor) client.visitorData = visitor;
+    client: {
+      clientName: 'VISIONOS',
+      clientVersion: '1.02',
+      deviceMake: 'Apple',
+      deviceModel: 'RealityDevice17,1',
+      userAgent: VISIONOS_UA,
+      osName: 'visionOS',
+      osVersion: '26.5.23O471',
+      hl: 'en',
+      gl: 'US',
+    },
+  },
+  {
+    name: 'ANDROID_VR',
+    id: 28,
+    version: '1.65.10',
+    userAgent:
+      'com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip',
+    client: {
+      clientName: 'ANDROID_VR',
+      clientVersion: '1.65.10',
+      deviceMake: 'Oculus',
+      deviceModel: 'Quest 3',
+      androidSdkVersion: 32,
+      userAgent:
+        'com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip',
+      osName: 'Android',
+      osVersion: '12L',
+      hl: 'en',
+      gl: 'US',
+    },
+  },
+];
+
+const PLAYER_TIMEOUT_MS = 8000;
+
+async function playerRequest(client, videoId, visitor) {
+  const contextClient = { ...client.client };
+  if (visitor) contextClient.visitorData = visitor;
 
   return withTimeout(async (signal) => {
     const res = await fetch(
@@ -692,14 +724,14 @@ async function playerRequest(videoId, visitor) {
         signal,
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': VISIONOS_UA,
-          'X-Youtube-Client-Name': '101',
-          'X-Youtube-Client-Version': '1.02',
+          'User-Agent': client.userAgent,
+          'X-Youtube-Client-Name': String(client.id),
+          'X-Youtube-Client-Version': client.version,
           Origin: 'https://www.youtube.com',
           Referer: `https://www.youtube.com/watch?v=${videoId}`,
         },
         body: JSON.stringify({
-          context: { client },
+          context: { client: contextClient },
           videoId,
           playbackContext: { contentPlaybackContext: { html5Preference: 'HTML5_PREF_WANTS' } },
           contentCheckOk: true,
@@ -709,7 +741,7 @@ async function playerRequest(videoId, visitor) {
     );
     if (!res.ok) throw new Error(`YouTube player failed (HTTP ${res.status})`);
     return res.json();
-  });
+  }, PLAYER_TIMEOUT_MS);
 }
 
 async function mintVisitor() {
@@ -721,7 +753,7 @@ async function mintVisitor() {
       });
       if (!res.ok) return '';
       return res.text();
-    }, 12000);
+    }, 8000);
     const match =
       html.match(/"VISITOR_DATA"\s*:\s*"([^"]+)"/) || html.match(/"visitorData"\s*:\s*"([^"]+)"/);
     if (match?.[1]) {
@@ -752,62 +784,178 @@ async function resolveAudio(videoId, { force = false } = {}) {
   return task;
 }
 
+const BROWSER_CACHE_KEY = 'syncbeat:streams:v1';
+let streamCacheListener = null;
+
+function browserCacheAvailable() {
+  return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
+}
+
+function readBrowserCache() {
+  if (!browserCacheAvailable()) return;
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(BROWSER_CACHE_KEY) || '[]');
+    if (!Array.isArray(raw)) return;
+    const now = Date.now();
+    for (const item of raw) {
+      if (!Array.isArray(item)) continue;
+      const [id, entry] = item;
+      if (!/^[a-zA-Z0-9_-]{6,20}$/.test(String(id)) || !entry?.url) continue;
+      if (!(Number(entry.expiresAt) > now + 60000)) continue;
+      streamCache.set(String(id), {
+        url: String(entry.url),
+        mimeType: String(entry.mimeType || 'audio/mp4'),
+        expiresAt: Number(entry.expiresAt),
+        contentLength: Number(entry.contentLength) || 0,
+      });
+    }
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+function persistStreamCache() {
+  if (browserCacheAvailable()) {
+    try {
+      const now = Date.now();
+      const list = [...streamCache.entries()].filter(([, entry]) => entry.expiresAt > now + 60000);
+      window.localStorage.setItem(BROWSER_CACHE_KEY, JSON.stringify(list.slice(-60)));
+    } catch {
+      /* storage unavailable */
+    }
+  }
+  try {
+    streamCacheListener?.();
+  } catch {
+    /* ignore listener errors */
+  }
+}
+
+function importStreamCache(entries) {
+  if (!Array.isArray(entries)) return;
+  const now = Date.now();
+  for (const item of entries) {
+    if (!Array.isArray(item)) continue;
+    const [id, entry] = item;
+    if (!/^[a-zA-Z0-9_-]{6,20}$/.test(String(id)) || !entry?.url) continue;
+    if (!(Number(entry.expiresAt) > now + 60000)) continue;
+    streamCache.set(String(id), {
+      url: String(entry.url),
+      mimeType: String(entry.mimeType || 'audio/mp4'),
+      expiresAt: Number(entry.expiresAt),
+      contentLength: Number(entry.contentLength) || 0,
+    });
+  }
+}
+
+function exportStreamCache() {
+  const now = Date.now();
+  return [...streamCache.entries()].filter(([, entry]) => entry.expiresAt > now + 60000);
+}
+
+function setStreamCacheListener(listener) {
+  streamCacheListener = typeof listener === 'function' ? listener : null;
+}
+
+readBrowserCache();
+
+let warmTask = null;
+
+/** Fetch a visitor token in the background so the first song resolves fast. */
+function warmUp() {
+  if (freshVisitor()) return Promise.resolve(visitorData);
+  if (!warmTask) {
+    warmTask = mintVisitor().finally(() => {
+      warmTask = null;
+    });
+  }
+  return warmTask;
+}
+
 async function resolveAudioFresh(videoId, { force = false } = {}) {
   const cached = streamCache.get(videoId);
   if (!force && cached && cached.expiresAt > Date.now()) return cached;
 
   let visitor = freshVisitor();
-  let data = await playerRequest(videoId, visitor);
-
-  if (data?.playabilityStatus?.status !== 'OK') {
-    const minted = freshVisitor() || (await mintVisitor());
-    if (minted && minted !== visitor) {
-      visitor = minted;
-      data = await playerRequest(videoId, visitor);
+  if (!visitor && warmTask) {
+    try {
+      visitor = (await warmTask) || freshVisitor();
+    } catch {
+      visitor = freshVisitor();
     }
   }
-  rememberVisitor(data?.responseContext?.visitorData);
+  let lastError = null;
 
-  if (data?.playabilityStatus?.status !== 'OK') {
-    const reason = data?.playabilityStatus?.reason;
-    throw new Error(reason ? `Video unavailable: ${reason}` : 'Video unavailable');
+  for (let round = 0; round < 2; round += 1) {
+    for (const client of PLAYER_CLIENTS) {
+      let data;
+      try {
+        data = await playerRequest(client, videoId, visitor || '');
+      } catch (error) {
+        lastError = error;
+        continue;
+      }
+
+      const status = data?.playabilityStatus?.status;
+      if (status === 'OK') {
+        const nextVisitor = data?.responseContext?.visitorData;
+        if (typeof nextVisitor === 'string' && nextVisitor) rememberVisitor(nextVisitor);
+
+        const formats = [];
+        for (const key of ['adaptiveFormats', 'formats']) {
+          const list = data?.streamingData?.[key];
+          if (Array.isArray(list)) formats.push(...list);
+        }
+        const audio = formats.filter(
+          (format) =>
+            typeof format?.mimeType === 'string' &&
+            format.mimeType.startsWith('audio/') &&
+            typeof format.url === 'string'
+        );
+        if (audio.length) {
+          const mp4 = audio.filter((format) => format.mimeType.startsWith('audio/mp4'));
+          const pool = mp4.length ? mp4 : audio;
+          pool.sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
+          const chosen = pool[0];
+          const entry = {
+            url: chosen.url,
+            mimeType: String(chosen.mimeType).split(';')[0].trim(),
+            expiresAt: Date.now() + STREAM_TTL_MS,
+            contentLength: Number(chosen.contentLength) || 0,
+          };
+          streamCache.set(videoId, entry);
+          if (streamCache.size > 80) {
+            const oldest = [...streamCache.entries()].sort((a, b) => a[1].expiresAt - b[1].expiresAt)[0];
+            if (oldest) streamCache.delete(oldest[0]);
+          }
+          persistStreamCache();
+          return entry;
+        }
+        lastError = new Error('No playable audio stream found');
+        continue;
+      }
+
+      const reason = String(data?.playabilityStatus?.reason || '');
+      lastError = new Error(reason ? `Video unavailable: ${reason}` : 'Video unavailable');
+      // A cached visitor can go stale (for example after a network or IP
+      // change). Do not retry the other clients with it: get a fresh visitor
+      // first so the next round succeeds quickly.
+      if (round === 0 && /sign in|not a bot|login required/i.test(reason)) break;
+    }
+
+    if (round === 0) {
+      const minted = await mintVisitor();
+      if (!minted) break;
+      visitor = minted;
+    }
   }
 
-  const formats = [];
-  for (const key of ['adaptiveFormats', 'formats']) {
-    const list = data?.streamingData?.[key];
-    if (Array.isArray(list)) formats.push(...list);
-  }
-
-  const audio = formats.filter(
-    (format) =>
-      typeof format?.mimeType === 'string' &&
-      format.mimeType.startsWith('audio/') &&
-      typeof format.url === 'string'
-  );
-  if (!audio.length) throw new Error('No playable audio stream found');
-
-  const mp4 = audio.filter((format) => format.mimeType.startsWith('audio/mp4'));
-  const pool = mp4.length ? mp4 : audio;
-  pool.sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
-  const chosen = pool[0];
-
-  const entry = {
-    url: chosen.url,
-    mimeType: String(chosen.mimeType).split(';')[0].trim(),
-    expiresAt: Date.now() + STREAM_TTL_MS,
-    contentLength: Number(chosen.contentLength) || 0,
-  };
-  streamCache.set(videoId, entry);
-  if (streamCache.size > 80) {
-    const oldest = [...streamCache.entries()].sort((a, b) => a[1].expiresAt - b[1].expiresAt)[0];
-    if (oldest) streamCache.delete(oldest[0]);
-  }
-  return entry;
+  throw lastError || new Error('Video unavailable');
 }
 
 function forgetStream(videoId) {
   streamCache.delete(videoId);
+  persistStreamCache();
 }
 
 module.exports = {
@@ -816,6 +964,10 @@ module.exports = {
   related,
   resolveAudio,
   forgetStream,
+  warmUp,
+  importStreamCache,
+  exportStreamCache,
+  setStreamCacheListener,
   // exported for diagnostics
   _internal: { normalize, similarity, matchScore, rank, scriptOf, sameSong },
 };

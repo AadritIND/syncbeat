@@ -97,6 +97,7 @@ export function TrackRow({ track, index, list, extra, hideIndex = false }) {
         onDoubleClick={() => app.playTrack(track, list)}
         onContextMenu={menu.openAtPointer}
         onPointerEnter={() => app.prewarmTrack(track.id)}
+        onPointerDown={() => app.prewarmTrack(track.id)}
         {...drag.dragProps}
       >
         {hideIndex ? null : (
@@ -195,6 +196,7 @@ export function TrackCard({ track, list, variant = 'card' }) {
           onDoubleClick={() => app.playTrack(track, list)}
           onContextMenu={menu.openAtPointer}
           onPointerEnter={() => app.prewarmTrack(track.id)}
+          onPointerDown={() => app.prewarmTrack(track.id)}
           {...drag.dragProps}
         >
           <button
@@ -255,6 +257,7 @@ export function TrackCard({ track, list, variant = 'card' }) {
         onDoubleClick={() => app.playTrack(track, list)}
         onContextMenu={menu.openAtPointer}
         onPointerEnter={() => app.prewarmTrack(track.id)}
+        onPointerDown={() => app.prewarmTrack(track.id)}
         {...drag.dragProps}
       >
         <div className="track-card-art">

@@ -1,9 +1,13 @@
-import { search, suggestions, related, resolveAudio } from './youtube.js';
+import { search, suggestions, related, resolveAudio, warmUp } from './youtube.js';
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 import { createAndroidUpdater } from './updater.js';
 
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.8.1';
 const FRIENDS_SERVER = 'https://syncbeat-friends.onrender.com';
+
+// Get the YouTube visitor token ready while the app boots so the first song
+// skips the extra sign-in round trip.
+warmUp().catch(() => {});
 
 let roomUpdateHandler = null;
 let roomStatusHandler = null;

@@ -80,6 +80,14 @@ public class SyncBeatPlugin extends Plugin {
     @Override
     public void load() {
         instance = this;
+        // Start the playback service with the app so the first song does not
+        // wait for the service to come up.
+        try {
+            Context context = getContext();
+            context.startService(new Intent(context, PlaybackService.class));
+        } catch (Exception ignored) {
+            /* started again on the first play */
+        }
     }
 
     @Override

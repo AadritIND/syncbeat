@@ -449,6 +449,7 @@ function TopResult({ track }) {
     <SpotlightCard
       className="top-result"
       onPointerEnter={() => app.prewarmTrack(track.id)}
+      onPointerDown={() => app.prewarmTrack(track.id)}
       onContextMenu={(event) => {
         event.preventDefault();
         setMenu({ x: event.clientX, y: event.clientY });

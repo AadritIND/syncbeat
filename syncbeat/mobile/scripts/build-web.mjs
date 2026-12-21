@@ -34,7 +34,7 @@ await cp(assetsDir, path.join(wwwDir, 'assets'), { recursive: true });
 let youtube = await readFile(path.join(appDir, 'electron', 'youtube.js'), 'utf8');
 youtube = youtube.replace(/^'use strict';\s*/, '');
 youtube = youtube.replaceAll('await fetch(', 'await httpFetch(');
-youtube = youtube.replace(/module\.exports = \{[\s\S]*$/m, 'export { search, suggestions, related, resolveAudio, forgetStream };\n');
+youtube = youtube.replace(/module\.exports = \{[\s\S]*$/m, 'export { search, suggestions, related, resolveAudio, forgetStream, warmUp };\n');
 await writeFile(
   path.join(wwwDir, 'native', 'youtube.js'),
   `import { httpFetch } from './http.js';\n\n${youtube}`,
