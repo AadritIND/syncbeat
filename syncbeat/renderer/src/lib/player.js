@@ -5,6 +5,10 @@
  */
 const MAX_RECOVERIES = 8;
 const STALL_MS = 12000;
+
+function isWebPlatform() {
+  return typeof window !== 'undefined' && window.syncbeat?.platform === 'web';
+}
 const BUFFERED_STALL_MS = 25000;
 const LOAD_STALL_MS = 25000;
 
@@ -274,8 +278,12 @@ export class Player {
     this.emit('buffering', true);
 
     // Retry a failed load at once; a new request often reaches a healthy
-    // server right away. Later retries back off so a long outage is calm.
-    const delay = this.recoveries <= 1 ? 0 : Math.min(5000, 300 * 2 ** (this.recoveries - 2));
+    // server right away. The web relay can refuse a few requests in a row from
+    // a busy edge, so the web app retries a few more times straight away.
+    // Later retries back off so a long outage is calm.
+    const instant = isWebPlatform() ? 4 : 1;
+    const delay =
+      this.recoveries <= instant ? 0 : Math.min(5000, 300 * 2 ** (this.recoveries - instant - 1));
     clearTimeout(this.recoveryTimer);
     this.recoveryTimer = setTimeout(() => {
       this.recovering = false;
