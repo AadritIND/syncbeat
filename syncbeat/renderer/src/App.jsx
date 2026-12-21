@@ -17,8 +17,8 @@ import LibraryPage from './pages/LibraryPage.jsx';
 import PlaylistsPage from './pages/PlaylistsPage.jsx';
 import LikedSongsPage from './pages/LikedSongsPage.jsx';
 import ListeningPage from './pages/ListeningPage.jsx';
-import FriendsPage from './pages/FriendsPage.jsx';
-import ChatsPage from './pages/ChatsPage.jsx';
+import FriendsPage, { FriendProfilePage } from './pages/FriendsPage.jsx';
+import ChatPage from './pages/ChatPage.jsx';
 import RoomPage from './pages/RoomPage.jsx';
 
 const PAGES = {
@@ -29,7 +29,8 @@ const PAGES = {
   liked: LikedSongsPage,
   listening: ListeningPage,
   friends: FriendsPage,
-  chats: ChatsPage,
+  chat: ChatPage,
+  friend: FriendProfilePage,
   room: RoomPage,
 };
 
@@ -41,7 +42,8 @@ const TITLES = {
   liked: 'Liked Songs',
   listening: 'Listening Stats',
   friends: 'Friends',
-  chats: 'Chats',
+  chat: 'Chat',
+  friend: 'Friend Profile',
   room: 'Listening Rooms',
 };
 
@@ -57,9 +59,9 @@ export default function App() {
     setMobileNavOpen(false);
   }, [app.view, app.navKey]);
 
-  // A chat counts as read only while the Chats screen is open.
+  // A chat counts as read only while its chat screen is open.
   useEffect(() => {
-    if (app.view !== 'chats') app.friends?.clearActive?.();
+    if (app.view !== 'chat') app.friends?.clearActive?.();
   }, [app.view]);
 
   useEffect(() => {
@@ -84,6 +86,14 @@ export default function App() {
       }
       if (app.queueOpen) {
         app.setQueueOpen(false);
+        return;
+      }
+      if (app.view === 'friend') {
+        app.navigate('chat', { type: 'dm', id: app.viewOptions?.id || '' });
+        return;
+      }
+      if (app.view === 'chat') {
+        app.navigate('friends');
         return;
       }
       if (app.view !== 'home') {

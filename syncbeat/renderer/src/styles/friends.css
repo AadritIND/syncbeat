@@ -127,6 +127,11 @@
   align-items: start;
 }
 
+.friends-layout-single {
+  grid-template-columns: minmax(0, 720px);
+  justify-content: center;
+}
+
 .friends-side {
   position: sticky;
   top: 12px;
@@ -577,6 +582,109 @@
   border-top: 1px solid var(--line);
 }
 
+/* Friend profile screen -------------------------------------------- */
+
+.friend-profile-page .friend-main {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.friend-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 8px;
+}
+
+.friend-stat-box {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.friend-stat-box b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.friend-stat-box span {
+  display: block;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.friend-stats-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.friend-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.friend-rank-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.friend-rank-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.friend-rank-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.friend-rank-copy b {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-rank-copy small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-rank-song {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.friend-rank-song .cover {
+  flex: none;
+}
+
 /* Chat screen ------------------------------------------------------ */
 
 .friends-chat-link {
@@ -608,22 +716,10 @@
   font-size: 11.5px;
 }
 
-.chats-layout {
-  display: grid;
-  grid-template-columns: minmax(270px, 330px) minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-
-.chats-side {
-  position: sticky;
-  top: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: calc(100vh - var(--topbar-h) - var(--player-h) - var(--tabs-h, 0px) - 200px);
-  padding: 14px;
-  overflow-y: auto;
+.chat-page {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
 }
 
 .chats-main {
@@ -660,8 +756,39 @@
 }
 
 .chats-back-btn {
-  display: none;
+  display: inline-flex;
   padding: 0 8px;
+}
+
+.chat-profile-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: -6px;
+  padding: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.chat-profile-link:hover {
+  background: var(--hover);
+}
+
+.chat-profile-name {
+  display: block;
+  margin: 2px 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .chats-empty {
@@ -1140,31 +1267,17 @@
 /* Responsive -------------------------------------------------------- */
 
 @media (max-width: 1080px) {
-  .friends-layout,
-  .chats-layout {
+  .friends-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .friends-side,
-  .chats-side {
+  .friends-side {
     position: static;
     max-height: none;
   }
 
   .friends-empty {
     min-height: 220px;
-  }
-
-  .chats-layout.has-chat .chats-side {
-    display: none;
-  }
-
-  .chats-layout:not(.has-chat) .chats-empty {
-    display: none;
-  }
-
-  .chats-back-btn {
-    display: inline-flex;
   }
 
   .chats-main {
@@ -1193,7 +1306,8 @@
     justify-content: space-between;
   }
 
-  .friend-overview {
+  .friend-overview,
+  .friend-stats-lists {
     grid-template-columns: minmax(0, 1fr);
   }
 

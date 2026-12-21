@@ -1,12 +1,11 @@
-import { BarChart3, Home, Library, MessageCircle, Search, Users, UsersRound } from 'lucide-react';
+import { BarChart3, Home, Library, Search, Users, UsersRound } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 
 const TABS = [
   { id: 'home', label: 'Home', icon: Home, views: ['home'] },
   { id: 'search', label: 'Search', icon: Search, views: ['search'] },
   { id: 'library', label: 'Library', icon: Library, views: ['library', 'playlists', 'liked'] },
-  { id: 'friends', label: 'Friends', icon: UsersRound, views: ['friends'], badge: true },
-  { id: 'chats', label: 'Chats', icon: MessageCircle, views: ['chats'], badge: true },
+  { id: 'friends', label: 'Friends', icon: UsersRound, views: ['friends', 'chat', 'friend'], badge: true },
   { id: 'listening', label: 'Stats', icon: BarChart3, views: ['listening'] },
   { id: 'room', label: 'Rooms', icon: Users, views: ['room'] },
 ];
@@ -16,7 +15,9 @@ export default function MobileTabs() {
   const active = TABS.find((tab) => tab.views.includes(app.view))?.id || 'home';
   const inRoom = Boolean(app.room);
   const badgeFor = (tabId) =>
-    tabId === 'chats' ? app.friends?.unreadTotal || 0 : tabId === 'friends' ? app.friends?.pendingCount || 0 : 0;
+    tabId === 'friends'
+      ? (app.friends?.pendingCount || 0) + (app.friends?.unreadTotal || 0)
+      : 0;
 
   return (
     <nav className="mobile-tabs" aria-label="Main navigation">

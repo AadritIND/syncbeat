@@ -2,7 +2,7 @@ import { search, suggestions, related, resolveAudio } from './youtube.js';
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 import { createAndroidUpdater } from './updater.js';
 
-const APP_VERSION = '2.7.1';
+const APP_VERSION = '2.8.0';
 const FRIENDS_SERVER = 'https://syncbeat-friends.onrender.com';
 
 let roomUpdateHandler = null;

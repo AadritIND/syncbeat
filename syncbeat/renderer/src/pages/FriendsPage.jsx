@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  ArrowLeft,
   Camera,
   Check,
-  Crown,
   Headphones,
-  LogOut,
   MessageCircle,
   Music,
   Play,
@@ -13,7 +12,6 @@ import {
   RefreshCw,
   Search,
   Send,
-  Settings,
   Share2,
   Trash2,
   UserMinus,
@@ -145,8 +143,8 @@ function FriendsSetup() {
             Your <em>friends</em>
           </h1>
           <p>
-            Add friends by username, see who is online, what they are listening to and their listening stats. Chats
-            have their own screen.
+            Add friends by username, see who is online and what they are listening to. Open a friend to chat on a
+            separate screen, and open their profile from the chat to see all their stats.
           </p>
         </div>
       </header>
@@ -239,13 +237,13 @@ function FriendsSetup() {
 /* Friend row + list                                                   */
 /* ------------------------------------------------------------------ */
 
-export function FriendRow({ friend, activeId, unreadCount, onOpen }) {
+export function FriendRow({ friend, unreadCount, onOpen }) {
   const np = friend.nowPlaying?.track;
   const subtitle = np ? nowPlayingText(friend) : presenceText(friend);
   return (
     <button
       type="button"
-      className={`friend-row ${activeId === friend.id ? 'is-active' : ''}`.trim()}
+      className="friend-row"
       data-friend-id={friend.id}
       onClick={() => onOpen(friend.id)}
     >
@@ -269,7 +267,7 @@ export function FriendRow({ friend, activeId, unreadCount, onOpen }) {
   );
 }
 
-export function GroupRow({ group, activeId, unreadCount, onOpen }) {
+export function GroupRow({ group, unreadCount, onOpen }) {
   const last = group.lastMessage;
   const preview = last
     ? last.kind === 'track'
@@ -279,7 +277,7 @@ export function GroupRow({ group, activeId, unreadCount, onOpen }) {
   return (
     <button
       type="button"
-      className={`friend-row group-row ${activeId === group.id ? 'is-active' : ''}`.trim()}
+      className="friend-row group-row"
       data-group-id={group.id}
       onClick={() => onOpen(group.id)}
     >
@@ -501,28 +499,75 @@ export function ChatThread({ type, targetId, targetLabel, messages, typing, show
 }
 
 /* ------------------------------------------------------------------ */
-/* Friend profile panel                                                */
+/* Friend profile screen                                               */
 /* ------------------------------------------------------------------ */
 
-function FriendPanel({ friend }) {
+export function FriendProfilePage() {
   const app = useApp();
   const friends = app.friends;
+  const friendId = app.viewOptions?.id || '';
+  const friend = friends.friends.find((item) => item.id === friendId) || null;
+
+  if (!friends.account || !friends.me) {
+    return (
+      <div className="page friends-page friend-profile-page">
+        <section className="panel friends-empty">
+          <EmptyState
+            icon={UsersRound}
+            title="Set up Friends first"
+            text="Create your friends profile to see friend profiles and listening stats."
+          >
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => app.navigate('friends')}>
+              <UsersRound size={15} /> Open Friends
+            </button>
+          </EmptyState>
+        </section>
+      </div>
+    );
+  }
+
+  if (!friend) {
+    return (
+      <div className="page friends-page friend-profile-page">
+        <section className="panel friends-empty">
+          <EmptyState
+            icon={UsersRound}
+            title="Friend not found"
+            text="This friend may have been removed, or the profile is still loading."
+          >
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => app.navigate('friends')}>
+              <ArrowLeft size={15} /> Back to Friends
+            </button>
+          </EmptyState>
+        </section>
+      </div>
+    );
+  }
+
   const np = friend.nowPlaying;
   const npTrack = trackShape(np?.track);
   const stats = friend.stats;
+  const topArtists = stats?.topArtists || [];
+  const topSongs = stats?.topSongs || [];
+
+  const backToChat = () => app.navigate('chat', { type: 'dm', id: friend.id });
 
   const openMessage = () => {
     friends.openChat('dm', friend.id);
-    app.navigate('chats');
+    app.navigate('chat', { type: 'dm', id: friend.id });
   };
 
   const removeFriend = () => {
     app.openModal('confirm', {
       title: `Remove ${friend.name}?`,
-      message: `You will stop seeing their presence and stats, and you can only message each other again after adding each other again.`,
+      message:
+        'You will stop seeing their presence and stats, and you can only message each other again after adding each other again.',
       confirmLabel: 'Remove friend',
       danger: true,
-      onConfirm: () => friends.removeFriend(friend.id),
+      onConfirm: () => {
+        friends.removeFriend(friend.id);
+        app.navigate('friends');
+      },
     });
   };
 
@@ -535,199 +580,158 @@ function FriendPanel({ friend }) {
   };
 
   return (
-    <section className="panel friend-main">
-      <div className="friend-head">
-        <span className="friend-avatar-wrap is-large">
-          <UserAvatar
-            className="friend-head-avatar"
-            name={friend.name}
-            username={friend.username}
-            avatar={friend.avatar}
-            size="lg"
-          />
-          <span className={`presence-dot ${friend.online ? 'is-on' : ''}`.trim()} />
-        </span>
-        <div className="friend-head-copy">
-          <span className="panel-kicker">@{friend.username}</span>
-          <h2>{friend.name}</h2>
-          <span className={`friend-presence ${friend.online ? 'is-on' : ''}`.trim()}>
-            {presenceText(friend)}
-            {npTrack ? ` · ${nowPlayingText(friend)}` : ''}
+    <div className="page friends-page friend-profile-page">
+      <section className="panel friend-main">
+        <div className="friend-head">
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm chat-back-btn"
+            onClick={backToChat}
+            aria-label="Back to chat"
+            data-back-to-chat
+          >
+            <ArrowLeft size={16} />
+          </button>
+          <span className="friend-avatar-wrap is-large">
+            <UserAvatar
+              className="friend-head-avatar"
+              name={friend.name}
+              username={friend.username}
+              avatar={friend.avatar}
+              size="lg"
+            />
+            <span className={`presence-dot ${friend.online ? 'is-on' : ''}`.trim()} />
           </span>
-        </div>
-        <div className="friend-head-actions">
-          <button type="button" className="btn btn-primary btn-sm" onClick={openMessage} data-open-chat="dm">
-            <MessageCircle size={14} /> Message
-          </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={shareSong}>
-            <Share2 size={14} /> Share song
-          </button>
-          <button type="button" className="btn btn-ghost btn-sm friend-remove-btn" onClick={removeFriend}>
-            <UserMinus size={14} /> Remove
-          </button>
-        </div>
-      </div>
-
-      <div className="friend-overview">
-        <div className="friend-inset friend-now">
-          <span className="panel-kicker">Now playing</span>
-          {npTrack ? (
-            <div className="friend-now-row">
-              <Cover track={npTrack} size="sm" />
-              <div className="friend-now-copy">
-                <b title={npTrack.title}>{npTrack.title}</b>
-                <small>
-                  {npTrack.author} · {np?.playing ? 'Playing' : 'Paused'}
-                </small>
-              </div>
-              <IconButton label={`Play ${npTrack.title}`} size="sm" onClick={() => app.playTrack(npTrack)}>
-                <Play size={14} fill="currentColor" />
-              </IconButton>
-            </div>
-          ) : (
-            <p className="friend-muted">Not listening to anything right now.</p>
-          )}
-        </div>
-
-        <div className="friend-inset friend-stats">
-          <span className="panel-kicker">Listening stats · this week</span>
-          {stats && stats.totalMs ? (
-            <>
-              <div className="friend-stat-line">
-                <b>{formatMinutes(stats.totalMs)}</b>
-                <span>
-                  {plural(stats.plays || 0, 'play')} · {plural(stats.uniqueArtists || 0, 'artist')}
-                  {stats.streak ? ` · ${plural(stats.streak, 'day')} streak` : ''}
-                </span>
-              </div>
-              {stats.topArtists?.length ? (
-                <div className="friend-chips">
-                  {stats.topArtists.slice(0, 4).map((artist) => (
-                    <span className="friend-chip" key={artist.name}>
-                      {artist.name}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-              {stats.topSongs?.[0] ? (
-                <div className="friend-top-song">
-                  <Cover track={trackShape(stats.topSongs[0]) || stats.topSongs[0]} size="sm" />
-                  <div className="friend-now-copy">
-                    <b title={stats.topSongs[0].title}>{stats.topSongs[0].title}</b>
-                    <small>{stats.topSongs[0].artist || stats.topSongs[0].author} · top track</small>
-                  </div>
-                  <IconButton
-                    label={`Play ${stats.topSongs[0].title}`}
-                    size="sm"
-                    onClick={() => app.playTrack(trackShape(stats.topSongs[0]))}
-                  >
-                    <Play size={14} fill="currentColor" />
-                  </IconButton>
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <p className="friend-muted">No listening stats shared yet.</p>
-          )}
-        </div>
-      </div>
-
-      <p className="friend-chat-note">
-        <MessageCircle size={14} /> Messages and song shares open on the Chats screen.
-      </p>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Group panel                                                         */
-/* ------------------------------------------------------------------ */
-
-function GroupPanel({ group }) {
-  const app = useApp();
-  const friends = app.friends;
-  const meId = friends.me?.id || friends.account?.userId;
-  const isOwner = group.ownerId === meId;
-
-  const openChat = () => {
-    friends.openChat('group', group.id);
-    app.navigate('chats');
-  };
-
-  const leave = () => {
-    app.openModal('confirm', {
-      title: `Leave ${group.name}?`,
-      message: 'You will stop getting group messages and song shares from this group.',
-      confirmLabel: 'Leave group',
-      danger: true,
-      onConfirm: () => friends.leaveGroup(group.id),
-    });
-  };
-
-  const shareSong = () => {
-    app.openModal('share-song', {
-      scope: 'group',
-      targetId: group.id,
-      label: group.name,
-    });
-  };
-
-  return (
-    <section className="panel friend-main group-main">
-      <div className="friend-head">
-        <span className="group-avatar group-avatar-lg">
-          <UsersRound size={22} />
-        </span>
-        <div className="friend-head-copy">
-          <span className="panel-kicker">Group · {plural(group.members.length, 'member')}</span>
-          <h2>{group.name}</h2>
-          <span className="friend-presence">
-            {group.members
-              .slice(0, 4)
-              .map((member) => member.name)
-              .join(', ')}
-            {group.members.length > 4 ? ` +${group.members.length - 4}` : ''}
-          </span>
-        </div>
-        <div className="friend-head-actions">
-          <button type="button" className="btn btn-primary btn-sm" onClick={openChat} data-open-chat="group">
-            <MessageCircle size={14} /> Open chat
-          </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={shareSong}>
-            <Share2 size={14} /> Share song
-          </button>
-          {isOwner ? (
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => app.openModal('manage-group', { group })}
-            >
-              <Settings size={14} /> Manage
-            </button>
-          ) : null}
-          <button type="button" className="btn btn-ghost btn-sm friend-remove-btn" onClick={leave}>
-            <LogOut size={14} /> Leave
-          </button>
-        </div>
-      </div>
-
-      <div className="group-member-strip">
-        {group.members.map((member) => (
-          <span className="group-member-chip" key={member.id}>
-            <span className="friend-avatar-wrap is-tiny">
-              <UserAvatar name={member.name} username={member.username} avatar={member.avatar} size="sm" />
-              <span className={`presence-dot ${member.online ? 'is-on' : ''}`.trim()} />
+          <div className="friend-head-copy">
+            <span className="panel-kicker">@{friend.username}</span>
+            <h2>{friend.name}</h2>
+            <span className={`friend-presence ${friend.online ? 'is-on' : ''}`.trim()}>
+              {presenceText(friend)}
+              {npTrack ? ` · ${nowPlayingText(friend)}` : ''}
             </span>
-            <span>{member.name}</span>
-            {member.id === group.ownerId ? <Crown size={11} /> : null}
-          </span>
-        ))}
-      </div>
+          </div>
+          <div className="friend-head-actions">
+            <button type="button" className="btn btn-primary btn-sm" onClick={openMessage} data-open-chat="dm">
+              <MessageCircle size={14} /> Message
+            </button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={shareSong}>
+              <Share2 size={14} /> Share song
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm friend-remove-btn" onClick={removeFriend}>
+              <UserMinus size={14} /> Remove
+            </button>
+          </div>
+        </div>
 
-      <p className="friend-chat-note">
-        <MessageCircle size={14} /> Group messages and song shares open on the Chats screen.
-      </p>
-    </section>
+        <div className="friend-overview">
+          <div className="friend-inset friend-now">
+            <span className="panel-kicker">Now playing</span>
+            {npTrack ? (
+              <div className="friend-now-row">
+                <Cover track={npTrack} size="sm" />
+                <div className="friend-now-copy">
+                  <b title={npTrack.title}>{npTrack.title}</b>
+                  <small>
+                    {npTrack.author} · {np?.playing ? 'Playing' : 'Paused'}
+                  </small>
+                </div>
+                <IconButton label={`Play ${npTrack.title}`} size="sm" onClick={() => app.playTrack(npTrack)}>
+                  <Play size={14} fill="currentColor" />
+                </IconButton>
+              </div>
+            ) : (
+              <p className="friend-muted">Not listening to anything right now.</p>
+            )}
+          </div>
+
+          <div className="friend-inset friend-stats">
+            <span className="panel-kicker">Listening stats · this week</span>
+            {stats && stats.totalMs ? (
+              <div className="friend-stat-grid">
+                <div className="friend-stat-box">
+                  <b>{formatMinutes(stats.totalMs)}</b>
+                  <span>listening time</span>
+                </div>
+                <div className="friend-stat-box">
+                  <b>{Number(stats.plays) || 0}</b>
+                  <span>plays</span>
+                </div>
+                <div className="friend-stat-box">
+                  <b>{Number(stats.uniqueSongs) || 0}</b>
+                  <span>unique songs</span>
+                </div>
+                <div className="friend-stat-box">
+                  <b>{Number(stats.uniqueArtists) || 0}</b>
+                  <span>unique artists</span>
+                </div>
+                <div className="friend-stat-box">
+                  <b>{Number(stats.streak) || 0}</b>
+                  <span>day streak</span>
+                </div>
+              </div>
+            ) : (
+              <p className="friend-muted">No listening stats shared yet.</p>
+            )}
+          </div>
+        </div>
+
+        <div className="friend-stats-lists">
+          <div className="friend-inset friend-stats">
+            <span className="panel-kicker">Top artists · this week</span>
+            {topArtists.length ? (
+              <ol className="friend-rank-list">
+                {topArtists.map((artist, index) => (
+                  <li key={artist.name || index}>
+                    <span className="friend-rank-num">{index + 1}</span>
+                    <span className="friend-rank-copy">
+                      <b>{artist.name}</b>
+                      <small>
+                        {formatMinutes(artist.ms || 0)} · {plural(artist.plays || 0, 'play')}
+                      </small>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="friend-muted">No artist stats shared yet.</p>
+            )}
+          </div>
+
+          <div className="friend-inset friend-stats">
+            <span className="panel-kicker">Top songs · this week</span>
+            {topSongs.length ? (
+              <ol className="friend-rank-list">
+                {topSongs.map((song, index) => {
+                  const shape = trackShape(song);
+                  return (
+                    <li key={song.id || index}>
+                      <span className="friend-rank-num">{index + 1}</span>
+                      <span className="friend-rank-song">
+                        <Cover track={shape || song} size="sm" />
+                        <span className="friend-now-copy">
+                          <b title={song.title}>{song.title}</b>
+                          <small>
+                            {song.artist || song.author || 'YouTube'} · {formatMinutes(song.ms || 0)} ·{' '}
+                            {plural(song.plays || 0, 'play')}
+                          </small>
+                        </span>
+                      </span>
+                      {shape ? (
+                        <IconButton label={`Play ${shape.title}`} size="sm" onClick={() => app.playTrack(shape)}>
+                          <Play size={14} fill="currentColor" />
+                        </IconButton>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : (
+              <p className="friend-muted">No song stats shared yet.</p>
+            )}
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -744,14 +748,11 @@ export default function FriendsPage() {
   const [addMessage, setAddMessage] = useState('');
   const [addError, setAddError] = useState('');
   const [filter, setFilter] = useState('');
-  const [selected, setSelected] = useState(() => app.viewOptions?.select || null);
 
   if (!friends.account || !friends.me) {
     return <FriendsSetup />;
   }
 
-  const selectedFriend = selected?.type === 'dm' ? friends.friends.find((friend) => friend.id === selected.id) || null : null;
-  const selectedGroup = selected?.type === 'group' ? friends.groups.find((group) => group.id === selected.id) || null : null;
   const query = filter.trim().toLowerCase();
   const friendsList = [...friends.friends]
     .sort((a, b) => {
@@ -817,17 +818,11 @@ export default function FriendsPage() {
           </h1>
           <p>
             {friends.friends.length
-              ? `${plural(friends.friends.length, 'friend')} · ${onlineCount} online · ${plural(friends.groups.length, 'group')}`
+              ? `${plural(friends.friends.length, 'friend')} · ${onlineCount} online · ${plural(friends.groups.length, 'group')} · pick a friend to chat`
               : 'Add friends by username to see their presence, now playing and listening stats.'}
           </p>
         </div>
         <div className="friends-head-actions">
-          <button type="button" className="btn btn-primary btn-sm friends-chat-link" onClick={() => app.navigate('chats')} data-nav-chats>
-            <MessageCircle size={15} /> Chats
-            {friends.unreadTotal > 0 ? (
-              <span className="friends-chat-count">{friends.unreadTotal > 99 ? '99+' : friends.unreadTotal}</span>
-            ) : null}
-          </button>
           <span className="friends-me">
             <UserAvatar name={friends.me.name} username={friends.me.username} avatar={friends.me.avatar} size="sm" />
             <span>
@@ -850,7 +845,7 @@ export default function FriendsPage() {
         </div>
       ) : null}
 
-      <div className="friends-layout">
+      <div className="friends-layout friends-layout-single">
         <aside className="panel friends-side">
           <div className="segmented friends-tabs" role="tablist" aria-label="Friends sections">
             <button
@@ -973,9 +968,11 @@ export default function FriendsPage() {
                     <FriendRow
                       key={friend.id}
                       friend={friend}
-                      activeId={selected?.type === 'dm' ? selected.id : null}
                       unreadCount={friends.unread[`dm:${friend.id}`] || 0}
-                      onOpen={(id) => setSelected({ type: 'dm', id })}
+                      onOpen={(id) => {
+                        friends.openChat('dm', id);
+                        app.navigate('chat', { type: 'dm', id });
+                      }}
                     />
                   ))
                 ) : (
@@ -1007,9 +1004,11 @@ export default function FriendsPage() {
                     <GroupRow
                       key={group.id}
                       group={group}
-                      activeId={selected?.type === 'group' ? selected.id : null}
                       unreadCount={friends.unread[`group:${group.id}`] || 0}
-                      onOpen={(id) => setSelected({ type: 'group', id })}
+                      onOpen={(id) => {
+                        friends.openChat('group', id);
+                        app.navigate('chat', { type: 'group', id });
+                      }}
                     />
                   ))
                 ) : (
@@ -1027,24 +1026,6 @@ export default function FriendsPage() {
             </>
           )}
         </aside>
-
-        {selectedFriend ? (
-          <FriendPanel friend={selectedFriend} />
-        ) : selectedGroup ? (
-          <GroupPanel group={selectedGroup} />
-        ) : (
-          <section className="panel friends-empty">
-            <EmptyState
-              icon={UsersRound}
-              title={friends.friends.length ? 'Pick a friend to view their profile' : 'Your social space is ready'}
-              text={
-                friends.friends.length
-                  ? 'Select a friend to see their profile, now playing and listening stats. Open the Chats screen to send a message or share a song.'
-                  : 'Add a friend by username. Once they accept, you can see when they are online, what they are listening to and their stats. Open Chats to message or share songs.'
-              }
-            />
-          </section>
-        )}
       </div>
     </div>
   );

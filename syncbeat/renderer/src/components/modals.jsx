@@ -1212,7 +1212,7 @@ export function GroupModal({ group = null, onClose }) {
         app.toast('Group created');
         if (groupId) {
           friends.openChat('group', groupId);
-          if (app.view !== 'chats') app.navigate('chats');
+          app.navigate('chat', { type: 'group', id: groupId });
         }
       }
       onClose();
