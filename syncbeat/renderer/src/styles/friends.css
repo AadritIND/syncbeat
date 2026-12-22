@@ -718,8 +718,18 @@
 
 .chat-page {
   width: 100%;
-  max-width: 980px;
-  margin: 0 auto;
+  max-width: none;
+  height: calc(100dvh - var(--topbar-h) - var(--player-h) - var(--tabs-h, 0px));
+  margin: 0;
+  padding: 0;
+}
+
+.chat-page .chats-main {
+  height: 100%;
+  max-height: none;
+  padding: 14px 16px 16px;
+  border: 0;
+  border-radius: 0;
 }
 
 .chats-main {
