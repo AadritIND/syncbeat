@@ -6,7 +6,7 @@
     <title>What's new — syncBeat</title>
     <meta
       name="description"
-      content="New in syncBeat 2.8.1: songs load and play faster on Windows, Android and the web app. Read the release notes."
+      content="New in syncBeat 2.8.2: fixes songs stuck on loading in the web app and Android app. Read the release notes."
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://syncbeatt.vercel.app/whats-new.html" />
@@ -27,7 +27,7 @@
     <meta property="og:site_name" content="syncBeat" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="What's new — syncBeat" />
-    <meta property="og:description" content="Songs load and play faster on Windows, Android and the web app in syncBeat 2.8.1. Read the release notes." />
+    <meta property="og:description" content="syncBeat 2.8.2 fixes songs stuck on loading in the web app and Android app. Read the release notes." />
     <meta property="og:url" content="https://syncbeatt.vercel.app/whats-new.html" />
     <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -35,7 +35,7 @@
     <meta property="og:image:alt" content="syncBeat — room sync song player for Windows, Mac and Android" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="What's new — syncBeat" />
-    <meta name="twitter:description" content="Songs load and play faster on Windows, Android and the web app in syncBeat 2.8.1. Read the release notes." />
+    <meta name="twitter:description" content="syncBeat 2.8.2 fixes songs stuck on loading in the web app and Android app. Read the release notes." />
     <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
 
     <script type="application/ld+json">
@@ -47,7 +47,7 @@
             "@id": "https://syncbeatt.vercel.app/whats-new.html#webpage",
             "url": "https://syncbeatt.vercel.app/whats-new.html",
             "name": "What's new — syncBeat",
-            "description": "New in syncBeat 2.8.1: songs load and play faster on Windows, Android and the web app. Read the release notes.",
+            "description": "New in syncBeat 2.8.2: fixes songs stuck on loading in the web app and Android app. Read the release notes.",
             "isPartOf": {
               "@type": "WebSite",
               "name": "syncBeat",
@@ -104,12 +104,12 @@
           </div>
           <h1 class="legal-title">New in <em>syncBeat.</em></h1>
           <p class="legal-sub">
-            The latest release is 2.8.1. Songs load and play faster on Windows, Android and the web
-            app, with a warm cache, a warmer next song and a sturdier stream check. The full-screen
-            friend chats and stats profiles from 2.8.0 are still here. Rooms still need no account.
+            The latest release is 2.8.2. It fixes songs that stayed on the loading spinner in the web
+            app and the Android app. The web relay now resolves YouTube from servers that pass the
+            bot check, and Android streams through that relay. Rooms still need no account.
           </p>
           <div class="legal-meta">
-            <span>Updated 21 December 2026</span>
+            <span>Updated 22 December 2026</span>
             <span>8 min read</span>
             <span>Free · no account for rooms</span>
           </div>
@@ -119,6 +119,7 @@
       <div class="shell legal-body">
         <aside class="legal-toc" aria-label="On this page">
           <span class="mono">ON THIS PAGE</span>
+          <a href="#v282">NEW · 2.8.2 loading fix</a>
           <a href="#v281">01 · 2.8.1 faster song load</a>
           <a href="#v280">02 · 2.8.0 friend chats &amp; stats</a>
           <a href="#v271">03 · 2.7.1 Android pause icon</a>
@@ -140,6 +141,29 @@
         </aside>
 
         <div class="legal-main">
+          <section class="legal-section" id="v282">
+            <h2><span>NEW</span> 2.8.2 — songs no longer stick on loading</h2>
+            <p>
+              Version 2.8.2 fixes the bug where a song stayed on the loading spinner and never
+              started in the web app and the Android app. The web relay now resolves YouTube
+              streams from server regions that pass YouTube's bot check and streams the audio
+              from the first healthy region. It also retries a large byte range instead of the
+              open range that Googlevideo refuses.
+            </p>
+            <p>
+              Android now plays songs through the syncBeat relay instead of asking Googlevideo
+              directly, where its HTTP client was refused with a 403 error. Windows and Mac keep
+              the faster song loading from 2.8.1.
+            </p>
+            <div class="callout">
+              <span>UPDATE INSIDE THE APP</span>
+              <p>
+                Android updates inside the app. The web app loads the fixed build when you open
+                it. Windows and Mac install the new 2.8.2 build from the site.
+              </p>
+            </div>
+          </section>
+
           <section class="legal-section" id="v281">
             <h2><span>01</span> 2.8.1 — songs load and play faster</h2>
             <p>
@@ -557,9 +581,9 @@
           </section>
 
           <section class="legal-end" id="download">
-            <h2><span>18</span> Try 2.8.1</h2>
+            <h2><span>18</span> Try 2.8.2</h2>
             <p>
-              Download syncBeat 2.8.1 for Windows, Mac or Android. Or open the web app and start
+              Download syncBeat 2.8.2 for Windows, Mac or Android. Or open the web app and start
               a room without installing anything.
             </p>
             <a class="link-arrow" href="index.html#download">Download syncBeat <span aria-hidden="true">→</span></a>
