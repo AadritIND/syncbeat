@@ -1,7 +1,7 @@
 import { search, suggestions, related } from './youtube.js';
 import { prewarmStream } from './http.js';
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
-import { API_BASE } from '../config.js';
+import { API_BASE, STREAM_BASE } from '../config.js';
 
 /**
  * Browser bridge for the syncBeat web app.
@@ -17,7 +17,7 @@ const APP_VERSION = '2.8.1';
 const FRIENDS_SERVER = 'https://syncbeat-friends.onrender.com';
 
 // The bundled player prefixes every /api/stream/ URL with this base.
-window.SYNCBEAT_STREAM_BASE = API_BASE;
+window.SYNCBEAT_STREAM_BASE = STREAM_BASE;
 const STORE_KEY = 'syncbeat:v2';
 const SESSION_KEY = 'syncbeat:activeRoom';
 const SESSION_TTL_MS = 30 * 60 * 1000;
