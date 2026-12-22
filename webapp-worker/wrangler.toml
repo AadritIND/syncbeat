@@ -3,5 +3,13 @@ main = "src/index.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
 
+[[durable_objects.bindings]]
+name = "STREAM_RELAY"
+class_name = "StreamRelay"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["StreamRelay"]
+
 [observability]
 enabled = true

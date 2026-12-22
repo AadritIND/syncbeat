@@ -5,7 +5,7 @@
  * worker repeats each request on our behalf. Only the small Response surface
  * used by the ported youtube.js is implemented.
  */
-import { API_BASE, STREAM_BASE } from '../config.js';
+import { API_BASE } from '../config.js';
 
 function shape(text, status) {
   return {
@@ -55,7 +55,7 @@ export async function httpFetch(url, options = {}) {
 /** Warm the worker's stream cache without downloading audio. */
 export function prewarmStream(videoId) {
   if (!/^[a-zA-Z0-9_-]{6,20}$/.test(String(videoId || ''))) return;
-  fetch(`${STREAM_BASE}/api/stream/${encodeURIComponent(videoId)}`, {
+  fetch(`${API_BASE}/api/stream/${encodeURIComponent(videoId)}`, {
     method: 'HEAD',
     mode: 'cors',
     cache: 'no-store',
