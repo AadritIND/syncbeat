@@ -499,6 +499,9 @@ export class StreamRelay {
   }
 }
 
+// Remember the region that last answered, so warm repeats skip the race.
+let preferredRegion = null;
+
 async function stream(request, videoId, cors, env) {
   if (!/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) return json({ error: 'Bad video id' }, 400, cors);
   // Browsers always send Origin; the Android app fetches without one.
@@ -564,6 +567,24 @@ async function stream(request, videoId, cors, env) {
     }
   }
 
+  // A warm repeat can go straight to the region that worked last time.
+  if (preferredRegion) {
+    const direct = stubs.find((item) => item.hint === preferredRegion);
+    if (direct) {
+      try {
+        const response = await direct.stub.fetch(internalUrl, { method: 'GET', headers: passthrough });
+        if (response.status !== 502) {
+          const headers = new Headers(response.headers);
+          for (const [key, value] of Object.entries(cors)) headers.set(key, value);
+          return new Response(response.body, { status: response.status, headers });
+        }
+      } catch {
+        /* fall through to the race */
+      }
+      preferredRegion = null;
+    }
+  }
+
   let remaining = stubs;
   let lastError = 'Stream unavailable right now. Please try again.';
   while (remaining.length) {
@@ -577,6 +598,7 @@ async function stream(request, videoId, cors, env) {
     try {
       const response = await picked.stub.fetch(internalUrl, { method: 'GET', headers: passthrough });
       if (response.status !== 502) {
+        preferredRegion = picked.hint;
         const headers = new Headers(response.headers);
         for (const [key, value] of Object.entries(cors)) headers.set(key, value);
         return new Response(response.body, { status: response.status, headers });

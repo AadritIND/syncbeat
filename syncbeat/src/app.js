@@ -101,6 +101,11 @@ function boot() {
   ctx.isFavorite = (id) => store.isFavorite(id);
   ctx.syncFavoriteButtons = syncFavoriteButtons;
   ctx.playTrack = playTrack;
+  ctx.prewarm = (id) => {
+    if (!id || prewarmed.has(id)) return;
+    prewarmed.add(id);
+    api.media.prewarm(id);
+  };
   ctx.addToQueue = addToQueue;
   ctx.openPlaylistPicker = openPlaylistPicker;
   ctx.roomAction = roomAction;

@@ -30,6 +30,9 @@ const UI_DIST_DIR = path.join(__dirname, '..', 'ui-dist');
 const UI_DIR = fs.existsSync(path.join(UI_DIST_DIR, 'index.html')) ? UI_DIST_DIR : SRC_DIR;
 const ASSETS_DIR = path.join(__dirname, '..', 'assets');
 const ICON_PATH = path.join(ASSETS_DIR, 'icon.png');
+// Cloudflare relay: resolves and streams in regions YouTube accepts. It keeps
+// a warm cache, so a hovered or repeat song starts almost at once.
+const STREAM_RELAY = 'https://syncbeat-web.aadritchandravanci23.workers.dev';
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (process.platform === 'win32') app.setAppUserModelId('com.syncbeat.app');
@@ -154,12 +157,72 @@ async function proxyStream(req, res, videoId) {
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
     Accept: '*/*',
   };
-  if (rangeHeader) requestHeaders.Range = rangeHeader;
+  if (rangeHeader) {
+    // Bounded ranges are accepted by more Googlevideo edges than "bytes=0-".
+    const open = /^bytes=(\d+)-$/.exec(rangeHeader);
+    requestHeaders.Range = open
+      ? `bytes=${open[1]}-${Number(open[1]) + 99999999}`
+      : rangeHeader;
+  }
 
-  let info;
-  let upstream;
+  let info = null;
+  let upstream = null;
+  let viaRelay = false;
   try {
     const startedAt = Date.now();
+    // A prewarmed song is already resolved for this connection. Use it first:
+    // its first byte usually arrives in tens of milliseconds.
+    try {
+      const cached = youtube.peekStream?.(videoId);
+      if (cached) {
+        info = cached;
+        upstream = await fetch(cached.url, { headers: requestHeaders });
+        if (!upstream.ok && upstream.status !== 206) {
+          try {
+            await upstream.body?.cancel();
+          } catch {
+            /* ignore */
+          }
+          upstream = null;
+          info = null;
+        }
+      }
+    } catch {
+      upstream = null;
+      info = null;
+    }
+    if (IS_DEV && upstream) console.log(`[stream] ${videoId} warm in ${Date.now() - startedAt} ms`);
+
+    // Otherwise stream through the relay. This skips the local YouTube resolve
+    // on the play path and reuses the relay's cached stream.
+    if (!upstream) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        try {
+          upstream = await fetch(`${STREAM_RELAY}/api/stream/${encodeURIComponent(videoId)}`, {
+            headers: requestHeaders,
+            signal: controller.signal,
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+        if (!upstream.ok && upstream.status !== 206) {
+          try {
+            await upstream.body?.cancel();
+          } catch {
+            /* ignore */
+          }
+          upstream = null;
+        }
+      } catch {
+        upstream = null;
+      }
+      viaRelay = Boolean(upstream);
+    }
+    if (IS_DEV && viaRelay && upstream) console.log(`[stream] ${videoId} relay in ${Date.now() - startedAt} ms`);
+
+    if (!upstream) {
     try {
       info = await youtube.resolveAudio(videoId);
     } catch (error) {
@@ -196,6 +259,7 @@ async function proxyStream(req, res, videoId) {
       youtube.forgetStream(videoId);
       info = await youtube.resolveAudio(videoId, { force: true });
     }
+    }
   } catch (error) {
     console.error(`[stream] ${videoId} failed:`, error?.message || error);
     if (!res.headersSent) {
@@ -221,7 +285,7 @@ async function proxyStream(req, res, videoId) {
   }
 
   res.statusCode = upstream.status;
-  res.setHeader('Content-Type', upstream.headers.get('content-type') || info.mimeType || 'audio/mp4');
+  res.setHeader('Content-Type', upstream.headers.get('content-type') || info?.mimeType || 'audio/mp4');
   res.setHeader('Accept-Ranges', upstream.headers.get('accept-ranges') || 'bytes');
   res.setHeader('Cache-Control', 'no-store');
   const length = upstream.headers.get('content-length');
@@ -796,7 +860,13 @@ function registerIpc() {
 
   ipcMain.on('media:prewarm', (_event, videoId) => {
     if (!/^[a-zA-Z0-9_-]{6,20}$/.test(String(videoId || ''))) return;
+    // Resolve locally for a direct, low-latency stream, and warm the relay as
+    // the fallback. Both run before the click.
     youtube.resolveAudio(String(videoId)).catch(() => {});
+    fetch(`${STREAM_RELAY}/api/stream/${encodeURIComponent(String(videoId))}`, {
+      method: 'HEAD',
+      signal: AbortSignal.timeout(12000),
+    }).catch(() => {});
   });
 
   ipcMain.handle('offline:list', () => offlineStore.list());

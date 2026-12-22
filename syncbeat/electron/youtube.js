@@ -958,12 +958,19 @@ function forgetStream(videoId) {
   persistStreamCache();
 }
 
+/** A still-valid resolved stream, without starting a network request. */
+function peekStream(videoId) {
+  const cached = streamCache.get(videoId);
+  return cached && cached.expiresAt > Date.now() ? cached : null;
+}
+
 module.exports = {
   search,
   suggestions,
   related,
   resolveAudio,
   forgetStream,
+  peekStream,
   warmUp,
   importStreamCache,
   exportStreamCache,
