@@ -501,7 +501,9 @@ export class StreamRelay {
 
 async function stream(request, videoId, cors, env) {
   if (!/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) return json({ error: 'Bad video id' }, 400, cors);
-  if (!allowOrigin(request.headers.get('Origin') || '')) {
+  // Browsers always send Origin; the Android app fetches without one.
+  const requestOrigin = request.headers.get('Origin') || '';
+  if (requestOrigin && !allowOrigin(requestOrigin)) {
     return json({ error: 'Origin not allowed' }, 403, cors);
   }
 

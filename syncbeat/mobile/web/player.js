@@ -1,6 +1,10 @@
-import { resolveAudio } from './native/youtube.js';
-
 const MAX_RECOVERIES = 6;
+const STREAM_RELAY = 'https://syncbeat-web.aadritchandravanci23.workers.dev';
+
+function relayUrl(id, stamp = 0) {
+  const suffix = stamp ? `?r=${stamp}` : '';
+  return `${STREAM_RELAY}/api/stream/${encodeURIComponent(id)}${suffix}`;
+}
 const STALL_MS = 12000;
 const BUFFERING_STALL_MS = 20000;
 
@@ -170,7 +174,9 @@ export class Player {
     let info;
     try {
       info = await this.offlineInfo(track.id);
-      if (!info?.url) info = await resolveAudio(track.id);
+      // Stream through the syncBeat relay. Direct Googlevideo requests from
+      // the Android HTTP stack are refused with 403 on their HTTP/1.1 edge.
+      if (!info?.url) info = { url: relayUrl(track.id), mimeType: 'audio/mp4' };
     } catch (error) {
       if (token !== this.generation) return;
       this.loading = false;
@@ -259,7 +265,7 @@ export class Player {
 
     try {
       let info = this.skipOffline ? null : await this.offlineInfo(track.id);
-      if (!info?.url) info = await resolveAudio(track.id, { force: true });
+      if (!info?.url) info = { url: relayUrl(track.id, Date.now()), mimeType: 'audio/mp4' };
       if (token !== this.generation) {
         this.recovering = false;
         return;
