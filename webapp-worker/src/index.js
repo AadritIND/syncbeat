@@ -546,12 +546,16 @@ export class StreamRelay {
         upstream = await relay.openChunk(currentEntry, pos, chunkEnd);
         if (!upstream && !refreshTried) {
           refreshTried = true;
-          try {
-            currentEntry = await relay.resolveAudioFresh(videoId, { skipClient: currentEntry.client });
-            relay.cache.set(videoId, currentEntry);
-            upstream = await relay.openChunk(currentEntry, pos, chunkEnd);
-          } catch {
-            upstream = null;
+          // One retry on the same URL, then a fresh resolve across all clients.
+          upstream = await relay.openChunk(currentEntry, pos, chunkEnd);
+          if (!upstream) {
+            try {
+              currentEntry = await relay.resolveAudioFresh(videoId);
+              relay.cache.set(videoId, currentEntry);
+              upstream = await relay.openChunk(currentEntry, pos, chunkEnd);
+            } catch {
+              upstream = null;
+            }
           }
         }
       }
@@ -685,8 +689,11 @@ export class StreamRelay {
       const chunkEnd = Number.isFinite(end) ? Math.min(end, start + CHUNK_BYTES - 1) : start + CHUNK_BYTES - 1;
       firstUpstream = await this.openChunk(entry, start, chunkEnd);
       if (!firstUpstream) {
+        firstUpstream = await this.openChunk(entry, start, chunkEnd);
+      }
+      if (!firstUpstream) {
         try {
-          entry = await this.resolveAudioFresh(videoId, { skipClient: entry.client });
+          entry = await this.resolveAudioFresh(videoId);
           this.cache.set(videoId, entry);
           this.firstChunks.delete(videoId);
           firstUpstream = await this.openChunk(entry, start, chunkEnd);
