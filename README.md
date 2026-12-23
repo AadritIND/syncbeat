@@ -26,14 +26,14 @@ deleted from the relay immediately and its code is released.
 
 - **App downloads:** https://syncbeatt.vercel.app/#download
 - **Web app (no install):** https://syncbeatt.vercel.app/app/
-- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.8.4/syncbeat-android-2.8.4.apk
+- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.8.5/syncbeat-android-2.8.5.apk
 - **GitHub:** https://github.com/AadritIND/syncbeat
 - **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
 - **Friends server:** https://syncbeat-friends.onrender.com
 - **Web relay:** https://syncbeat-web.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 
-Current builds: **Windows 2.8.4**, **Mac 2.8.4** and **Android 2.8.4**.
+Current builds: **Windows 2.8.5**, **Mac 2.8.5** and **Android 2.8.5**.
 Windows and Android update themselves from inside the app; the Mac build is a
 fresh DMG.
 
@@ -61,9 +61,9 @@ npm run icons           # regenerate assets/icon.ico from the source mark
 
 The artifacts are:
 
-- `syncBeat-Setup-2.8.4.exe` — NSIS installer, start menu entry, desktop
+- `syncBeat-Setup-2.8.5.exe` — NSIS installer, start menu entry, desktop
   shortcut, uninstaller.
-- `syncBeat-2.8.4-portable.exe` — a single executable, no installation.
+- `syncBeat-2.8.5-portable.exe` — a single executable, no installation.
 
 The desktop source lives in `electron/` (main process, preload bridge, room
 WebSocket client, YouTube resolution helpers, config) and `src/` (renderer:
@@ -104,7 +104,7 @@ their popup opens the download page instead.
 
 The feed address lives in `package.json` under `build.publish`. It can be
 overridden at runtime with `SYNCBEAT_UPDATE_URL` (handy for testing against a
-local server), and `SYNCBEAT_FAKE_UPDATE=2.8.4` shows the popup without
+local server), and `SYNCBEAT_FAKE_UPDATE=2.8.5` shows the popup without
 publishing anything.
 
 The download Worker serves `latest.yml` and rewrites its installer and blockmap
@@ -131,7 +131,7 @@ cd android && ./gradlew.bat assembleRelease
 
 The signed APK is written to
 `syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
-publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.8.4.apk`.
+publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.8.5.apk`.
 
 ### Android updates
 

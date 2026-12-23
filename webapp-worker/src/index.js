@@ -32,13 +32,21 @@ const REQUEST_TIMEOUT_MS = 20000;
 const PLAYER_TIMEOUT_MS = 6000;
 const AUDIO_TIMEOUT_MS = 15000;
 
+// Googlevideo throttles large or open-ended byte ranges (20 MB or more) to
+// a few KB/s. Small bounded ranges stream at full speed, so audio is fetched
+// from YouTube in 4 MB pieces and passed through to the listener.
+const CHUNK_BYTES = 4 * 1024 * 1024;
+const PREWARM_BYTES = 512 * 1024;
+const FIRST_CHUNK_TTL_MS = 10 * 60 * 1000;
+
 // Regions to try for audio streams, in order. Each one keeps its own cache.
 const RELAY_REGIONS = ['me', 'wnam', 'sam', 'afr'];
 
 function allowOrigin(origin) {
   if (!origin) return '';
   if (/^https:\/\/syncbeat[a-z0-9-]*\.vercel\.app$/i.test(origin)) return origin;
-  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return origin;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return origin;
+  if (/^capacitor:\/\/localhost$/i.test(origin)) return origin;
   return '';
 }
 
@@ -267,7 +275,33 @@ async function mintVisitor() {
     }, PLAYER_TIMEOUT_MS + 2000);
     const match =
       html.match(/"VISITOR_DATA"\s*:\s*"([^"]+)"/) || html.match(/"visitorData"\s*:\s*"([^"]+)"/);
-    return match?.[1] || '';
+    if (match?.[1]) return match[1];
+  } catch {
+    /* try the search response below */
+  }
+  // The homepage can be refused with a bot check; a search response carries a
+  // visitor token too, and the pinned regions usually accept it.
+  try {
+    const data = await withTimeout(async (signal) => {
+      const res = await fetch(`https://www.youtube.com/youtubei/v1/search?key=${INNERTUBE_KEY}&prettyPrint=false`, {
+        method: 'POST',
+        signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'User-Agent': BROWSER_UA,
+          'X-Youtube-Client-Name': '1',
+          'X-Youtube-Client-Version': WEB_VERSION,
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
+        body: JSON.stringify({
+          context: { client: { clientName: 'WEB', clientVersion: WEB_VERSION, hl: 'en', gl: 'US' } },
+          query: 'music',
+        }),
+      });
+      if (!res.ok) throw new Error('search failed');
+      return res.json();
+    }, PLAYER_TIMEOUT_MS);
+    return typeof data?.responseContext?.visitorData === 'string' ? data.responseContext.visitorData : '';
   } catch {
     return '';
   }
@@ -298,6 +332,7 @@ export class StreamRelay {
     this.env = env;
     this.cache = new Map();
     this.pending = new Map();
+    this.firstChunks = new Map();
     this.visitorData = '';
     this.visitorAt = 0;
   }
@@ -429,21 +464,181 @@ export class StreamRelay {
     }
   }
 
-  async openUpstream(entry, rangeHeader) {
-    let upstream = await this.fetchRange(entry, rangeHeader);
-    if (upstream) return upstream;
-    // Some edges refuse an open-ended range ("bytes=0-") with 403. Ask for a
-    // bounded chunk instead, then fall back to no range at all.
-    const match = /^bytes=(\d+)-$/.exec(String(rangeHeader || '').trim());
-    if (match) {
-      const start = Number(match[1]);
-      upstream = await this.fetchRange(entry, `bytes=${start}-${start + 2999999}`);
-      if (upstream) return upstream;
-    }
-    return null;
+  openChunk(entry, start, end) {
+    return this.fetchRange(entry, `bytes=${start}-${end}`);
   }
 
-  async handleStream(request, videoId) {
+  async warmFirstChunk(videoId, entry) {
+    const existing = this.firstChunks.get(videoId);
+    if (existing && existing.expiresAt > Date.now()) return;
+    const total = Number(entry.contentLength) || 0;
+    const size = Math.max(0, Math.min(PREWARM_BYTES, total || PREWARM_BYTES));
+    if (!size) return;
+    const upstream = await this.openChunk(entry, 0, size - 1);
+    if (!upstream?.body) return;
+    try {
+      if (!upstream.ok && upstream.status !== 206) {
+        await upstream.body.cancel();
+        return;
+      }
+      const buffer = await upstream.arrayBuffer();
+      if (!buffer.byteLength) return;
+      this.firstChunks.set(videoId, {
+        start: 0,
+        bytes: new Uint8Array(buffer),
+        expiresAt: Date.now() + FIRST_CHUNK_TTL_MS,
+      });
+      if (this.firstChunks.size > 64) {
+        const oldest = [...this.firstChunks.entries()].sort((a, b) => a[1].expiresAt - b[1].expiresAt)[0];
+        if (oldest) this.firstChunks.delete(oldest[0]);
+      }
+    } catch {
+      /* warm data is optional */
+    }
+  }
+
+  parseRange(header, total) {
+    const raw = String(header || '').trim();
+    if (!raw) return { start: 0, end: total > 0 ? total - 1 : Infinity, ranged: false };
+    const match = /^bytes=(\d*)-(\d*)$/.exec(raw);
+    if (!match) return null;
+    let start;
+    let end;
+    if (match[1] === '') {
+      const suffix = Number(match[2]);
+      if (!Number.isFinite(suffix) || suffix <= 0 || !(total > 0)) return null;
+      start = Math.max(0, total - suffix);
+      end = total - 1;
+    } else {
+      start = Number(match[1]);
+      end = match[2] === '' ? (total > 0 ? total - 1 : Infinity) : Number(match[2]);
+    }
+    if (!Number.isFinite(start) || start < 0) return null;
+    if (total > 0) end = Math.min(end, total - 1);
+    if (Number.isFinite(end) && end < start) return null;
+    return { start, end, ranged: true };
+  }
+
+  streamRange({ videoId, entry, start, end, cached, firstUpstream }) {
+    const relay = this;
+    let pos = start;
+    let ready = null;
+    let currentEntry = entry;
+    let refreshTried = false;
+    let pendingFirst = firstUpstream || null;
+    let cachedChunk = cached || null;
+    let cancelled = false;
+
+    async function openNext() {
+      if (cachedChunk && pos < cachedChunk.start + cachedChunk.bytes.byteLength) {
+        const offset = pos - cachedChunk.start;
+        const bytes = cachedChunk.bytes.subarray(offset);
+        cachedChunk = null;
+        if (bytes.byteLength) {
+          ready = { bytes };
+          return true;
+        }
+      }
+      const chunkEnd = Number.isFinite(end) ? Math.min(end, pos + CHUNK_BYTES - 1) : pos + CHUNK_BYTES - 1;
+      let upstream = pendingFirst;
+      pendingFirst = null;
+      if (!upstream) {
+        upstream = await relay.openChunk(currentEntry, pos, chunkEnd);
+        if (!upstream && !refreshTried) {
+          refreshTried = true;
+          try {
+            currentEntry = await relay.resolveAudioFresh(videoId, { skipClient: currentEntry.client });
+            relay.cache.set(videoId, currentEntry);
+            upstream = await relay.openChunk(currentEntry, pos, chunkEnd);
+          } catch {
+            upstream = null;
+          }
+        }
+      }
+      if (!upstream?.body) return false;
+      if (!upstream.ok && upstream.status !== 206) {
+        try {
+          await upstream.body.cancel();
+        } catch {
+          /* ignore */
+        }
+        return false;
+      }
+      ready = { reader: upstream.body.getReader() };
+      return true;
+    }
+
+    async function closeReady() {
+      if (!ready) return;
+      try {
+        if (ready.reader) await ready.reader.cancel();
+      } catch {
+        /* ignore */
+      }
+      ready = null;
+    }
+
+    return new ReadableStream({
+      async pull(controller) {
+        if (cancelled) return;
+        try {
+          while (true) {
+            if (pos > end) {
+              await closeReady();
+              controller.close();
+              return;
+            }
+            if (!ready) {
+              const ok = await openNext();
+              if (!ok) {
+                await closeReady();
+                controller.close();
+                return;
+              }
+            }
+            if (ready.bytes) {
+              const remaining = Number.isFinite(end) ? end - pos + 1 : Infinity;
+              const bytes = ready.bytes.subarray(0, Math.min(64 * 1024, remaining));
+              ready.bytes = ready.bytes.subarray(bytes.byteLength);
+              if (!ready.bytes.byteLength) ready = null;
+              pos += bytes.byteLength;
+              if (bytes.byteLength) {
+                controller.enqueue(bytes);
+                return;
+              }
+              continue;
+            }
+            const { done, value } = await ready.reader.read();
+            if (done) {
+              await closeReady();
+              continue;
+            }
+            if (!value?.byteLength) continue;
+            const remaining = Number.isFinite(end) ? end - pos + 1 : Infinity;
+            const bytes = value.byteLength > remaining ? value.subarray(0, remaining) : value;
+            pos += bytes.byteLength;
+            if (bytes.byteLength) {
+              controller.enqueue(bytes);
+              return;
+            }
+          }
+        } catch (error) {
+          controller.error(error);
+        }
+      },
+      cancel() {
+        cancelled = true;
+        if (ready?.reader) {
+          ready.reader.cancel().catch(() => {});
+        }
+        ready = null;
+        if (pendingFirst?.body) pendingFirst.body.cancel().catch(() => {});
+        pendingFirst = null;
+      },
+    });
+  }
+
+  async handleStream(request, videoId, url) {
     if (!/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) {
       return json({ error: 'Bad video id' }, 400);
     }
@@ -456,44 +651,95 @@ export class StreamRelay {
     }
 
     if (request.method === 'HEAD') {
+      if (url.searchParams.get('warm') === '1') {
+        const task = this.warmFirstChunk(videoId, entry).catch(() => {});
+        if (typeof this.state.waitUntil === 'function') this.state.waitUntil(task);
+        else task.catch(() => {});
+      }
       return new Response(null, {
         status: 200,
         headers: { 'Content-Type': entry.mimeType, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' },
       });
     }
 
-    const rangeHeader = request.headers.get('Range');
-    let upstream = await this.openUpstream(entry, rangeHeader);
-    if (!upstream) {
-      this.cache.delete(videoId);
-      try {
-        entry = await this.resolveAudioFresh(videoId, { skipClient: entry.client });
-        upstream = await this.openUpstream(entry, rangeHeader);
-      } catch {
-        upstream = null;
+    let total = Number(entry.contentLength) || 0;
+    const range = this.parseRange(request.headers.get('Range'), total);
+    if (!range) {
+      return new Response(null, {
+        status: 416,
+        headers: { 'Content-Range': `bytes */${total}` },
+      });
+    }
+
+    const start = range.start;
+    let end = Number.isFinite(range.end) ? range.end : total > 0 ? total - 1 : Infinity;
+
+    let cached = null;
+    const first = this.firstChunks.get(videoId);
+    if (first && first.expiresAt > Date.now() && first.start <= start && start < first.start + first.bytes.byteLength) {
+      cached = first;
+    }
+
+    let firstUpstream = null;
+    if (!cached) {
+      const chunkEnd = Number.isFinite(end) ? Math.min(end, start + CHUNK_BYTES - 1) : start + CHUNK_BYTES - 1;
+      firstUpstream = await this.openChunk(entry, start, chunkEnd);
+      if (!firstUpstream) {
+        try {
+          entry = await this.resolveAudioFresh(videoId, { skipClient: entry.client });
+          this.cache.set(videoId, entry);
+          this.firstChunks.delete(videoId);
+          firstUpstream = await this.openChunk(entry, start, chunkEnd);
+        } catch {
+          firstUpstream = null;
+        }
       }
-      if (!upstream) {
+      if (!firstUpstream) {
         this.cache.delete(videoId);
+        this.firstChunks.delete(videoId);
         return json({ error: 'Audio server refused the stream' }, 502);
+      }
+      if (!firstUpstream.ok && firstUpstream.status !== 206) {
+        try {
+          await firstUpstream.body?.cancel();
+        } catch {
+          /* ignore */
+        }
+        this.cache.delete(videoId);
+        this.firstChunks.delete(videoId);
+        return json({ error: 'Audio server refused the stream' }, 502);
+      }
+      if (!total) {
+        const contentRange = firstUpstream.headers.get('content-range') || '';
+        const match = /\/(\d+)$/.exec(contentRange);
+        if (match) {
+          total = Number(match[1]);
+          end = Math.min(end, total - 1);
+        }
       }
     }
 
-    const out = new Headers();
-    out.set('Content-Type', upstream.headers.get('Content-Type') || entry.mimeType);
-    out.set('Accept-Ranges', 'bytes');
-    out.set('Cache-Control', 'no-store');
-    for (const name of ['content-length', 'content-range']) {
-      const value = upstream.headers.get(name);
-      if (value) out.set(name, value);
+    const headers = new Headers();
+    headers.set('Content-Type', entry.mimeType || 'audio/mp4');
+    headers.set('Accept-Ranges', 'bytes');
+    headers.set('Cache-Control', 'no-store');
+    if (Number.isFinite(end)) {
+      if (total > 0) headers.set('Content-Range', `bytes ${start}-${end}/${total}`);
+      else headers.set('Content-Range', `bytes ${start}-${end}/*`);
+      headers.set('Content-Length', String(end - start + 1));
+    } else if (!range.ranged && total > 0) {
+      headers.set('Content-Length', String(total));
     }
-    return new Response(upstream.body, { status: upstream.status, headers: out });
+
+    const body = this.streamRange({ videoId, entry, start, end, cached, firstUpstream });
+    return new Response(body, { status: range.ranged ? 206 : 200, headers });
   }
 
   async fetch(request) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/stream/')) {
       const videoId = decodeURIComponent(url.pathname.slice('/stream/'.length));
-      return this.handleStream(request, videoId);
+      return this.handleStream(request, videoId, url);
     }
     return json({ error: 'Not found' }, 404);
   }
@@ -556,7 +802,11 @@ async function stream(request, videoId, cors, env) {
 
   if (request.method === 'HEAD') {
     try {
-      await findHealthy(stubs);
+      const picked = await findHealthy(stubs);
+      preferredRegion = picked.hint;
+      // Warm the first bytes in the region that will serve the song, so the
+      // click after a hover or prewarm can start in milliseconds.
+      await picked.stub.fetch(`${internalUrl}?warm=1`, { method: 'HEAD' }).catch(() => null);
       const headers = new Headers(cors);
       headers.set('Content-Type', 'audio/mp4');
       headers.set('Accept-Ranges', 'bytes');
@@ -629,7 +879,7 @@ export default {
     }
 
     if (url.pathname === '/health') {
-      return json({ ok: true, service: 'syncbeat-web', version: '1.2.0' }, 200, cors);
+      return json({ ok: true, service: 'syncbeat-web', version: '1.3.0' }, 200, cors);
     }
 
     if (url.pathname === '/api/relay' && request.method === 'POST') {

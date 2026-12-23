@@ -33,6 +33,14 @@ const ICON_PATH = path.join(ASSETS_DIR, 'icon.png');
 // Cloudflare relay: resolves and streams in regions YouTube accepts. It keeps
 // a warm cache, so a hovered or repeat song starts almost at once.
 const STREAM_RELAY = 'https://syncbeat-web.aadritchandravanci23.workers.dev';
+// Googlevideo throttles large or open byte ranges. Audio is fetched in 4 MB
+// pieces, and hover prewarm keeps the first bytes in memory.
+const CHUNK_BYTES = 4 * 1024 * 1024;
+const PREWARM_BYTES = 512 * 1024;
+const WARM_TTL_MS = 10 * 60 * 1000;
+const warmChunks = new Map();
+const STREAM_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (process.platform === 'win32') app.setAppUserModelId('com.syncbeat.app');
@@ -139,6 +147,301 @@ function applyCors(res) {
   res.setHeader('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges, Content-Type');
 }
 
+function parseByteRange(header, total) {
+  const raw = String(header || '').trim();
+  if (!raw) return { start: 0, end: total > 0 ? total - 1 : Infinity, ranged: false };
+  const match = /^bytes=(\d*)-(\d*)$/.exec(raw);
+  if (!match) return null;
+  let start;
+  let end;
+  if (match[1] === '') {
+    const suffix = Number(match[2]);
+    if (!Number.isFinite(suffix) || suffix <= 0 || !(total > 0)) return null;
+    start = Math.max(0, total - suffix);
+    end = total - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] === '' ? (total > 0 ? total - 1 : Infinity) : Number(match[2]);
+  }
+  if (!Number.isFinite(start) || start < 0) return null;
+  if (total > 0) end = Math.min(end, total - 1);
+  if (Number.isFinite(end) && end < start) return null;
+  return { start, end, ranged: true };
+}
+
+/** One small bounded Googlevideo request. Big ranges get throttled. */
+function fetchChunk(info, start, end) {
+  return fetch(info.url, {
+    headers: { 'User-Agent': STREAM_UA, Accept: '*/*', Range: `bytes=${start}-${end}` },
+  })
+    .then(async (res) => {
+      if (!res.ok && res.status !== 206) {
+        try {
+          await res.body?.cancel();
+        } catch {
+          /* ignore */
+        }
+        return null;
+      }
+      return res;
+    })
+    .catch(() => null);
+}
+
+/** Keep the first bytes of a prewarmed song in memory for an instant start. */
+async function warmChunkFor(videoId, info) {
+  const existing = warmChunks.get(videoId);
+  if (existing && Date.now() - existing.at < WARM_TTL_MS) return;
+  const total = Number(info?.contentLength) || 0;
+  const size = Math.max(0, Math.min(PREWARM_BYTES, total || PREWARM_BYTES));
+  if (!size) return;
+  const res = await fetchChunk(info, 0, size - 1);
+  if (!res?.body) return;
+  try {
+    const buffer = Buffer.from(await res.arrayBuffer());
+    if (!buffer.length) return;
+    warmChunks.set(videoId, { bytes: buffer, at: Date.now() });
+    if (warmChunks.size > 48) {
+      const oldest = [...warmChunks.entries()].sort((a, b) => a[1].at - b[1].at)[0];
+      if (oldest) warmChunks.delete(oldest[0]);
+    }
+  } catch {
+    /* warm data is optional */
+  }
+}
+
+async function pumpChunks(res, videoId, info, start, end, { cached = null, firstUpstream = null } = {}) {
+  let pos = start;
+  let currentInfo = info;
+  let currentCached = cached;
+  let currentFirst = firstUpstream;
+  let refreshTried = false;
+  let closed = false;
+  const onClose = () => {
+    closed = true;
+  };
+  res.on('close', onClose);
+
+  const write = async (buffer) => {
+    if (closed || res.destroyed || res.writableEnded) return false;
+    if (!res.write(buffer)) {
+      await new Promise((resolve) => {
+        const done = () => {
+          res.off('drain', done);
+          res.off('close', done);
+          resolve();
+        };
+        res.on('drain', done);
+        res.on('close', done);
+      });
+    }
+    return !closed;
+  };
+
+  try {
+    while (pos <= end && !res.destroyed) {
+      if (currentCached && pos < currentCached.bytes.length) {
+        const slice = currentCached.bytes.subarray(pos, Math.min(currentCached.bytes.length, pos + 128 * 1024));
+        if (!(await write(slice))) break;
+        pos += slice.length;
+        if (pos >= currentCached.bytes.length) currentCached = null;
+        continue;
+      }
+      let upstream = currentFirst;
+      currentFirst = null;
+      if (!upstream) {
+        const chunkEnd = Number.isFinite(end) ? Math.min(end, pos + CHUNK_BYTES - 1) : pos + CHUNK_BYTES - 1;
+        upstream = await fetchChunk(currentInfo, pos, chunkEnd);
+        if (!upstream && !refreshTried) {
+          refreshTried = true;
+          try {
+            youtube.forgetStream(videoId);
+            currentInfo = await youtube.resolveAudio(videoId, { force: true });
+            upstream = await fetchChunk(currentInfo, pos, chunkEnd);
+          } catch {
+            upstream = null;
+          }
+        }
+      }
+      if (!upstream?.body) break;
+      const reader = upstream.body.getReader();
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (closed) {
+            await reader.cancel().catch(() => {});
+            return;
+          }
+          let bytes = Buffer.from(value.buffer, value.byteOffset, value.byteLength);
+          const remaining = Number.isFinite(end) ? end - pos + 1 : Infinity;
+          if (bytes.length > remaining) bytes = bytes.subarray(0, remaining);
+          if (!(await write(bytes))) {
+            await reader.cancel().catch(() => {});
+            return;
+          }
+          pos += bytes.length;
+          if (pos > end) break;
+        }
+      } finally {
+        await reader.cancel().catch(() => {});
+      }
+    }
+  } catch (error) {
+    console.error(`[stream] ${videoId} pump failed:`, error?.message || error);
+  } finally {
+    res.off('close', onClose);
+  }
+  if (!res.writableEnded) res.end();
+}
+
+async function streamDirect(req, res, videoId, info, startedAt, { refresh = false } = {}) {
+  let total = Number(info.contentLength) || 0;
+  const range = parseByteRange(req.headers.range, total);
+  if (!range) {
+    res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+    res.end();
+    return true;
+  }
+  const start = range.start;
+  let end = Number.isFinite(range.end) ? range.end : total > 0 ? total - 1 : Infinity;
+
+  const warm = warmChunks.get(videoId);
+  const cached = warm && Date.now() - warm.at < WARM_TTL_MS && start < warm.bytes.length ? warm : null;
+  let firstUpstream = null;
+
+  if (!cached) {
+    const chunkEnd = Number.isFinite(end) ? Math.min(end, start + CHUNK_BYTES - 1) : start + CHUNK_BYTES - 1;
+    firstUpstream = await fetchChunk(info, start, chunkEnd);
+    if (!firstUpstream && refresh) {
+      youtube.forgetStream(videoId);
+      try {
+        const next = await youtube.resolveAudio(videoId, { force: true });
+        if (next) {
+          info = next;
+          total = Number(info.contentLength) || total;
+          if (total > 0) end = Math.min(end, total - 1);
+          firstUpstream = await fetchChunk(
+            info,
+            start,
+            Number.isFinite(end) ? Math.min(end, start + CHUNK_BYTES - 1) : start + CHUNK_BYTES - 1
+          );
+        }
+      } catch {
+        firstUpstream = null;
+      }
+    }
+    if (!firstUpstream) return false;
+    if (!total) {
+      const match = /\/(\d+)$/.exec(firstUpstream.headers.get('content-range') || '');
+      if (match) {
+        total = Number(match[1]);
+        end = Math.min(end, total - 1);
+      }
+    }
+  }
+
+  if (IS_DEV) {
+    console.log(`[stream] ${videoId} ${cached && !firstUpstream ? 'warm' : 'direct'} in ${Date.now() - startedAt} ms`);
+  }
+  res.statusCode = range.ranged ? 206 : 200;
+  res.setHeader('Content-Type', firstUpstream?.headers.get('content-type') || info.mimeType || 'audio/mp4');
+  res.setHeader('Accept-Ranges', 'bytes');
+  res.setHeader('Cache-Control', 'no-store');
+  if (Number.isFinite(end)) {
+    res.setHeader('Content-Range', total > 0 ? `bytes ${start}-${end}/${total}` : `bytes ${start}-${end}/*`);
+    res.setHeader('Content-Length', String(end - start + 1));
+  } else if (!range.ranged && total > 0) {
+    res.setHeader('Content-Length', String(total));
+  }
+  if (req.method === 'HEAD') {
+    try {
+      await firstUpstream?.body?.cancel();
+    } catch {
+      /* ignore */
+    }
+    res.end();
+    return true;
+  }
+  await pumpChunks(res, videoId, info, start, end, { cached, firstUpstream });
+  return true;
+}
+
+async function streamRelay(req, res, videoId, startedAt) {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    let upstream;
+    try {
+      const headers = { Accept: '*/*' };
+      if (req.headers.range) headers.Range = req.headers.range;
+      upstream = await fetch(`${STREAM_RELAY}/api/stream/${encodeURIComponent(videoId)}`, {
+        headers,
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!upstream.ok && upstream.status !== 206) {
+      try {
+        await upstream.body?.cancel();
+      } catch {
+        /* ignore */
+      }
+      return false;
+    }
+    if (IS_DEV) console.log(`[stream] ${videoId} relay in ${Date.now() - startedAt} ms`);
+    if (req.method === 'HEAD') {
+      try {
+        await upstream.body?.cancel();
+      } catch {
+        /* ignore */
+      }
+      res.writeHead(200, {
+        'Content-Type': upstream.headers.get('content-type') || 'audio/mp4',
+        'Accept-Ranges': 'bytes',
+      });
+      res.end();
+      return true;
+    }
+    res.statusCode = upstream.status;
+    res.setHeader('Content-Type', upstream.headers.get('content-type') || 'audio/mp4');
+    res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Cache-Control', 'no-store');
+    for (const name of ['content-length', 'content-range']) {
+      const value = upstream.headers.get(name);
+      if (value) res.setHeader(name, value);
+    }
+    if (!upstream.body) {
+      res.end();
+      return true;
+    }
+    const stream = Readable.fromWeb(upstream.body);
+    await new Promise((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (!settled) {
+          settled = true;
+          resolve();
+        }
+      };
+      stream.on('error', () => {
+        res.destroy();
+        finish();
+      });
+      stream.on('end', finish);
+      res.on('close', () => {
+        stream.destroy();
+        finish();
+      });
+      stream.pipe(res);
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function proxyStream(req, res, videoId) {
   applyCors(res);
   if (req.method === 'OPTIONS') {
@@ -150,159 +453,55 @@ async function proxyStream(req, res, videoId) {
     return res.end(JSON.stringify({ error: 'Invalid video id' }));
   }
 
-  const range = req.headers.range;
-  const rangeHeader = range && /^bytes=\d*-\d*$/.test(range) ? range : null;
-  const requestHeaders = {
-    'User-Agent':
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    Accept: '*/*',
-  };
-  if (rangeHeader) {
-    // Bounded ranges are accepted by more Googlevideo edges than "bytes=0-".
-    const open = /^bytes=(\d+)-$/.exec(rangeHeader);
-    requestHeaders.Range = open
-      ? `bytes=${open[1]}-${Number(open[1]) + 99999999}`
-      : rangeHeader;
-  }
-
+  const startedAt = Date.now();
   let info = null;
-  let upstream = null;
-  let viaRelay = false;
   try {
-    const startedAt = Date.now();
-    // A prewarmed song is already resolved for this connection. Use it first:
-    // its first byte usually arrives in tens of milliseconds.
-    try {
-      const cached = youtube.peekStream?.(videoId);
-      if (cached) {
-        info = cached;
-        upstream = await fetch(cached.url, { headers: requestHeaders });
-        if (!upstream.ok && upstream.status !== 206) {
-          try {
-            await upstream.body?.cancel();
-          } catch {
-            /* ignore */
-          }
-          upstream = null;
-          info = null;
-        }
-      }
-    } catch {
-      upstream = null;
-      info = null;
-    }
-    if (IS_DEV && upstream) console.log(`[stream] ${videoId} warm in ${Date.now() - startedAt} ms`);
-
-    // Otherwise stream through the relay. This skips the local YouTube resolve
-    // on the play path and reuses the relay's cached stream.
-    if (!upstream) {
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 12000);
-        try {
-          upstream = await fetch(`${STREAM_RELAY}/api/stream/${encodeURIComponent(videoId)}`, {
-            headers: requestHeaders,
-            signal: controller.signal,
-          });
-        } finally {
-          clearTimeout(timer);
-        }
-        if (!upstream.ok && upstream.status !== 206) {
-          try {
-            await upstream.body?.cancel();
-          } catch {
-            /* ignore */
-          }
-          upstream = null;
-        }
-      } catch {
-        upstream = null;
-      }
-      viaRelay = Boolean(upstream);
-    }
-    if (IS_DEV && viaRelay && upstream) console.log(`[stream] ${videoId} relay in ${Date.now() - startedAt} ms`);
-
-    if (!upstream) {
-    try {
-      info = await youtube.resolveAudio(videoId);
-    } catch (error) {
-      // A cached visitor token or URL can go stale. Drop it, then resolve one
-      // fresh URL before reporting that the stream failed.
-      youtube.forgetStream(videoId);
-      info = await youtube.resolveAudio(videoId, { force: true });
-    }
-    if (IS_DEV) console.log(`[stream] ${videoId} resolved in ${Date.now() - startedAt} ms`);
-
-    // A cached stream URL can expire or get throttled. When the first request
-    // fails, throw the cached URL away, resolve a fresh one and try again so a
-    // song that dies halfway keeps playing after the client reconnects.
-    let refreshed = false;
-    const retryable = (status) =>
-      status === 403 || status === 410 || status === 429 || status >= 500;
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      try {
-        upstream = await fetch(info.url, { headers: requestHeaders });
-      } catch (error) {
-        if (refreshed) throw error;
-        refreshed = true;
-        youtube.forgetStream(videoId);
-        info = await youtube.resolveAudio(videoId, { force: true });
-        continue;
-      }
-      if (!retryable(upstream.status) || refreshed) break;
-      refreshed = true;
-      try {
-        await upstream.body?.cancel();
-      } catch {
-        /* ignore */
-      }
-      youtube.forgetStream(videoId);
-      info = await youtube.resolveAudio(videoId, { force: true });
-    }
-    }
-  } catch (error) {
-    console.error(`[stream] ${videoId} failed:`, error?.message || error);
-    if (!res.headersSent) {
-      res.writeHead(502, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: String(error?.message || 'Stream unavailable') }));
-    }
-    return;
+    info = youtube.peekStream?.(videoId) || null;
+  } catch {
+    info = null;
   }
 
-  if (IS_DEV) {
-    console.log(
-      '[stream] upstream',
-      upstream.status,
-      upstream.headers.get('content-type'),
-      upstream.headers.get('content-length'),
-      upstream.headers.get('content-range')
-    );
-  }
-
-  if (!upstream.ok && upstream.status !== 206) {
-    res.writeHead(upstream.status || 502);
+  if (req.method === 'HEAD') {
+    res.writeHead(200, {
+      'Content-Type': info?.mimeType || 'audio/mp4',
+      'Accept-Ranges': 'bytes',
+      ...(Number(info?.contentLength) > 0 ? { 'Content-Length': String(info.contentLength) } : {}),
+    });
     return res.end();
   }
 
-  res.statusCode = upstream.status;
-  res.setHeader('Content-Type', upstream.headers.get('content-type') || info?.mimeType || 'audio/mp4');
-  res.setHeader('Accept-Ranges', upstream.headers.get('accept-ranges') || 'bytes');
-  res.setHeader('Cache-Control', 'no-store');
-  const length = upstream.headers.get('content-length');
-  if (length) res.setHeader('Content-Length', length);
-  const contentRange = upstream.headers.get('content-range');
-  if (contentRange) res.setHeader('Content-Range', contentRange);
+  // 1) A prewarmed or cached YouTube URL, streamed directly in 4 MB pieces.
+  if (info) {
+    const done = await streamDirect(req, res, videoId, info, startedAt);
+    if (done) return;
+    info = null;
+  }
 
-  if (req.method === 'HEAD' || !upstream.body) return res.end();
+  // 2) The relay, which fetches from YouTube in 4 MB pieces as well.
+  if (await streamRelay(req, res, videoId, startedAt)) return;
 
-  const stream = Readable.fromWeb(upstream.body);
-  stream.on('error', () => {
-    if (!res.headersSent) res.writeHead(502);
-    res.end();
-  });
-  res.on('close', () => stream.destroy());
-  stream.on('aborted', () => stream.destroy());
-  stream.pipe(res);
+  // 3) Resolve a fresh YouTube URL locally, then stream directly.
+  try {
+    info = await youtube.resolveAudio(videoId);
+  } catch (error) {
+    youtube.forgetStream(videoId);
+    try {
+      info = await youtube.resolveAudio(videoId, { force: true });
+    } catch (retryError) {
+      console.error(`[stream] ${videoId} failed:`, retryError?.message || retryError);
+      if (!res.headersSent) {
+        res.writeHead(502, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: String(retryError?.message || 'Stream unavailable') }));
+      }
+      return;
+    }
+  }
+  const done = await streamDirect(req, res, videoId, info, startedAt, { refresh: true });
+  if (done) return;
+  if (!res.headersSent) {
+    res.writeHead(502, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Stream unavailable' }));
+  }
 }
 
 function startAppServer() {
@@ -860,10 +1059,14 @@ function registerIpc() {
 
   ipcMain.on('media:prewarm', (_event, videoId) => {
     if (!/^[a-zA-Z0-9_-]{6,20}$/.test(String(videoId || ''))) return;
-    // Resolve locally for a direct, low-latency stream, and warm the relay as
-    // the fallback. Both run before the click.
-    youtube.resolveAudio(String(videoId)).catch(() => {});
-    fetch(`${STREAM_RELAY}/api/stream/${encodeURIComponent(String(videoId))}`, {
+    const id = String(videoId);
+    // Resolve the direct stream and keep its first bytes in memory, and warm
+    // the relay (with its first chunk) as the fallback. Both run before a click.
+    youtube
+      .resolveAudio(id)
+      .then((info) => warmChunkFor(id, info))
+      .catch(() => {});
+    fetch(`${STREAM_RELAY}/api/stream/${encodeURIComponent(id)}`, {
       method: 'HEAD',
       signal: AbortSignal.timeout(12000),
     }).catch(() => {});

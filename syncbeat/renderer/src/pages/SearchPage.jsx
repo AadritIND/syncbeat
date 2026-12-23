@@ -145,6 +145,14 @@ export default function SearchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [app.navKey]);
 
+  // Warm the top result as soon as results appear, so pressing play starts
+  // from an already-resolved stream.
+  useEffect(() => {
+    const top = data?.results?.[0];
+    if (top?.id) app.prewarmTrack(top.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
   const clearAll = () => {
     clearTimeout(searchTimerRef.current);
     clearTimeout(suggestTimerRef.current);

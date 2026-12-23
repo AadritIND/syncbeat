@@ -2,8 +2,9 @@ import { search, suggestions, related, resolveAudio, warmUp } from './youtube.js
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 import { createAndroidUpdater } from './updater.js';
 
-const APP_VERSION = '2.8.4';
+const APP_VERSION = '2.8.5';
 const FRIENDS_SERVER = 'https://syncbeat-friends.onrender.com';
+const STREAM_RELAY = 'https://syncbeat-web.aadritchandravanci23.workers.dev';
 
 // Get the YouTube visitor token ready while the app boots so the first song
 // skips the extra sign-in round trip.
@@ -293,7 +294,12 @@ const api = {
       mediaKeyHandler = handler;
     },
     prewarm: (videoId) => {
-      if (/^[a-zA-Z0-9_-]{6,20}$/.test(String(videoId || ''))) resolveAudio(String(videoId)).catch(() => {});
+      if (!/^[a-zA-Z0-9_-]{6,20}$/.test(String(videoId || ''))) return;
+      // Warm the relay (resolve + first chunk), since playback streams from it.
+      fetch(`${STREAM_RELAY}/api/stream/${encodeURIComponent(String(videoId))}`, {
+        method: 'HEAD',
+        cache: 'no-store',
+      }).catch(() => {});
     },
     load: (payload) => callNative('playerLoad', payload),
     getState: () => callNative('playerGetState', {}),

@@ -227,6 +227,8 @@ async function innerTubeSearch(query, visitor) {
   const renderers = [];
   walk(data, (node) => {
     if (node.videoRenderer) renderers.push(node.videoRenderer);
+    // The mobile/VR clients return compact rows instead of full video cards.
+    else if (node.compactVideoRenderer) renderers.push(node.compactVideoRenderer);
   });
 
   let corrected = null;
@@ -253,7 +255,11 @@ async function innerTubeSearch(query, visitor) {
     results.push({
       id,
       title: runsText(item.title) || 'Untitled',
-      author: runsText(item.longBylineText) || runsText(item.ownerText) || 'YouTube',
+      author:
+        runsText(item.longBylineText) ||
+        runsText(item.shortBylineText) ||
+        runsText(item.ownerText) ||
+        'YouTube',
       durationSec: parseDuration(durationText(item)),
       thumbnail: thumbnailUrl(item),
       published: runsText(item.publishedTimeText) || '',

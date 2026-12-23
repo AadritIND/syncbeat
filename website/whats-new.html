@@ -6,7 +6,7 @@
     <title>What's new — syncBeat</title>
     <meta
       name="description"
-      content="New in syncBeat 2.8.4: the chat page fills the space between the sidebar and the player. Read the release notes."
+      content="New in syncBeat 2.8.5: every song starts almost at once on Windows, Android and the web. Read the release notes."
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://syncbeatt.vercel.app/whats-new.html" />
@@ -27,7 +27,7 @@
     <meta property="og:site_name" content="syncBeat" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="What's new — syncBeat" />
-    <meta property="og:description" content="The chat page fills the space between the sidebar and the player in syncBeat 2.8.4. Read the release notes." />
+    <meta property="og:description" content="Every song starts almost at once on Windows, Android and the web in syncBeat 2.8.5. Read the release notes." />
     <meta property="og:url" content="https://syncbeatt.vercel.app/whats-new.html" />
     <meta property="og:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -35,7 +35,7 @@
     <meta property="og:image:alt" content="syncBeat — room sync song player for Windows, Mac and Android" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="What's new — syncBeat" />
-    <meta name="twitter:description" content="The chat page fills the space between the sidebar and the player in syncBeat 2.8.4. Read the release notes." />
+    <meta name="twitter:description" content="Every song starts almost at once on Windows, Android and the web in syncBeat 2.8.5. Read the release notes." />
     <meta name="twitter:image" content="https://syncbeatt.vercel.app/assets/og-image.png" />
 
     <script type="application/ld+json">
@@ -47,7 +47,7 @@
             "@id": "https://syncbeatt.vercel.app/whats-new.html#webpage",
             "url": "https://syncbeatt.vercel.app/whats-new.html",
             "name": "What's new — syncBeat",
-            "description": "New in syncBeat 2.8.4: the chat page fills the space between the sidebar and the player. Read the release notes.",
+            "description": "New in syncBeat 2.8.5: every song starts almost at once on Windows, Android and the web. Read the release notes.",
             "isPartOf": {
               "@type": "WebSite",
               "name": "syncBeat",
@@ -55,7 +55,7 @@
             },
             "inLanguage": "en",
             "datePublished": "2026-12-16",
-            "dateModified": "2026-12-21",
+            "dateModified": "2026-12-23",
             "breadcrumb": { "@id": "https://syncbeatt.vercel.app/whats-new.html#breadcrumb" }
           },
           {
@@ -104,13 +104,12 @@
           </div>
           <h1 class="legal-title">New in <em>syncBeat.</em></h1>
           <p class="legal-sub">
-            The latest release is 2.8.4. The friend and group chat now fills the space between the
-            side nav bar and the bottom player, with the message box at the bottom. Windows instant
-            playback and the web and Android loading fixes stay in this build. Rooms still need no
-            account.
+            The latest release is 2.8.5. Every song now starts almost at once on Windows, Android and
+            the web. Audio streams in 4 MB pieces, and the first bytes are ready before you press
+            play. The full-size chat from 2.8.4 stays in this build. Rooms still need no account.
           </p>
           <div class="legal-meta">
-            <span>Updated 22 December 2026</span>
+            <span>Updated 23 December 2026</span>
             <span>8 min read</span>
             <span>Free · no account for rooms</span>
           </div>
@@ -120,7 +119,8 @@
       <div class="shell legal-body">
         <aside class="legal-toc" aria-label="On this page">
           <span class="mono">ON THIS PAGE</span>
-          <a href="#v284">NEW · 2.8.4 full-size chat</a>
+          <a href="#v285">NEW · 2.8.5 instant playback</a>
+          <a href="#v284">2.8.4 full-size chat</a>
           <a href="#v283">2.8.3 instant Windows playback</a>
           <a href="#v282">2.8.2 loading fix</a>
           <a href="#v281">01 · 2.8.1 faster song load</a>
@@ -144,6 +144,29 @@
         </aside>
 
         <div class="legal-main">
+          <section class="legal-section" id="v285">
+            <h2><span>NEW</span> 2.8.5 — every song starts at once</h2>
+            <p>
+              Version 2.8.5 removes the long wait before a song plays on Windows, Android and the
+              web. YouTube slowed large audio requests to a few kilobytes a second, so a song
+              could take 20 seconds to load. syncBeat now gets the audio in 4 MB pieces, which
+              YouTube sends at full speed.
+            </p>
+            <p>
+              A prepared song keeps its first bytes ready, so play starts in about 0.2 seconds on
+              Windows and about half a second on the web. The app prepares the top search result,
+              the row under your pointer and the next track in the queue before you press play. A
+              cold song with no preparation starts in about one to two seconds instead of 20.
+            </p>
+            <div class="callout">
+              <span>UPDATE INSIDE THE APP</span>
+              <p>
+                Windows and Android show the update prompt on launch. The web app loads the new
+                build when you open it. The Mac build stays at 2.8.2 for now.
+              </p>
+            </div>
+          </section>
+
           <section class="legal-section" id="v284">
             <h2><span>NEW</span> 2.8.4 — the chat fills the page</h2>
             <p>
@@ -627,9 +650,9 @@
           </section>
 
           <section class="legal-end" id="download">
-            <h2><span>18</span> Try 2.8.4</h2>
+            <h2><span>18</span> Try 2.8.5</h2>
             <p>
-              Download syncBeat 2.8.4 for Windows, Mac or Android. Or open the web app and start
+              Download syncBeat 2.8.5 for Windows, Mac or Android. Or open the web app and start
               a room without installing anything.
             </p>
             <a class="link-arrow" href="index.html#download">Download syncBeat <span aria-hidden="true">→</span></a>
