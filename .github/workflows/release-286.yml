@@ -1,0 +1,83 @@
+name: Publish syncBeat 2.8.6
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-286.yml']
+  workflow_dispatch:
+
+concurrency: release-286
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: syncbeat
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: syncbeat/package-lock.json
+      - run: npm ci
+      - run: node --test tests/playback-start.test.mjs
+      - run: npm run ui:build
+      - run: npx --no-install electron-builder --win portable nsis --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-286
+          if-no-files-found: error
+          path: |
+            syncbeat/dist/syncBeat-Setup-2.8.6.exe
+            syncbeat/dist/syncBeat-Setup-2.8.6.exe.blockmap
+            syncbeat/dist/syncBeat-2.8.6-portable.exe
+            syncbeat/dist/latest.yml
+
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-286
+      - name: Verify signed APK, installer, portable build and Windows feed
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = v2.8.5
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          apk=syncbeat-android-2.8.6.apk
+          gh api "repos/$GH_REPO/git/blobs/87968bdb6480dd77f751e73212d64895ef4d9713" -H 'Accept: application/vnd.github.raw+json' > "$apk"
+          echo "ddd40b5d3dafb6ef1d227b9ba0e71fc298945efb873d6306725d0dfda07d0efb  $apk" | sha256sum -c -
+          sha256sum "$apk" | cut -d ' ' -f1 > "$apk.sha256"
+          setup=syncBeat-Setup-2.8.6.exe
+          test -s "$setup.blockmap"
+          test -s syncBeat-2.8.6-portable.exe
+          sed -i 's/\r$//' latest.yml
+          grep -Fx 'version: 2.8.6' latest.yml
+          grep -Fx "path: $setup" latest.yml
+          grep -Fx "sha512: $(openssl dgst -sha512 -binary "$setup" | openssl base64 -A)" latest.yml
+          sha256sum *.exe *.apk
+          wc -c *.exe *.apk
+      - name: Publish both update channels together
+        run: |
+          set -euo pipefail
+          gh release create v2.8.6 --target "$GITHUB_SHA" --draft \
+            --title 'syncBeat 2.8.6 — Faster playback after search' \
+            --notes 'Windows can switch to a faster stream when the first source stalls. Android preloads the start of the top search result, uses a smaller startup buffer and recovers from stalled playback. Both apps refresh preloads when you revisit a track. Download the Windows installer or Android APK below, or check for updates in the app.' \
+            latest.yml syncBeat-Setup-2.8.6.exe syncBeat-Setup-2.8.6.exe.blockmap \
+            syncBeat-2.8.6-portable.exe syncbeat-android-2.8.6.apk syncbeat-android-2.8.6.apk.sha256
+          test "$(gh release view v2.8.6 --json assets --jq '.assets | length')" = 6
+          gh release edit v2.8.6 --draft=false --latest
