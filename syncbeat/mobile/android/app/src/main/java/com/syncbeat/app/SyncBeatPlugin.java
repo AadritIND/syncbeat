@@ -74,6 +74,7 @@ public class SyncBeatPlugin extends Plugin {
             .followRedirects(true)
             .build();
     private final ExecutorService executor = Executors.newCachedThreadPool();
+    private final java.util.concurrent.Semaphore preloadSlots = new java.util.concurrent.Semaphore(2);
     private final Handler main = new Handler(Looper.getMainLooper());
     private volatile File pendingInstall;
 
@@ -524,6 +525,30 @@ public class SyncBeatPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void playerPrewarm(PluginCall call) {
+        String id = call.getString("id", "");
+        if (!id.matches("[a-zA-Z0-9_-]{6,20}")) {
+            call.reject("Invalid track");
+            return;
+        }
+        String url = "https://syncbeat-web.aadritchandravanci23.workers.dev/api/stream/" + id;
+        if (!preloadSlots.tryAcquire()) {
+            call.resolve();
+            return;
+        }
+        executor.execute(() -> {
+            try {
+                StreamPrefix.warm(StreamDataSource.CLIENT, url);
+            } catch (IOException ignored) {
+                // A failed preload never blocks playback.
+            } finally {
+                preloadSlots.release();
+            }
+        });
+        call.resolve();
+    }
+
+    @PluginMethod
     public void playerLoad(PluginCall call) {
         String url = call.getString("url", "");
         if (url.isEmpty()) {
@@ -561,11 +586,10 @@ public class SyncBeatPlugin extends Plugin {
                     .setMediaMetadata(meta.build())
                     .build();
 
-            player.setMediaItem(item);
+            player.setMediaItem(item, (long) (Math.max(0, startAt) * 1000));
             player.setVolume(muted ? 0f : volume);
             player.setPlaybackParameters(new PlaybackParameters(rate, 1f));
             player.prepare();
-            if (startAt > 0) player.seekTo((long) (startAt * 1000));
             player.setPlayWhenReady(autoplay);
             return new JSObject();
         });

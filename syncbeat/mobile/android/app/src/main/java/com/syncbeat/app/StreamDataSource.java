@@ -1,7 +1,6 @@
 package com.syncbeat.app;
 
 import android.net.Uri;
-import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.media3.common.C;
@@ -14,23 +13,24 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
 
-/**
- * Audio source for Googlevideo.
- *
- * Googlevideo's HTTP/1.1 edge rejects an open-ended byte range ("bytes=0-")
- * with 403. Every request therefore asks for a very large bounded range; the
- * server clamps it to the end of the file.
- */
+/** Media3 source for the syncBeat relay, sharing OkHttp connections with preloads. */
 @UnstableApi
 final class StreamDataSource implements DataSource {
+    static final OkHttpClient CLIENT = new OkHttpClient.Builder()
+            .connectTimeout(6, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .build();
+    private StreamPrefix prefix;
+    private int prefixPosition;
+    private long remaining;
 
-    private static final String TAG = "SyncBeatStream";
     private static final long CHUNK = 100_000_000L;
 
     static final class Factory implements DataSource.Factory {
@@ -65,42 +65,63 @@ final class StreamDataSource implements DataSource {
     public long open(DataSpec dataSpec) throws IOException {
         uri = dataSpec.uri;
         long start = Math.max(0, dataSpec.position);
-        Request.Builder builder = new Request.Builder()
-                .url(uri.toString())
+        prefix = start == 0 ? StreamPrefix.get(uri.toString()) : null;
+        prefixPosition = 0;
+        if (prefix != null) {
+            remaining = dataSpec.length == C.LENGTH_UNSET ? prefix.total : Math.min(prefix.total, dataSpec.length);
+        } else {
+            openNetwork(start);
+            remaining = body.contentLength();
+            if (dataSpec.length != C.LENGTH_UNSET) {
+                remaining = remaining < 0 ? dataSpec.length : Math.min(remaining, dataSpec.length);
+            }
+        }
+        return remaining;
+    }
+
+    private void openNetwork(long start) throws IOException {
+        Request request = new Request.Builder().url(uri.toString())
                 .header("User-Agent", PlaybackService.USER_AGENT)
                 .header("Referer", "https://www.youtube.com/")
-                .header("Accept", "*/*");
-        if (start > 0) {
-            builder.header("Range", "bytes=" + start + "-" + (start + CHUNK - 1));
-        } else {
-            builder.header("Range", "bytes=0-" + (CHUNK - 1));
-        }
-        response = client.newCall(builder.build()).execute();
+                .header("Accept", "*/*")
+                .header("Accept-Encoding", "identity")
+                .header("Range", "bytes=" + start + "-" + (start + CHUNK - 1))
+                .build();
+        response = client.newCall(request).execute();
         body = response.body();
-        if (!response.isSuccessful() || body == null) {
+        if (!response.isSuccessful() || body == null || (start > 0 && response.code() != 206)) {
             int code = response.code();
-            String snippet = "";
-            try {
-                if (body != null) snippet = body.string();
-            } catch (Exception ignored) {
-                /* ignore */
-            }
-            Log.w(TAG, "open failed HTTP " + code + " host=" + uri.getHost()
-                    + " range=" + builder.build().header("Range")
-                    + " body=" + snippet.substring(0, Math.min(120, snippet.length())));
             close();
-            throw new IOException("HTTP " + code);
+            throw new IOException("HTTP " + code + " for range at " + start);
+        }
+        if (prefix != null) {
+            try {
+                prefix.verify(uri.toString(), response);
+            } catch (IOException error) {
+                close();
+                throw error;
+            }
         }
         stream = body.byteStream();
-        long length = body.contentLength();
-        if (length < 0 && dataSpec.length != C.LENGTH_UNSET) length = dataSpec.length;
-        return length;
     }
 
     @Override
     public int read(byte[] buffer, int offset, int length) throws IOException {
+        if (length == 0) return 0;
+        if (remaining == 0) return C.RESULT_END_OF_INPUT;
+        if (remaining > 0) length = (int) Math.min(length, remaining);
+        if (prefix != null && prefixPosition < prefix.bytes.length) {
+            int count = Math.min(length, prefix.bytes.length - prefixPosition);
+            System.arraycopy(prefix.bytes, prefixPosition, buffer, offset, count);
+            prefixPosition += count;
+            remaining -= count;
+            return count;
+        }
+        if (stream == null && prefix != null) openNetwork(prefix.resumeOffset());
         if (stream == null) return C.RESULT_END_OF_INPUT;
         int read = stream.read(buffer, offset, length);
+        if (read == -1 && remaining > 0) throw new java.io.EOFException("Incomplete stream");
+        if (read > 0 && remaining > 0) remaining -= read;
         return read == -1 ? C.RESULT_END_OF_INPUT : read;
     }
 
@@ -135,5 +156,7 @@ final class StreamDataSource implements DataSource {
             response = null;
         }
         uri = null;
+        prefix = null;
+        remaining = 0;
     }
 }

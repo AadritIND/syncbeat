@@ -6,7 +6,7 @@ function relayUrl(id, stamp = 0) {
   return `${STREAM_RELAY}/api/stream/${encodeURIComponent(id)}${suffix}`;
 }
 const STALL_MS = 12000;
-const BUFFERING_STALL_MS = 20000;
+const BUFFERING_STALL_MS = 12000;
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -195,7 +195,7 @@ export class Player {
         url: info.url,
         mimeType: info.mimeType || '',
         startAt: Math.max(0, Number(startAt) || 0),
-        autoplay: Boolean(autoplay),
+        autoplay: this.wantsPlay,
         volume: this.volume,
         muted: this.muted,
         rate: this.rate,
@@ -237,10 +237,7 @@ export class Player {
       this.emit('loading', true);
       this.emit('buffering', true);
       await delay(15000);
-      if (token !== this.generation) {
-        this.recovering = false;
-        return;
-      }
+      if (token !== this.generation) return;
       this.recovering = false;
       this.recoveries = 0;
       this.recover('slow');
@@ -258,18 +255,12 @@ export class Player {
     const position = Math.max(0, this.getPosition());
     const wait = Math.min(4000, 400 * 2 ** (this.recoveries - 1));
     await delay(wait);
-    if (token !== this.generation) {
-      this.recovering = false;
-      return;
-    }
+    if (token !== this.generation) return;
 
     try {
       let info = this.skipOffline ? null : await this.offlineInfo(track.id);
       if (!info?.url) info = { url: relayUrl(track.id, Date.now()), mimeType: 'audio/mp4' };
-      if (token !== this.generation) {
-        this.recovering = false;
-        return;
-      }
+      if (token !== this.generation) return;
       if (typeof console !== 'undefined' && this.recoveries > 1) {
         console.warn(`[player] stream recovery ${this.recoveries} (${reason})`);
       }
@@ -289,12 +280,8 @@ export class Player {
           durationSec: Number(track.durationSec) || 0,
         },
       });
-      if (token !== this.generation) {
-        this.recovering = false;
-        return;
-      }
+      if (token !== this.generation) return;
       this.nativeLoaded = true;
-      this.readyEmitted = true;
       this.lastError = '';
       this.lastPosition = position;
       this.lastPositionAt = performance.now();
@@ -302,26 +289,28 @@ export class Player {
       this.progressAt = Date.now();
       this.recovering = false;
     } catch {
+      if (token !== this.generation) return;
       // A damaged download must not block playback. The next attempt streams
       // the song instead of playing the saved file.
       this.skipOffline = true;
       this.recovering = false;
-      if (token === this.generation) this.recover('retry');
+      this.recover('retry');
     }
   }
 
   async poll() {
-    if (!this.nativeLoaded) return;
+    if (!this.nativeLoaded || this.recovering) return;
     const bridge = this.media();
     if (!bridge) return;
 
+    const token = this.generation;
     let state;
     try {
       state = await bridge.getState();
     } catch {
       return;
     }
-    if (!state || !this.nativeLoaded) return;
+    if (!state || !this.nativeLoaded || token !== this.generation || this.recovering) return;
 
     const position = Math.max(0, Number(state.position) || 0);
     const moved = Math.abs(position - this.pollPosition) > 0.05;
@@ -348,10 +337,12 @@ export class Player {
       return;
     }
 
-    if (state.ready && !this.readyEmitted) {
-      this.readyEmitted = true;
+    if (state.ready && this.loading) {
       this.loading = false;
       this.emit('loading', false);
+    }
+    if (state.ready && !this.readyEmitted) {
+      this.readyEmitted = true;
       this.emit('ready', { track: this.track, token: this.generation });
     }
 
@@ -384,6 +375,7 @@ export class Player {
     }
 
     if (Boolean(state.buffering) !== this.lastBuffering) {
+      this.progressAt = Date.now();
       this.lastBuffering = Boolean(state.buffering);
       this.emit('buffering', this.lastBuffering);
     }
@@ -397,7 +389,7 @@ export class Player {
     }
 
     // A live stream can silently stall. Reload it from the current position.
-    if (this.wantsPlay && !this.recovering && !this.givenUp && state.playing) {
+    if (this.wantsPlay && !this.recovering && !this.givenUp && (state.playing || state.buffering)) {
       const stalledFor = Date.now() - this.progressAt;
       if (stalledFor > (state.buffering ? BUFFERING_STALL_MS : STALL_MS)) this.recover('stall');
     }

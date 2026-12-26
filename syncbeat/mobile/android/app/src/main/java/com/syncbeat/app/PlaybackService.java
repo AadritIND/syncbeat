@@ -179,23 +179,12 @@ public class PlaybackService extends MediaSessionService {
                 .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
                 .build();
 
-        // Googlevideo's HTTP/1.1 edge refuses an open-ended byte range
-        // ("bytes=0-") with 403, which made every song fail to load and retry
-        // forever. StreamDataSource sends a large bounded range instead.
-        okhttp3.OkHttpClient audioClient = new okhttp3.OkHttpClient.Builder()
-                .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
-                .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
-                .followRedirects(true)
-                .followSslRedirects(true)
-                .retryOnConnectionFailure(true)
-                .build();
-        StreamDataSource.Factory http = new StreamDataSource.Factory(audioClient);
+        StreamDataSource.Factory http = new StreamDataSource.Factory(StreamDataSource.CLIENT);
 
-        // Start as soon as the first half second of audio arrives instead of
-        // waiting for a three second buffer. Enough is still buffered ahead
-        // for smooth playback (30 s target, 2 min ceiling).
+        // Allow playback from a small preload while retaining the longer
+        // steady-state and rebuffering targets.
         DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(30000, 120000, 500, 1000)
+                .setBufferDurationsMs(30000, 120000, 250, 1000)
                 .build();
 
         player = new ExoPlayer.Builder(this)

@@ -1,3 +1,5 @@
+import streamStart from '../../syncbeat/electron/streamStart.cjs';
+
 /**
  * syncBeat web relay.
  *
@@ -36,7 +38,7 @@ const AUDIO_TIMEOUT_MS = 15000;
 // a few KB/s. Small bounded ranges stream at full speed, so audio is fetched
 // from YouTube in 4 MB pieces and passed through to the listener.
 const CHUNK_BYTES = 4 * 1024 * 1024;
-const PREWARM_BYTES = 512 * 1024;
+const PREWARM_BYTES = 96 * 1024;
 const FIRST_CHUNK_TTL_MS = 10 * 60 * 1000;
 
 // Regions to try for audio streams, in order. Each one keeps its own cache.
@@ -272,7 +274,7 @@ async function mintVisitor() {
         },
       });
       return res.ok ? res.text() : '';
-    }, PLAYER_TIMEOUT_MS + 2000);
+    }, 2200);
     const match =
       html.match(/"VISITOR_DATA"\s*:\s*"([^"]+)"/) || html.match(/"visitorData"\s*:\s*"([^"]+)"/);
     if (match?.[1]) return match[1];
@@ -300,7 +302,7 @@ async function mintVisitor() {
       });
       if (!res.ok) throw new Error('search failed');
       return res.json();
-    }, PLAYER_TIMEOUT_MS);
+    }, 2200);
     return typeof data?.responseContext?.visitorData === 'string' ? data.responseContext.visitorData : '';
   } catch {
     return '';
@@ -335,6 +337,7 @@ export class StreamRelay {
     this.firstChunks = new Map();
     this.visitorData = '';
     this.visitorAt = 0;
+    this.visitorTask = null;
   }
 
   freshVisitor() {
@@ -402,23 +405,33 @@ export class StreamRelay {
       for (const client of clients) {
         for (const host of PLAYER_HOSTS) {
           playerRequest(client, videoId, visitor, host)
-            .then((data) => done(this.entryFromData(videoId, client, data)))
+            .then((data) => {
+              if (!finished) done(this.entryFromData(videoId, client, data));
+            })
             .catch(() => done(null));
         }
       }
     });
   }
 
+  // Simultaneous preloads and plays share a single cold visitor request.
+  requestVisitor() {
+    if (!this.visitorTask) {
+      this.visitorTask = mintVisitor().finally(() => { this.visitorTask = null; });
+    }
+    return this.visitorTask;
+  }
+
   async resolveAudioFresh(videoId, { skipClient = '' } = {}) {
     const clients = PLAYER_CLIENTS.filter((client) => client.name !== skipClient);
     if (!clients.length) throw new Error('Video unavailable');
 
-    let visitor = this.freshVisitor() || (await mintVisitor());
+    const visitor = this.freshVisitor() || (await this.requestVisitor());
     if (visitor) {
       const entry = await this.raceAll(videoId, clients, visitor);
       if (entry) return entry;
     }
-    const minted = await mintVisitor();
+    const minted = await this.requestVisitor();
     if (minted) {
       const entry = await this.raceAll(videoId, clients, minted);
       if (entry) return entry;
@@ -470,7 +483,7 @@ export class StreamRelay {
 
   async warmFirstChunk(videoId, entry) {
     const existing = this.firstChunks.get(videoId);
-    if (existing && existing.expiresAt > Date.now()) return;
+    if (existing?.url === entry.url && existing.expiresAt > Date.now()) return;
     const total = Number(entry.contentLength) || 0;
     const size = Math.max(0, Math.min(PREWARM_BYTES, total || PREWARM_BYTES));
     if (!size) return;
@@ -482,9 +495,10 @@ export class StreamRelay {
         return;
       }
       const buffer = await upstream.arrayBuffer();
-      if (!buffer.byteLength) return;
+      if (!buffer.byteLength || buffer.byteLength > size) return;
       this.firstChunks.set(videoId, {
         start: 0,
+        url: entry.url,
         bytes: new Uint8Array(buffer),
         expiresAt: Date.now() + FIRST_CHUNK_TTL_MS,
       });
@@ -680,7 +694,7 @@ export class StreamRelay {
 
     let cached = null;
     const first = this.firstChunks.get(videoId);
-    if (first && first.expiresAt > Date.now() && first.start <= start && start < first.start + first.bytes.byteLength) {
+    if (first?.url === entry.url && first.expiresAt > Date.now() && first.start <= start && start < first.start + first.bytes.byteLength) {
       cached = first;
     }
 
@@ -688,9 +702,6 @@ export class StreamRelay {
     if (!cached) {
       const chunkEnd = Number.isFinite(end) ? Math.min(end, start + CHUNK_BYTES - 1) : start + CHUNK_BYTES - 1;
       firstUpstream = await this.openChunk(entry, start, chunkEnd);
-      if (!firstUpstream) {
-        firstUpstream = await this.openChunk(entry, start, chunkEnd);
-      }
       if (!firstUpstream) {
         try {
           entry = await this.resolveAudioFresh(videoId);
@@ -752,8 +763,14 @@ export class StreamRelay {
   }
 }
 
-// Remember the region that last answered, so warm repeats skip the race.
-let preferredRegion = null;
+// Different songs can have different warm regions. Keep this bounded even
+// when an isolate handles many searches.
+const preferredRegions = new Map();
+function rememberRegion(videoId, hint) {
+  preferredRegions.delete(videoId);
+  preferredRegions.set(videoId, hint);
+  if (preferredRegions.size > 256) preferredRegions.delete(preferredRegions.keys().next().value);
+}
 
 async function stream(request, videoId, cors, env) {
   if (!/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) return json({ error: 'Bad video id' }, 400, cors);
@@ -810,7 +827,7 @@ async function stream(request, videoId, cors, env) {
   if (request.method === 'HEAD') {
     try {
       const picked = await findHealthy(stubs);
-      preferredRegion = picked.hint;
+      rememberRegion(videoId, picked.hint);
       // Warm the first bytes in the region that will serve the song, so the
       // click after a hover or prewarm can start in milliseconds.
       await picked.stub.fetch(`${internalUrl}?warm=1`, { method: 'HEAD' }).catch(() => null);
@@ -824,54 +841,25 @@ async function stream(request, videoId, cors, env) {
     }
   }
 
-  // A warm repeat can go straight to the region that worked last time.
-  if (preferredRegion) {
-    const direct = stubs.find((item) => item.hint === preferredRegion);
-    if (direct) {
-      try {
-        const response = await direct.stub.fetch(internalUrl, { method: 'GET', headers: passthrough });
-        if (response.status !== 502) {
-          const headers = new Headers(response.headers);
-          for (const [key, value] of Object.entries(cors)) headers.set(key, value);
-          return new Response(response.body, { status: response.status, headers });
-        }
-      } catch {
-        /* fall through to the race */
-      }
-      preferredRegion = null;
-    }
+  // HEAD only proves the URL resolved. For playback, compare the first
+  // usable bytes instead. A slow region cannot hold up every other region.
+  const preferred = preferredRegions.get(videoId);
+  const ordered = stubs.sort((a, b) => Number(b.hint === preferred) - Number(a.hint === preferred));
+  try {
+    const attempts = ordered.map(({ stub, hint }) => async (signal) => ({
+      hint,
+      response: await stub.fetch(internalUrl, { method: 'GET', headers: passthrough, signal }),
+    }));
+    const { response, body, hint } = await streamStart.raceStreams(attempts, {
+      staggerMs: 350, timeoutMs: 8500, signal: request.signal,
+    });
+    if (response.ok) rememberRegion(videoId, hint);
+    const headers = new Headers(response.headers);
+    for (const [key, value] of Object.entries(cors)) headers.set(key, value);
+    return new Response(body, { status: response.status, headers });
+  } catch {
+    return json({ error: 'Stream unavailable right now. Please try again.' }, 502, cors);
   }
-
-  let remaining = stubs;
-  let lastError = 'Stream unavailable right now. Please try again.';
-  while (remaining.length) {
-    let picked;
-    try {
-      picked = await findHealthy(remaining);
-    } catch (error) {
-      lastError = String(error?.message || lastError);
-      break;
-    }
-    try {
-      const response = await picked.stub.fetch(internalUrl, { method: 'GET', headers: passthrough });
-      if (response.status !== 502) {
-        preferredRegion = picked.hint;
-        const headers = new Headers(response.headers);
-        for (const [key, value] of Object.entries(cors)) headers.set(key, value);
-        return new Response(response.body, { status: response.status, headers });
-      }
-      const text = await response.text().catch(() => '');
-      try {
-        lastError = JSON.parse(text)?.error || lastError;
-      } catch {
-        /* keep previous */
-      }
-    } catch (error) {
-      lastError = String(error?.message || lastError);
-    }
-    remaining = remaining.filter((item) => item !== picked);
-  }
-  return json({ error: lastError }, 502, cors);
 }
 
 /* ------------------------------------------------------------------ */

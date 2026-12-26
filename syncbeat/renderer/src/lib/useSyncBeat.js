@@ -49,7 +49,7 @@ export function useSyncBeat() {
   const recentToastsRef = useRef(new Map());
   const toastIdRef = useRef(0);
   const modalIdRef = useRef(0);
-  const prewarmRef = useRef({ seen: new Set(), timer: null });
+  const prewarmRef = useRef({ seen: new Map(), timer: null });
   const playerErrorRef = useRef({ lastTrack: null, timer: null, retryCount: 0 });
   const nameResolverRef = useRef(null);
   const actionsRef = useRef({});
@@ -607,13 +607,20 @@ export function useSyncBeat() {
     openModal('playlist-picker', { track });
   }
 
-  function prewarmTrack(trackId) {
-    if (!trackId || prewarmRef.current.seen.has(trackId)) return;
+  function prewarmTrack(trackId, immediate = false) {
+    if (!trackId || offlineTracks.has(trackId) || player.track?.id === trackId) return;
+    const { seen } = prewarmRef.current;
+    if (seen.get(trackId) > Date.now()) return;
     clearTimeout(prewarmRef.current.timer);
-    prewarmRef.current.timer = setTimeout(() => {
-      prewarmRef.current.seen.add(trackId);
+    const warm = () => {
+      if (player.track?.id === trackId) return;
+      seen.delete(trackId);
+      seen.set(trackId, Date.now() + 30000);
+      if (seen.size > 48) seen.delete(seen.keys().next().value);
       api.media?.prewarm?.(trackId);
-    }, PREWARM_DELAY);
+    };
+    if (immediate) warm();
+    else prewarmRef.current.timer = setTimeout(warm, PREWARM_DELAY);
   }
 
   async function loadOfflineTracks() {

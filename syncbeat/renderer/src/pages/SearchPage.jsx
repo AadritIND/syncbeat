@@ -149,7 +149,7 @@ export default function SearchPage() {
   // from an already-resolved stream.
   useEffect(() => {
     const top = data?.results?.[0];
-    if (top?.id) app.prewarmTrack(top.id);
+    if (top?.id) app.prewarmTrack(top.id, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
