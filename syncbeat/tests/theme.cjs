@@ -29,7 +29,7 @@ async function run() {
       await page.screenshot({ path: 'winter-' + width + '.png' });
     }
     for (const name of ['Dark mode', 'Christmas lights', 'Snowfall', 'Launch fireworks']) await button(name).click();
-    await page.locator('.village-fireworks').waitFor();
+    await page.locator('.village-fireworks i').first().waitFor();
     assert.equal(await page.locator('.winter-snow:visible').count(), 0);
     await page.reload();
     await village.waitFor();

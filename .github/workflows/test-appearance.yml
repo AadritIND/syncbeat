@@ -1,0 +1,32 @@
+name: Test appearance controls
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/test-appearance.yml'
+      - 'syncbeat/tests/theme.cjs'
+      - 'website/app/index.html'
+permissions:
+  contents: read
+jobs:
+  interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/ui" playwright-core@1.56.1
+          node website/server.mjs &
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4173/app/ >/dev/null
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node syncbeat/tests/theme.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: previews
+          path: winter-*.png
