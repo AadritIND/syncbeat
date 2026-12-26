@@ -451,3 +451,21 @@
     });
   });
 })();
+
+
+// Preview either appearance without changing the listener's saved preferences.
+const winterPreview = document.getElementById('winter-preview');
+if (winterPreview) {
+  const choices = document.querySelectorAll('.release-themes [data-preview]');
+  for (const choice of choices) {
+    choice.addEventListener('click', () => {
+      const mode = choice.dataset.preview;
+      winterPreview.src = 'assets/shots/winter-' + mode + '.png';
+      winterPreview.alt = 'The syncBeat winter village in ' + mode + ' mode';
+      for (const button of choices) {
+        button.setAttribute('aria-pressed', String(button === choice));
+        button.querySelector('span').classList.toggle('is-on', button === choice);
+      }
+    });
+  }
+}

@@ -89,7 +89,7 @@
             "name": "syncBeat",
             "operatingSystem": "Windows 10, Windows 11, macOS 11+, Android 8.0+",
             "applicationCategory": "MultimediaApplication",
-            "softwareVersion": "2.8.6",
+            "softwareVersion": "2.9.0",
             "description": "A free song player and synchronized listening room for Windows, Mac and Android. Share a six-character code and keep every device on the same beat.",
             "url": "https://syncbeatt.vercel.app/",
             "downloadUrl": "https://syncbeatt.vercel.app/#download",
@@ -218,7 +218,7 @@
         <a href="faq.html"><span>06</span> FAQ</a>
       </nav>
       <div class="menu-foot">
-        <a class="btn btn-brand" href="https://github.com/AadritIND/syncbeat/releases/download/v2.8.6/syncBeat-Setup-2.8.6.exe" download>
+        <a class="btn btn-brand" href="https://github.com/AadritIND/syncbeat/releases/download/v2.9.0/syncBeat-Setup-2.9.0.exe" download>
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
           Download for Windows
         </a>
@@ -226,7 +226,7 @@
           <a href="terms.html">Terms</a>
           <a href="privacy.html">Privacy</a>
           <a href="https://github.com/AadritIND/syncbeat" target="_blank" rel="noopener">GitHub</a>
-          <span>v2.8.6</span>
+          <span>v2.9.0</span>
         </div>
       </div>
     </div>
@@ -234,7 +234,7 @@
     <div class="announce" role="region" aria-label="Latest update">
       <a class="announce-link" href="whats-new.html">
         <b>NEW</b>
-        <span>2.8.6 · Faster playback after search</span>
+        <span>2.9.0 · Light, dark and winter modes</span>
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" /></svg>
       </a>
     </div>
@@ -303,7 +303,7 @@
             <div class="hero-actions" data-reveal style="--d: 200ms">
               <a
                 class="btn btn-brand btn-lg magnetic"
-                href="https://github.com/AadritIND/syncbeat/releases/download/v2.8.6/syncBeat-Setup-2.8.6.exe"
+                href="https://github.com/AadritIND/syncbeat/releases/download/v2.9.0/syncBeat-Setup-2.9.0.exe"
                 download
               >
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
@@ -413,38 +413,35 @@
               <span class="tag"><span class="live-dot"></span> What's new</span>
               <span class="head-index">02 / 06</span>
             </div>
-            <h2>Fresh in <em class="serif">2.8.6.</em></h2>
-            <p>Less waiting between finding a song and hearing it.</p>
+            <h2>Fresh in <em class="serif">2.9.0.</em></h2>
+            <p>Choose light or dark mode. Add a little snow to either one.</p>
           </header>
 
           <div class="release-grid">
             <article class="release-main" data-reveal>
               <div class="release-copy">
-                <span class="release-num">01 &middot; FASTER PLAYBACK</span>
-                <h3>Find a song.<br /><em class="serif">Press play.</em></h3>
-                <p>syncBeat starts preparing your top result as soon as it appears. Windows can switch to a faster source if the first one stalls. Android saves the opening seconds in memory so playback can begin while the rest loads.</p>
-                <div class="release-themes" aria-hidden="true">
-                  <span class="is-on"><i></i> Faster starts</span>
-                  <span><i></i> Smarter buffering</span>
-                  <span><i></i> Windows, web, Android</span>
+                <span class="release-num">01 &middot; WINTER VILLAGE</span>
+                <h3>Christmas lights.<br /><em class="serif">New Year nights.</em></h3>
+                <p>Tap the snowflake in the app to visit the village. Light up the cabins, pause the snow or launch fireworks. Use the sun or moon to change the color scheme on any screen.</p>
+                <div class="release-themes" role="group" aria-label="Preview the app">
+                  <button type="button" data-preview="dark" aria-pressed="true"><span class="is-on"><i></i>Dark preview</span></button>
+                  <button type="button" data-preview="light" aria-pressed="false"><span><i></i>Light preview</span></button>
                 </div>
-                <a class="link" href="whats-new.html#v286">Read the change <span aria-hidden="true">→</span></a>
+                <a class="link" href="/app/">Try the web app <span aria-hidden="true">→</span></a>
               </div>
 
               <div class="release-stage">
-                <span class="release-sticker" aria-hidden="true">v2.8.6</span>
+                <span class="release-sticker" aria-hidden="true">v2.9.0</span>
                 <div class="app-window release-window">
                   <div class="app-titlebar">
                     <div class="app-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                    <span class="app-title">syncBeat — Chat</span>
+                    <span class="app-title">syncBeat &middot; Winter sessions</span>
                     <div class="app-controls" aria-hidden="true"><i></i><i></i><i></i></div>
                   </div>
                   <div class="app-view">
-                    <img src="assets/shots/app-home.png" alt="The syncBeat app" loading="lazy" />
+                    <img id="winter-preview" src="assets/shots/winter-dark.png" alt="The syncBeat winter village in dark mode" style="aspect-ratio: 5 / 3; object-fit: cover; object-position: top" loading="lazy" />
                   </div>
                 </div>
-                <div class="release-float release-float-a"><span class="live-dot"></span> Less waiting</div>
-                <div class="release-float release-float-b">Top result preloaded</div>
               </div>
             </article>
 
@@ -452,7 +449,7 @@
               <article class="release-card release-devices" data-reveal style="--d: 90ms">
                 <span class="release-num">02 · DEVICES</span>
                 <h3>Windows, Mac, Android and web</h3>
-                <p>Check for updates on Windows or Android. Reload the web app for the latest version. The Mac download remains at 2.8.2.</p>
+                <p>Check for updates on Windows or Android. Reload the web app for the latest version. On Mac, download the new universal DMG.</p>
                 <div class="device-row" aria-hidden="true">
                   <span>WIN</span><span>MAC</span><span>APK</span><span>WEB</span>
                 </div>
@@ -460,9 +457,9 @@
               </article>
 
               <article class="release-card release-rename" data-reveal style="--d: 170ms">
-                <span class="release-num">03 · INCLUDED FROM 2.8.0</span>
+                <span class="release-num">03 · FRIENDS</span>
                 <h3>Friend chats and profiles</h3>
-                <p>The full-screen friend chats and profile stats screens from 2.8.0, the Android pause button fix from 2.7.1, Friends and groups from 2.6.0 and room profiles from 2.5.3 all stay in this build.</p>
+                <p>The village appears on seven music screens. Chat, Friends and profiles use your chosen light or dark mode without the festive decorations.</p>
                 <div class="rename-demo">
                   <label for="rename-demo-input">Display name</label>
                   <div class="rename-field">
@@ -470,12 +467,12 @@
                     <span class="rename-saved" data-rename-saved>Saved</span>
                   </div>
                 </div>
-                <a class="link" href="whats-new.html#v280">Read the change <span aria-hidden="true">→</span></a>
+                <a class="link" href="whats-new.html#v290">See the release notes <span aria-hidden="true">→</span></a>
               </article>
             </div>
           </div>
 
-          <a class="link-arrow" href="whats-new.html">All changes in 2.8.6 <span aria-hidden="true">→</span></a>
+          <a class="link-arrow" href="whats-new.html">All changes in 2.9.0 <span aria-hidden="true">→</span></a>
         </div>
       </section>
 
@@ -643,9 +640,9 @@
               in under a minute.
             </p>
             <div class="dl-versions">
-              <span><b>Windows</b> 2.8.6</span>
-              <span><b>macOS</b> 2.8.2</span>
-              <span><b>Android</b> 2.8.6</span>
+              <span><b>Windows</b> 2.9.0</span>
+              <span><b>macOS</b> 2.9.0</span>
+              <span><b>Android</b> 2.9.0</span>
               <span><b>Web</b> no install</span>
               <span class="is-free">Free forever</span>
             </div>
@@ -659,7 +656,7 @@
           <div class="dl-tiles">
             <a
               class="dl-tile dl-tile-main"
-              href="https://github.com/AadritIND/syncbeat/releases/download/v2.8.6/syncBeat-Setup-2.8.6.exe"
+              href="https://github.com/AadritIND/syncbeat/releases/download/v2.9.0/syncBeat-Setup-2.9.0.exe"
               download
               data-dl
             >
@@ -685,7 +682,7 @@
 
             <a
               class="dl-tile"
-              href="https://github.com/AadritIND/syncbeat/releases/download/v2.8.6/syncBeat-2.8.6-portable.exe"
+              href="https://github.com/AadritIND/syncbeat/releases/download/v2.9.0/syncBeat-2.9.0-portable.exe"
               download
               data-dl
             >
@@ -724,7 +721,7 @@
                 same second. Drag it into Applications and you are in.
               </p>
               <ul class="dl-android-facts">
-                <li><b>2.8.2</b><span>version</span></li>
+                <li><b>2.9.0</b><span>version</span></li>
                 <li><b>212.9 MB</b><span>DMG size</span></li>
                 <li><b>macOS 11+</b><span>minimum</span></li>
                 <li><b>Universal</b><span>Apple + Intel</span></li>
@@ -732,7 +729,7 @@
             </div>
 
             <div class="dl-android-side">
-              <a class="btn btn-brand" href="https://github.com/AadritIND/syncbeat/releases/download/mac-v2.8.2/syncBeat-2.8.2-mac-universal.dmg" download>
+              <a class="btn btn-brand" href="https://github.com/AadritIND/syncbeat/releases/download/v2.9.0/syncBeat-2.9.0-mac-universal.dmg" download>
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
                 Download DMG
               </a>
@@ -758,7 +755,7 @@
                 and the phone locks to the room clock, with playback in the background.
               </p>
               <ul class="dl-android-facts">
-                <li><b>2.8.6</b><span>version</span></li>
+                <li><b>2.9.0</b><span>version</span></li>
                 <li><b>7.9 MB</b><span>APK size</span></li>
                 <li><b>Android 8.0+</b><span>minimum</span></li>
                 <li><b>Signed</b><span>release build</span></li>
@@ -766,12 +763,12 @@
             </div>
 
             <div class="dl-android-side">
-              <a class="btn btn-brand" href="https://github.com/AadritIND/syncbeat/releases/download/v2.8.6/syncbeat-android-2.8.6.apk" download>
+              <a class="btn btn-brand" href="https://github.com/AadritIND/syncbeat/releases/download/v2.9.0/syncbeat-android-2.9.0.apk" download>
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
                 Download APK
               </a>
               <span class="dl-android-note">Open the file on your phone, then allow installs from this source when Android asks. From this version, new updates arrive inside the app.</span>
-              <a class="dl-android-link" href="https://github.com/AadritIND/syncbeat/releases/tag/v2.8.6" target="_blank" rel="noopener">
+              <a class="dl-android-link" href="https://github.com/AadritIND/syncbeat/releases/tag/v2.9.0" target="_blank" rel="noopener">
                 Release notes on GitHub
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" /></svg>
               </a>
@@ -800,23 +797,23 @@
               <summary>SHA-256 checksums <i aria-hidden="true">+</i></summary>
               <div class="hash-row">
                 <span>INSTALLER</span>
-                <code>c8e59216983c3050897d02a3ae5d5f3fc0fcbff35dadfb97aa4a60a2de02f9e6</code>
-                <button type="button" data-copy="c8e59216983c3050897d02a3ae5d5f3fc0fcbff35dadfb97aa4a60a2de02f9e6">Copy</button>
+                <code>d189690f55244323634adc7168ba6e5471cd0447f50f8c86f6fbdd39d4e2c0f4</code>
+                <button type="button" data-copy="d189690f55244323634adc7168ba6e5471cd0447f50f8c86f6fbdd39d4e2c0f4">Copy</button>
               </div>
               <div class="hash-row">
                 <span>PORTABLE</span>
-                <code>ff481f0d044abf5efde3d4225c49565682e24bc620fda29f5cfb9cad44ed5e69</code>
-                <button type="button" data-copy="ff481f0d044abf5efde3d4225c49565682e24bc620fda29f5cfb9cad44ed5e69">Copy</button>
+                <code>f7d25ca6a1711589b1b922b365deeea878ea0cacd7e8705331b040fbe935c901</code>
+                <button type="button" data-copy="f7d25ca6a1711589b1b922b365deeea878ea0cacd7e8705331b040fbe935c901">Copy</button>
               </div>
               <div class="hash-row">
                 <span>MAC (DMG)</span>
-                <code>44204a0cef48c84537830305d32f23f718bc4953c8df4a0fa2b02d542695129c</code>
-                <button type="button" data-copy="44204a0cef48c84537830305d32f23f718bc4953c8df4a0fa2b02d542695129c">Copy</button>
+                <code>1918cfa2fc7833bfbc7a4d4d40459a0c2d069162891eb8b15a5fb33d2ec2c425</code>
+                <button type="button" data-copy="1918cfa2fc7833bfbc7a4d4d40459a0c2d069162891eb8b15a5fb33d2ec2c425">Copy</button>
               </div>
               <div class="hash-row">
                 <span>ANDROID</span>
-                <code>ddd40b5d3dafb6ef1d227b9ba0e71fc298945efb873d6306725d0dfda07d0efb</code>
-                <button type="button" data-copy="ddd40b5d3dafb6ef1d227b9ba0e71fc298945efb873d6306725d0dfda07d0efb">Copy</button>
+                <code>4d495f42c32664acee17a8eb59d3e6270ff1c87f0e7c2e7052b0537ca7068c80</code>
+                <button type="button" data-copy="4d495f42c32664acee17a8eb59d3e6270ff1c87f0e7c2e7052b0537ca7068c80">Copy</button>
               </div>
             </details>
           </div>
@@ -882,9 +879,9 @@
             <h2>Ready to <em class="serif">press play?</em></h2>
             <p>Free for Windows 10/11, macOS 11+ and Android 8+. No account, no trial, no catch.</p>
           </div>
-          <a class="btn btn-brand btn-lg magnetic" href="https://github.com/AadritIND/syncbeat/releases/download/v2.8.6/syncBeat-Setup-2.8.6.exe" download>
+          <a class="btn btn-brand btn-lg magnetic" href="https://github.com/AadritIND/syncbeat/releases/download/v2.9.0/syncBeat-Setup-2.9.0.exe" download>
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
-            Download v2.8.6
+            Download v2.9.0
           </a>
         </div>
 
@@ -897,7 +894,7 @@
               <span class="brand-word">sync<em>beat</em></span>
             </a>
             <p>Listen together, on the same beat.</p>
-            <span class="foot-ver">v2.8.6 · Windows 2.8.6 · macOS 2.8.2 · Android 2.8.6</span>
+            <span class="foot-ver">v2.9.0 · Windows 2.9.0 · macOS 2.9.0 · Android 2.9.0</span>
           </div>
 
           <nav class="foot-cols" aria-label="Footer">
@@ -914,10 +911,10 @@
               <span>Download</span>
               <a href="#download">Installer</a>
               <a href="/app/" target="_blank" rel="noopener">Web app</a>
-              <a href="https://github.com/AadritIND/syncbeat/releases/download/v2.8.6/syncBeat-2.8.6-portable.exe" download>Portable build</a>
-              <a href="https://github.com/AadritIND/syncbeat/releases/download/mac-v2.8.2/syncBeat-2.8.2-mac-universal.dmg" download>Mac DMG</a>
+              <a href="https://github.com/AadritIND/syncbeat/releases/download/v2.9.0/syncBeat-2.9.0-portable.exe" download>Portable build</a>
+              <a href="https://github.com/AadritIND/syncbeat/releases/download/v2.9.0/syncBeat-2.9.0-mac-universal.dmg" download>Mac DMG</a>
               <a href="mac-install.html">Mac install guide</a>
-              <a href="https://github.com/AadritIND/syncbeat/releases/download/v2.8.6/syncbeat-android-2.8.6.apk" download>Android APK</a>
+              <a href="https://github.com/AadritIND/syncbeat/releases/download/v2.9.0/syncbeat-android-2.9.0.apk" download>Android APK</a>
               <a href="terms.html">Terms</a>
               <a href="privacy.html">Privacy</a>
             </div>

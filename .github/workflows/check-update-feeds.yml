@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Check Windows and Android against the latest public release
+      - name: Check Windows and Android feeds and universal Mac downloads
         shell: bash
         run: |
           set -euo pipefail
@@ -28,7 +28,12 @@ jobs:
           installer = f'syncBeat-Setup-{version}.exe'
           apk = f'syncbeat-android-{version}.apk'
           assert [a for a in assets if re.fullmatch(r'syncbeat-android-\d+\.\d+\.\d+\.apk', a, re.I)] == [apk]
+          assert apk + '.sha256' in assets
           print('Android', apk)
+          for ext in ('dmg', 'zip'):
+              mac = f'syncBeat-{version}-mac-universal.{ext}'
+              assert mac in assets
+              print('Mac', mac)
           assert installer + '.blockmap' in assets and f'syncBeat-{version}-portable.exe' in assets
           feed = pathlib.Path('latest.yml').read_text()
           print(feed[:650])

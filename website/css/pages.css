@@ -115,7 +115,21 @@
   border: 1px solid rgba(244, 239, 228, 0.45);
 }
 
-.release-themes span:nth-child(2) i {
+.release-themes button {
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.release-themes button:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 4px;
+}
+
+.release-themes button[data-preview="light"] i {
   background: var(--paper);
 }
 

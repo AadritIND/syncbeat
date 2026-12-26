@@ -26,21 +26,30 @@ deleted from the relay immediately and its code is released.
 
 - **App downloads:** https://syncbeatt.vercel.app/#download
 - **Web app (no install):** https://syncbeatt.vercel.app/app/
-- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.8.6/syncbeat-android-2.8.6.apk
+- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.9.0/syncbeat-android-2.9.0.apk
 - **GitHub:** https://github.com/AadritIND/syncbeat
 - **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
 - **Friends server:** https://syncbeat-friends.onrender.com
 - **Web relay:** https://syncbeat-web.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 
-Current builds: **Windows 2.8.6**, **Mac 2.8.2** and **Android 2.8.6**.
+Current builds: **Windows, Mac, Android and web 2.9.0**.
 Windows and Android offer updates in the app. Mac users can download the DMG.
+
+## Appearance
+
+Use the moon or sun to switch between light and dark mode. The snowflake controls
+the winter theme independently. On Home, Search, Library, Playlists, Liked Songs,
+Listening Stats and Listening Rooms, use the village controls to switch the lights
+or snowfall on and off or launch fireworks. Friends, profiles and Chat keep a
+plain background. Settings stay on the device. Reduced motion turns off animation
+in the village and Home scenery.
 
 ## Requirements
 
 - **Node.js 20 or newer** and npm (Electron 38 and electron-builder 26; developed on Node 24).
 - **Windows 10 or 11 x64** to run the packaged builds. Development works on any
-  platform Electron supports, but only Windows x64 is packaged and tested.
+  platform Electron supports, but the release packages Windows x64 and universal macOS builds.
 
 ## Desktop app
 
@@ -60,9 +69,9 @@ npm run icons           # regenerate assets/icon.ico from the source mark
 
 The artifacts are:
 
-- `syncBeat-Setup-2.8.6.exe` — NSIS installer, start menu entry, desktop
+- `syncBeat-Setup-2.9.0.exe` — NSIS installer, start menu entry, desktop
   shortcut, uninstaller.
-- `syncBeat-2.8.6-portable.exe` — a single executable, no installation.
+- `syncBeat-2.9.0-portable.exe` — a single executable, no installation.
 
 The desktop source lives in `electron/` (main process, preload bridge, room
 WebSocket client, YouTube resolution helpers, config) and `src/` (renderer:
@@ -71,7 +80,8 @@ generator.
 
 ### Mac app
 
-A universal Mac build is made on a GitHub macOS runner by
+The stable 2.9.0 release includes a universal Mac DMG and ZIP alongside the Windows and Android downloads.
+For a Mac-only pre-release, use
 `.github/workflows/mac-build.yml`. Run that workflow with a version to publish a
 pre-release tagged `mac-v<version>` with
 `syncBeat-<version>-mac-universal.dmg`. To build on a Mac:
@@ -103,7 +113,7 @@ their popup opens the download page instead.
 
 The feed address lives in `package.json` under `build.publish`. It can be
 overridden at runtime with `SYNCBEAT_UPDATE_URL` (handy for testing against a
-local server), and `SYNCBEAT_FAKE_UPDATE=2.8.6` shows the popup without
+local server), and `SYNCBEAT_FAKE_UPDATE=2.9.1` shows the popup without
 publishing anything.
 
 The download Worker serves `latest.yml` and rewrites its installer and blockmap
@@ -130,7 +140,7 @@ cd android && ./gradlew.bat assembleRelease
 
 The signed APK is written to
 `syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
-publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.8.6.apk`.
+publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.9.0.apk`.
 
 ### Android updates
 
