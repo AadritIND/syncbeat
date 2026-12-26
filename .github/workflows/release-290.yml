@@ -10,101 +10,44 @@ permissions:
   contents: read
 
 jobs:
-  windows:
-    if: github.ref == 'refs/heads/main'
-    runs-on: windows-latest
-    timeout-minutes: 25
-    defaults:
-      run:
-        working-directory: syncbeat
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: syncbeat/package-lock.json
-      - run: npm ci
-      - run: node --test tests/playback-start.test.mjs
-      - run: npm run ui:build
-      - run: npx --no-install electron-builder --win portable nsis --publish never
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows-290
-          if-no-files-found: error
-          path: |
-            syncbeat/dist/syncBeat-Setup-2.9.0.exe
-            syncbeat/dist/syncBeat-Setup-2.9.0.exe.blockmap
-            syncbeat/dist/syncBeat-2.9.0-portable.exe
-            syncbeat/dist/latest.yml
-
-  interface:
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: |
-          npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/ui" playwright-core@1.56.1
-          node website/server.mjs &
-          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4173/app/ >/dev/null
-          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node syncbeat/tests/theme.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: previews
-          path: winter-*.png
-
-  mac:
-    runs-on: macos-latest
-    timeout-minutes: 25
-    defaults:
-      run:
-        working-directory: syncbeat
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: syncbeat/package-lock.json
-      - run: npm ci
-      - run: npm run ui:build
-      - run: npx --no-install electron-builder --mac --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mac-290
-          if-no-files-found: error
-          path: |
-            syncbeat/dist/*.dmg
-            syncbeat/dist/*.zip
-
   publish:
-    needs: [windows, mac, interface]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
+      actions: read
     env:
       GH_REPO: ${{ github.repository }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      - name: Verify build and appearance test revisions
+        run: |
+          set -eu
+          test "$(gh api "repos/$GH_REPO/actions/runs/51992656303" --jq '.head_sha')" = 608b448ff9df81c3af04d42f74b9935d4c4e196b
+          test "$(gh api "repos/$GH_REPO/actions/runs/51992919285" --jq '.head_sha + .conclusion')" = d3ac6af69e5fd59962318741cb010aea29474af7success
+          test "$(gh api "repos/$GH_REPO/actions/runs/51992656303/jobs" --jq '[.jobs[] | select((.name == "windows" or .name == "mac") and .conclusion == "success")] | length')" = 2
+      - uses: actions/download-artifact@v4
+        with:
+          name: previews
+          github-token: ${{ github.token }}
+          run-id: 51992919285
+      - name: Stage fresh app screenshots for the website
+        run: |
+          set -euo pipefail
+          for file in winter-1440.png winter-dark.png; do
+            echo "$file"
+            python3 -c 'import base64,json,sys; print(json.dumps(dict(content=base64.b64encode(open(sys.argv[1],"rb").read()).decode(),encoding="base64")))' "$file" | gh api "repos/$GH_REPO/git/blobs" --input - --jq '.sha'
+          done
       - uses: actions/download-artifact@v4
         with:
           name: windows-290
+          github-token: ${{ github.token }}
+          run-id: 51992656303
       - uses: actions/download-artifact@v4
         with:
           name: mac-290
+          github-token: ${{ github.token }}
+          run-id: 51992656303
       - name: Verify signed APK, installer, portable build and Windows feed
         run: |
           set -euo pipefail
