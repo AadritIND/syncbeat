@@ -1,0 +1,44 @@
+name: Check public update feeds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-update-feeds.yml']
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check Windows and Android against the latest public release
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 --max-time 20 "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" > release.json
+          curl -fsSL --retry 2 --max-time 20 "https://syncbeat-downloads.aadritchandravanci23.workers.dev/latest.yml" > latest.yml
+          python3 - <<'PY'
+          import json, re, pathlib
+          from urllib.parse import urljoin
+          release = json.loads(pathlib.Path('release.json').read_text())
+          version = release['tag_name'].removeprefix('v')
+          assert re.fullmatch(r'\d+\.\d+\.\d+', version)
+          assets = {a['name']: a for a in release['assets'] if a['state'] == 'uploaded' and a['size'] > 0}
+          installer = f'syncBeat-Setup-{version}.exe'
+          apk = f'syncbeat-android-{version}.apk'
+          assert [a for a in assets if re.fullmatch(r'syncbeat-android-\d+\.\d+\.\d+\.apk', a, re.I)] == [apk]
+          print('Android', apk)
+          assert installer + '.blockmap' in assets and f'syncBeat-{version}-portable.exe' in assets
+          feed = pathlib.Path('latest.yml').read_text()
+          print(feed[:650])
+          assert f'version: {version}' in feed.splitlines()
+          urls = re.findall(r'(?m)^\s*(?:-\s+)?(?:path|url):\s*(\S+)', feed)
+          assert len(urls) == 2
+          for url in urls:
+              assert urljoin('https://syncbeat-downloads.aadritchandravanci23.workers.dev/', url) in (
+                  assets[installer]['browser_download_url'],
+                  'https://syncbeat-downloads.aadritchandravanci23.workers.dev/' + installer)
+          assert f"size: {assets[installer]['size']}" in feed
+          print('Windows', installer)
+          PY
