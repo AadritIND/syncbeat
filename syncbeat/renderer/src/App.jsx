@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import WinterVillage from './components/WinterVillage.jsx';
 import { AnimatePresence, motion } from 'motion/react';
 import { useSyncBeat } from './lib/useSyncBeat.js';
 import { AppContext } from './lib/AppContext.jsx';
@@ -34,6 +35,8 @@ const PAGES = {
   room: RoomPage,
 };
 
+const WINTER_PAGES = new Set(['home', 'search', 'library', 'playlists', 'liked', 'listening', 'room']);
+
 const TITLES = {
   home: 'Home',
   search: 'Search',
@@ -53,6 +56,12 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const Page = PAGES[app.view] || HomePage;
   const roomCode = app.room?.code || '';
+  const { darkMode, winterTheme, winterLights, winterSnow } = app.storeData;
+  const winter = winterTheme && WINTER_PAGES.has(app.view);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.mode = darkMode ? 'dark' : 'light';
+  }, [darkMode]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
@@ -118,7 +127,12 @@ export default function App() {
 
   return (
     <AppContext.Provider value={app}>
-      <div className={`app-shell ${app.sidebarCollapsed ? 'is-sidebar-collapsed' : ''}`}>
+      <div
+        className={`app-shell ${app.sidebarCollapsed ? 'is-sidebar-collapsed' : ''}`}
+        data-theme={winter ? 'winter' : undefined}
+        data-snow={winter && winterSnow ? 'on' : 'off'}
+        data-lights={winter && winterLights ? 'on' : 'off'}
+      >
         <TopBar onMenu={() => setMobileNavOpen(true)} />
         <Sidebar mobileOpen={mobileNavOpen} onNavigate={() => setMobileNavOpen(false)} />
         {mobileNavOpen ? (
@@ -139,6 +153,7 @@ export default function App() {
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.19, ease: [0.22, 1, 0.36, 1] }}
             >
+              {winter && <WinterVillage />}
               <Page />
             </motion.div>
           </AnimatePresence>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Copy, Menu, Minus, Search, Square, X } from 'lucide-react';
+import { Copy, Menu, Minus, Moon, Search, Snowflake, Square, Sun, X } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 import { cleanUsername } from '../lib/util.js';
 import BrandMark from './BrandMark.jsx';
@@ -10,6 +10,7 @@ export default function TopBar({ onMenu }) {
   const [query, setQuery] = useState('');
   const [maximized, setMaximized] = useState(false);
   const { api, storeData, room, navigate } = app;
+  const ModeIcon = storeData.darkMode ? Sun : Moon;
 
   useEffect(() => {
     api.window.onState(({ maximized: next }) => setMaximized(Boolean(next)));
@@ -70,6 +71,28 @@ export default function TopBar({ onMenu }) {
       </form>
 
       <div className="topbar-drag" />
+
+      <button
+        type="button"
+        className="mode-switch"
+        aria-label="Dark mode"
+        aria-pressed={storeData.darkMode}
+        title={storeData.darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+        onClick={() => app.store.set({ darkMode: !storeData.darkMode })}
+      >
+        <ModeIcon size={18} strokeWidth={1.8} aria-hidden="true" />
+      </button>
+
+      <button
+        type="button"
+        className="winter-switch"
+        aria-label="Winter theme"
+        aria-pressed={storeData.winterTheme}
+        title={storeData.winterTheme ? 'Switch to the classic theme' : 'Switch to the winter theme'}
+        onClick={() => app.store.set({ winterTheme: !storeData.winterTheme })}
+      >
+        <Snowflake size={18} strokeWidth={1.75} aria-hidden="true" />
+      </button>
 
       {room ? (
         <button type="button" className="top-live" onClick={() => navigate('room')} title={`Room ${room.code}`}>

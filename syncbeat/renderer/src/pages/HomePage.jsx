@@ -11,6 +11,7 @@ import {
   Plus,
   QrCode,
   Search,
+  Snowflake,
   UserRound,
   Wifi,
 } from 'lucide-react';
@@ -31,6 +32,7 @@ import AnimatedContent from '../components/reactbits/AnimatedContent.jsx';
 import Magnet from '../components/reactbits/Magnet.jsx';
 import { TrackCard } from '../components/Track.jsx';
 import { EmptyState, SectionHead } from '../components/ui.jsx';
+import WinterScene from '../components/WinterScene.jsx';
 
 function HeroStage({
   featured,
@@ -71,6 +73,7 @@ function HeroStage({
       <div className="hero-stage-backdrop" aria-hidden="true">
         {featured ? <Cover track={featured} size="fill" /> : null}
       </div>
+      {app.storeData.winterTheme && <WinterScene />}
       <div className="hero-stage-top">
         <span className="hero-now-tag">
           <span className={`live-dot ${live || (room && room.isPlaying) ? '' : 'is-idle'}`} />
@@ -257,6 +260,9 @@ export default function HomePage() {
   const app = useApp();
   const reduced = useReducedMotion();
   const { storeData, room, navigate } = app;
+  const winter = storeData.winterTheme;
+  const today = new Date();
+  const year = today.getFullYear() + Number(today.getMonth() === 11);
   const history = storeData.history.slice(0, 10);
   const favorites = storeData.favorites.slice(0, 10);
   const playlists = storeData.playlists.slice(0, 6);
@@ -336,14 +342,14 @@ export default function HomePage() {
       <section className="hero hero-v2">
         <div className="hero-copy">
           <span className="eyebrow">
-            <span className="live-dot" />
-            {room ? `Room ${room.code} is live` : 'Synchronized listening'}
+            {winter && !room ? <Snowflake size={15} aria-hidden="true" /> : <span className="live-dot" />}
+            {room ? `Room ${room.code} is live` : winter ? `Winter sessions · ${year}` : 'Synchronized listening'}
           </span>
           <h1 className="hero-title">
-            <SplitText tag="span" text="Same vibe." className="hero-title-line" delay={0.03} />
+            <SplitText tag="span" text={winter ? 'New year.' : 'Same vibe.'} className="hero-title-line" delay={0.03} />
             <SplitText
               tag="span"
-              text="Same moment."
+              text={winter ? 'Same vibe.' : 'Same moment.'}
               className="hero-title-line is-accent"
               accentFrom={0}
               delay={0.055}
