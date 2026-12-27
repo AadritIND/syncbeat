@@ -1,0 +1,46 @@
+name: Android background queue
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-background.yml'
+      - 'syncbeat/mobile/android/app/src/androidTest/**'
+permissions:
+  contents: read
+jobs:
+  screen-off:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare Android test build
+        run: |
+          npm ci --prefix syncbeat --ignore-scripts
+          cd syncbeat/mobile
+          npm ci
+          npm run build:web
+          npx --no-install cap copy android
+          sdkmanager "platforms;android-37" "build-tools;37.0.0"
+          cd android
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Enable emulator acceleration on the runner
+        run: sudo chown "$(whoami)" /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          disable-animations: true
+          script: |
+            cd syncbeat/mobile/android && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.syncbeat.app.BackgroundQueueTest
+            grep -h 'tests="1".*skipped="0"' syncbeat/mobile/android/app/build/outputs/androidTest-results/connected/debug/*xml

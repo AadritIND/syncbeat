@@ -22,7 +22,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.media3.common.MediaItem;
-import androidx.media3.common.MediaMetadata;
+import java.util.List;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.PlaybackParameters;
 import androidx.media3.common.Player;
@@ -564,40 +564,33 @@ public class SyncBeatPlugin extends Plugin {
         float rate = (float) Math.max(0.25, Math.min(4.0, call.getDouble("rate", 1.0)));
         String mimeType = call.getString("mimeType", "");
         JSObject metadata = call.getObject("metadata", new JSObject());
-
+        List<MediaItem> next = PlaybackQueue.upcoming(getContext(), call.getData().optJSONArray("upcoming"));
         withPlayer(call, player -> {
-            String title = metadata.optString("title", "syncBeat");
-            String author = metadata.optString("author", "YouTube");
-            String thumbnail = metadata.optString("thumbnail", "");
-            String id = metadata.optString("id", "");
-            long durationMs = (long) (metadata.optDouble("durationSec", 0) * 1000);
-
-            MediaMetadata.Builder meta = new MediaMetadata.Builder()
-                    .setTitle(title)
-                    .setArtist(author)
-                    .setAlbumTitle("syncBeat")
-                    .setIsBrowsable(false)
-                    .setIsPlayable(true);
-            if (durationMs > 0) meta.setDurationMs(durationMs);
-            if (!thumbnail.isEmpty()) meta.setArtworkUri(Uri.parse(thumbnail));
-
             Object tag = new Object();
             boolean measure = autoplay && Boolean.TRUE.equals(call.getBoolean("measureStartup", false));
-            PlaybackService.getInstance().beginLoad(measure ? tag : null, startedAt);
-            MediaItem item = new MediaItem.Builder()
-                    .setTag(tag)
-                    .setUri(url)
-                    .setMediaId(id)
-                    .setMimeType(mimeType.isEmpty() ? null : mimeType)
-                    .setMediaMetadata(meta.build())
-                    .build();
-
-            player.setMediaItem(item, (long) (Math.max(0, startAt) * 1000));
+            PlaybackService service = PlaybackService.getInstance();
+            service.beginLoad(measure ? tag : null, startedAt);
+            service.queue().start(PlaybackQueue.item(metadata, url, mimeType, tag), next,
+                    (long) (Math.max(0, startAt) * 1000), call.getString("repeat", "off"),
+                    call.getString("queueRevision", ""));
             player.setVolume(muted ? 0f : volume);
             player.setPlaybackParameters(new PlaybackParameters(rate, 1f));
             player.prepare();
             player.setPlayWhenReady(autoplay);
             return new JSObject();
+        });
+    }
+
+    @PluginMethod
+    public void playerQueue(PluginCall call) {
+        List<MediaItem> next = PlaybackQueue.upcoming(getContext(), call.getData().optJSONArray("upcoming"));
+        withPlayer(call, player -> {
+            boolean accepted = PlaybackService.getInstance().queue().edit(
+                    call.getString("previousRevision", ""), call.getInt("expectedIndex", -1), next,
+                    call.getString("repeat", "off"), call.getString("queueRevision", ""));
+            JSObject result = new JSObject();
+            result.put("accepted", accepted);
+            return result;
         });
     }
 
@@ -629,8 +622,7 @@ public class SyncBeatPlugin extends Plugin {
     @PluginMethod
     public void playerStop(PluginCall call) {
         withPlayer(call, player -> {
-            player.stop();
-            player.clearMediaItems();
+            PlaybackService.getInstance().queue().clear();
             return new JSObject();
         });
     }
@@ -797,6 +789,8 @@ public class SyncBeatPlugin extends Plugin {
     public void playerGetState(PluginCall call) {
         withPlayer(call, player -> {
             JSObject state = new JSObject();
+            state.put("queueRevision", PlaybackService.getInstance().queue().revision());
+            state.put("queueIndex", player.getCurrentMediaItemIndex());
             state.put("position", player.getCurrentPosition() / 1000.0);
             state.put("duration", player.getDuration() > 0 ? player.getDuration() / 1000.0 : 0);
             state.put("playing", player.isPlaying());

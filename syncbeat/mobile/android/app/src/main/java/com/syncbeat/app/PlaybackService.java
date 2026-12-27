@@ -41,6 +41,9 @@ public class PlaybackService extends MediaSessionService {
     private static volatile PlaybackService instance;
 
     private ExoPlayer player;
+    private PlaybackQueue queue;
+
+    PlaybackQueue queue() { return queue; }
     private MediaSession session;
 
     private static boolean startupFailed(Throwable error) {
@@ -249,6 +252,7 @@ public class PlaybackService extends MediaSessionService {
                 .setWakeMode(C.WAKE_MODE_NETWORK)
                 .setLoadControl(loadControl)
                 .build();
+        queue = new PlaybackQueue(player);
         player.addAnalyticsListener(timings);
         player.addListener(listeningListener);
         player.addListener(retryListener);
@@ -298,6 +302,7 @@ public class PlaybackService extends MediaSessionService {
             session = null;
         }
         if (player != null) {
+            queue = null;
             player.release();
             player = null;
         }

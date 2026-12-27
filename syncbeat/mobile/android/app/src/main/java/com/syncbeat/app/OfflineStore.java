@@ -88,7 +88,7 @@ final class OfflineStore {
         writeIndex(context, next);
     }
 
-    private static JSONArray readIndex(Context context) {
+    static synchronized JSONArray readIndex(Context context) {
         File index = new File(dir(context), INDEX);
         if (!index.isFile()) return new JSONArray();
         try (InputStream input = new FileInputStream(index)) {
