@@ -26,22 +26,24 @@ deleted from the relay immediately and its code is released.
 
 - **App downloads:** https://syncbeatt.vercel.app/#download
 - **Web app (no install):** https://syncbeatt.vercel.app/app/
-- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.9.1/syncbeat-android-2.9.1.apk
+- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.9.2/syncbeat-android-2.9.2.apk
 - **GitHub:** https://github.com/AadritIND/syncbeat
 - **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
 - **Friends server:** https://syncbeat-friends.onrender.com
 - **Web relay:** https://syncbeat-web.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 
-Current builds: **Android 2.9.1** and **Windows, Mac and web 2.9.0**.
+Current builds: **Android 2.9.2** and **Windows, Mac and web 2.9.0**.
 Windows and Android offer updates in the app. Mac users can download the DMG.
 
 ## Android playback startup
 
-Android 2.9.1 reuses in-progress preloads and starts a fallback request when the
-first response stalls. Open **Profile & preferences** after playing a track to
-see the time from loading to the first audio output progress reported by Media3.
-This measurement stays on the device.
+Android 2.9.2 keeps a solo queue playing when you switch apps or lock the phone.
+The next queued song starts without the app on screen, and the player shows the
+current song when you return. Android 2.9.1 reuses in-progress preloads and starts
+a fallback request when the first response stalls. Open **Profile & preferences**
+after playing a track to see the time from loading to the first audio output
+progress reported by Media3. This measurement stays on the device.
 
 Run `node --test syncbeat/tests/playback-start.test.mjs` for playback tests.
 On Windows with JAVA_HOME set and Android dependencies cached, run
@@ -152,7 +154,7 @@ cd android && ./gradlew.bat assembleRelease
 
 The signed APK is written to
 `syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
-publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.9.1.apk`.
+publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.9.2.apk`.
 
 ### Android updates
 
