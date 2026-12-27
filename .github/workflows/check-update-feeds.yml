@@ -19,17 +19,30 @@ jobs:
           curl -fsSL --retry 2 --max-time 20 "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" > release.json
           curl -fsSL --retry 2 --max-time 20 "https://syncbeat-downloads.aadritchandravanci23.workers.dev/latest.yml" > latest.yml
           python3 - <<'PY'
-          import json, re, pathlib
+          import hashlib, json, re, pathlib, os
           from urllib.parse import urljoin
+          from urllib.request import urlopen
           release = json.loads(pathlib.Path('release.json').read_text())
-          version = release['tag_name'].removeprefix('v')
-          assert re.fullmatch(r'\d+\.\d+\.\d+', version)
+          # Platform patches can ship independently. Compare each updater with its package.
+          base = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{os.environ['GITHUB_SHA']}/syncbeat/"
+          def package_version(path):
+              with urlopen(base + path, timeout=15) as response:
+                  value = json.load(response)['version']
+              assert re.fullmatch(r'\d+\.\d+\.\d+', value)
+              return value
+          version = package_version('package.json')
+          android = package_version('mobile/package.json')
           assets = {a['name']: a for a in release['assets'] if a['state'] == 'uploaded' and a['size'] > 0}
           installer = f'syncBeat-Setup-{version}.exe'
-          apk = f'syncbeat-android-{version}.apk'
+          apk = f'syncbeat-android-{android}.apk'
           assert [a for a in assets if re.fullmatch(r'syncbeat-android-\d+\.\d+\.\d+\.apk', a, re.I)] == [apk]
           assert apk + '.sha256' in assets
-          print('Android', apk)
+          with urlopen(assets[apk]['browser_download_url'], timeout=25) as response:
+              digest = hashlib.sha256(response.read()).hexdigest()
+          assert assets[apk]['digest'] == 'sha256:' + digest
+          with urlopen(assets[apk + '.sha256']['browser_download_url'], timeout=15) as response:
+              assert response.read().decode().strip().split()[0] == digest
+          print('Android', apk, digest)
           for ext in ('dmg', 'zip'):
               mac = f'syncBeat-{version}-mac-universal.{ext}'
               assert mac in assets
@@ -43,7 +56,25 @@ jobs:
           for url in urls:
               assert urljoin('https://syncbeat-downloads.aadritchandravanci23.workers.dev/', url) in (
                   assets[installer]['browser_download_url'],
+                  f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{version}/{installer}",
                   'https://syncbeat-downloads.aadritchandravanci23.workers.dev/' + installer)
           assert f"size: {assets[installer]['size']}" in feed
           print('Windows', installer)
           PY
+      - name: Verify the live website links to the signed Android build
+        run: |
+          set -euo pipefail
+          apk=$(jq -r '.assets[] | select(.name | endswith(".apk")) | .browser_download_url' release.json)
+          sum=$(jq -r '.assets[] | select(.name | endswith(".apk")) | .digest | sub("^sha256:"; "")' release.json)
+          test -n "$apk" && test -n "$sum"
+          for attempt in {1..8}; do
+            if curl -fsSL --max-time 8 "https://syncbeatt.vercel.app/?check=$GITHUB_SHA" > home.html &&
+              grep -Fq "$apk" home.html && grep -Fq "$sum" home.html &&
+              curl -fsSL --max-time 8 "https://syncbeatt.vercel.app/features.html?check=$GITHUB_SHA" > features.html &&
+              grep -Fq "$apk" features.html; then
+              echo "Verified $apk on the homepage and features page"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
