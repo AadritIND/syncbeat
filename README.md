@@ -33,7 +33,7 @@ deleted from the relay immediately and its code is released.
 - **Web relay:** https://syncbeat-web.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 
-Current builds: **Android 2.9.2** and **Windows, Mac and web 2.9.0**.
+Current builds: **Windows, Mac and web 2.9.3** and **Android 2.9.2**.
 Windows and Android offer updates in the app. Mac users can download the DMG.
 
 ## Android playback startup
@@ -53,11 +53,7 @@ These measurements exclude decoding and audio output.
 ## Appearance
 
 Use the moon or sun to switch between light and dark mode. The snowflake controls
-the winter theme independently. On Home, Search, Library, Playlists, Liked Songs,
-Listening Stats and Listening Rooms, use the village controls to switch the lights
-or snowfall on and off or launch fireworks. Friends, profiles and Chat keep a
-plain background. Settings stay on the device. Reduced motion turns off animation
-in the village and Home scenery.
+the winter theme independently. In 2.9.3, brush snow off the player, tap the snowman, switch the cabin lights on or off and launch fireworks from the header. The theme follows you through all screens. Preferences stay on this device. Reduced motion keeps the snow still.
 
 ## Requirements
 
@@ -83,9 +79,9 @@ npm run icons           # regenerate assets/icon.ico from the source mark
 
 The artifacts are:
 
-- `syncBeat-Setup-2.9.0.exe` — NSIS installer, start menu entry, desktop
+- `syncBeat-Setup-2.9.3.exe` — NSIS installer, start menu entry, desktop
   shortcut, uninstaller.
-- `syncBeat-2.9.0-portable.exe` — a single executable, no installation.
+- `syncBeat-2.9.3-portable.exe` — a single executable, no installation.
 
 The desktop source lives in `electron/` (main process, preload bridge, room
 WebSocket client, YouTube resolution helpers, config) and `src/` (renderer:
@@ -94,7 +90,7 @@ generator.
 
 ### Mac app
 
-The stable 2.9.0 release includes a universal Mac DMG and ZIP alongside the Windows and Android downloads.
+The latest release includes a universal Mac DMG and ZIP alongside the Windows and Android downloads.
 For a Mac-only pre-release, use
 `.github/workflows/mac-build.yml`. Run that workflow with a version to publish a
 pre-release tagged `mac-v<version>` with
@@ -154,7 +150,7 @@ cd android && ./gradlew.bat assembleRelease
 
 The signed APK is written to
 `syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
-publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.9.2.apk`.
+publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.9.3.apk`.
 
 ### Android updates
 

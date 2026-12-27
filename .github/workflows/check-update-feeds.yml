@@ -45,6 +45,9 @@ jobs:
           for ext in ('dmg', 'zip'):
               mac = f'syncBeat-{mac_version}-mac-universal.{ext}'
               assert mac in assets
+              if ext == 'dmg':
+                  assert assets[mac]['browser_download_url'] in home
+                  assert assets[mac]['digest'].removeprefix('sha256:') in home
               print('Mac', mac)
           assert installer + '.blockmap' in assets and f'syncBeat-{version}-portable.exe' in assets
           feed = pathlib.Path('latest.yml').read_text()
@@ -60,20 +63,40 @@ jobs:
           assert f"size: {assets[installer]['size']}" in feed
           print('Windows', installer)
           PY
-      - name: Verify the live website links to the signed Android build
+      - name: Verify the live website downloads
         run: |
           set -euo pipefail
           apk=$(jq -r '.assets[] | select(.name | endswith(".apk")) | .browser_download_url' release.json)
           sum=$(jq -r '.assets[] | select(.name | endswith(".apk")) | .digest | sub("^sha256:"; "")' release.json)
           test -n "$apk" && test -n "$sum"
+          # Android can be carried forward unchanged in a desktop-only release.
+          # Check the original versioned download against the current release digest.
+          name=${apk##*/}
+          version=${name#syncbeat-android-}
+          apk="https://github.com/$GITHUB_REPOSITORY/releases/download/v${version%.apk}/$name"
+          curl -fsSL --retry 2 --max-time 45 "$apk" -o android.apk
+          echo "$sum  android.apk" | sha256sum -c -
+          win=$(jq -r '.assets[] | select(.name | endswith(".exe")) | select(.name | startswith("syncBeat-Setup-")) | .browser_download_url' release.json)
+          win_sum=$(jq -r '.assets[] | select(.name | endswith(".exe")) | select(.name | startswith("syncBeat-Setup-")) | .digest | sub("^sha256:"; "")' release.json)
+          test -n "$win" && test -n "$win_sum"
           for attempt in {1..8}; do
             if curl -fsSL --max-time 8 "https://syncbeatt.vercel.app/?check=$GITHUB_SHA" > home.html &&
               grep -Fq "$apk" home.html && grep -Fq "$sum" home.html &&
+              grep -Fq "$win" home.html && grep -Fq "$win_sum" home.html &&
               curl -fsSL --max-time 8 "https://syncbeatt.vercel.app/features.html?check=$GITHUB_SHA" > features.html &&
-              grep -Fq "$apk" features.html; then
+              grep -Fq "$apk" features.html && grep -Fq "$win" features.html; then
               echo "Verified $apk on the homepage and features page"
               exit 0
             fi
             sleep 5
           done
           exit 1
+      - name: Verify the deployed web player
+        run: |
+          set -euo pipefail
+          curl -fsSL --max-time 20 "https://syncbeatt.vercel.app/app/?check=$GITHUB_SHA" > app.html
+          bundle=$(grep -oE 'bundle/index-[a-zA-Z0-9_-]+\.js' app.html | head -1)
+          test -n "$bundle"
+          curl -fsSL --max-time 20 "https://syncbeatt.vercel.app/app/$bundle" > live.js
+          curl -fsSL --max-time 20 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/website/app/$bundle" > built.js
+          cmp live.js built.js
