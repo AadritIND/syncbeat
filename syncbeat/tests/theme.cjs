@@ -14,25 +14,38 @@ async function run() {
     await page.goto(origin + '/app/');
     const button = name => page.getByRole('button', { name, exact: true });
     const pressed = name => button(name).getAttribute('aria-pressed');
-    const village = page.locator('.village');
-    await village.waitFor();
+    const weather = page.locator('.frost-air');
+    await weather.waitFor();
     for (const width of [1440, 850, 390, 320]) {
       await page.setViewportSize({ width, height: 820 });
       await page.evaluate(() => document.fonts.ready);
       const fits = await page.evaluate(() => {
         const rect = selector => document.querySelector(selector).getBoundingClientRect();
         return rect('.profile-btn').right <= innerWidth &&
-          rect('.village-title').right <= rect('.village-controls').left &&
-          rect('.village-controls').right <= innerWidth;
+          rect('.brand').right <= rect('.frost-controls').left + 1 &&
+          rect('.frost-friend').bottom <= rect('.playerbar').top;
       });
       assert.ok(fits, 'Control overlap at ' + width);
       await page.screenshot({ path: 'winter-' + width + '.png' });
     }
+    await page.setViewportSize({width: 1366, height: 860});
+    await button('Play with the snowman').click();
+    // With reduced motion, the cleared path stays visible until the next resize.
+    const readSnow = () => page.evaluate(() => {
+      const el = document.querySelector('.frost-air');
+      const y = document.getElementById('playerbar').getBoundingClientRect().top - 4;
+      return el.getContext('2d').getImageData(500, y, 1, 1).data[3];
+    });
+    const y = await page.locator('#playerbar').evaluate(el => el.getBoundingClientRect().top - 5);
+    assert.ok(await readSnow() > 0);
+    await page.mouse.move(480,y);
+    await page.mouse.move(520,y,{steps:8});
+    assert.equal(await readSnow(),0);
     for (const name of ['Dark mode', 'Christmas lights', 'Snowfall', 'Launch fireworks']) await button(name).click();
-    await page.locator('.village-fireworks i').first().waitFor();
+    await page.locator('.frost-pop').first().waitFor();
     assert.equal(await page.locator('.winter-snow:visible').count(), 0);
     await page.reload();
-    await village.waitFor();
+    await weather.waitFor();
     assert.equal(await pressed('Dark mode'), 'true');
     assert.equal(await pressed('Christmas lights'), 'false');
     assert.equal(await pressed('Snowfall'), 'false');
@@ -40,17 +53,18 @@ async function run() {
     await button('Christmas lights').click();
     assert.equal(await page.locator('.winter-snow').first().evaluate(el => getComputedStyle(el).animationName), 'none');
     await page.setViewportSize({width: 1366, height: 860});
+    await page.emulateMedia({reducedMotion:'no-preference'});
     await page.screenshot({path:'winter-dark.png'});
     for (const view of ['library', 'liked', 'playlists', 'search', 'listening', 'room', 'chat', 'friends', 'friend', 'home']) {
       await page.evaluate(view => window.__syncbeat.navigate(view), view);
       await page.waitForFunction(view => window.__syncbeat.view === view, view);
       await page.waitForTimeout(550); // Wait for the outgoing page to unmount.
-      const decorated = !['friends', 'friend', 'chat'].includes(view);
-      assert.equal(await village.count(), Number(decorated), view);
+      assert.equal(await weather.count(), 1, view);
+      assert.equal(await page.locator('.frost-friend').count(), 1);
       assert.equal(await page.locator('html').getAttribute('data-mode'), 'dark');
     }
     await button('Winter theme').click();
-    assert.equal(await village.count(), 0);
+    assert.equal(await weather.count(), 0);
     assert.equal(await pressed('Dark mode'), 'true');
     await button('Dark mode').click();
     await page.reload();
