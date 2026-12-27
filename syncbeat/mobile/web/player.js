@@ -145,6 +145,7 @@ export class Player {
 
   async load(track, { startAt = 0, autoplay = true, source = 'solo' } = {}) {
     if (!track?.id) return;
+    this.startupAt = autoplay ? performance.now() : null;
     const token = ++this.generation;
     this.track = track;
     this.source = source;
@@ -192,6 +193,8 @@ export class Player {
 
     try {
       await this.media().load({
+        startupElapsedMs: this.startupAt == null ? 0 : performance.now() - this.startupAt,
+        measureStartup: this.startupAt != null,
         url: info.url,
         mimeType: info.mimeType || '',
         startAt: Math.max(0, Number(startAt) || 0),
@@ -226,6 +229,20 @@ export class Player {
   async recover(reason) {
     if (this.recovering || !this.track?.id) return;
     const token = this.generation;
+    // Allow one fresh load after native startup attempts fail. Never spin
+    // indefinitely on a dead source. Keep room sync and mid-song recovery.
+    if (!this.hasPlayed && this.source === 'solo' && this.recoveries >= 1) {
+      this.wantsPlay = false;
+      this.loading = false;
+      this.lastBuffering = false;
+      this.nativeLoaded = false;
+      this.givenUp = true;
+      this.media()?.stop().catch(() => {});
+      this.emit('loading', false);
+      this.emit('buffering', false);
+      this.emit('playbackError', { message: 'Could not start audio. Tap play to retry.' });
+      return;
+    }
     if (this.recoveries >= MAX_RECOVERIES) {
       // A long outage (sleep, Wi-Fi drop, expired URL) must not leave the
       // song stopped for good. Keep trying slowly and silently until the
@@ -253,8 +270,8 @@ export class Player {
 
     const track = this.track;
     const position = Math.max(0, this.getPosition());
-    const wait = Math.min(4000, 400 * 2 ** (this.recoveries - 1));
-    await delay(wait);
+    const wait = !this.hasPlayed && this.recoveries === 1 ? 0 : Math.min(4000, 400 * 2 ** (this.recoveries - 1));
+    if (wait) await delay(wait);
     if (token !== this.generation) return;
 
     try {
@@ -265,6 +282,8 @@ export class Player {
         console.warn(`[player] stream recovery ${this.recoveries} (${reason})`);
       }
       await this.media().load({
+        startupElapsedMs: this.startupAt == null || this.hasPlayed ? 0 : performance.now() - this.startupAt,
+        measureStartup: this.startupAt != null && !this.hasPlayed,
         url: info.url,
         mimeType: info.mimeType || '',
         startAt: position,
@@ -312,6 +331,11 @@ export class Player {
     }
     if (!state || !this.nativeLoaded || token !== this.generation || this.recovering) return;
 
+    if (Number.isFinite(state.lastStartupMs) && state.lastStartupMs !== this.lastStartupMs) {
+      this.lastStartupMs = state.lastStartupMs;
+      this.emit('startup', this.lastStartupMs);
+    }
+
     const position = Math.max(0, Number(state.position) || 0);
     const moved = Math.abs(position - this.pollPosition) > 0.05;
     if (moved) {
@@ -326,6 +350,7 @@ export class Player {
     this.nativeDuration = Math.max(0, Number(state.duration) || 0);
 
     if (state.error && state.error !== this.lastError) {
+      this.skipOffline = true;
       this.lastError = state.error;
       this.loading = false;
       this.emit('loading', false);
@@ -399,6 +424,7 @@ export class Player {
     // A new tap on play clears the failed attempts and retries the stream from
     // the saved position.
     if (this.givenUp) {
+      this.startupAt = performance.now();
       this.wantsPlay = true;
       this.givenUp = false;
       this.recoveries = 0;
@@ -426,6 +452,7 @@ export class Player {
   }
 
   pause() {
+    this.startupAt = null;
     this.wantsPlay = false;
     const wasPlaying = this.lastPlaying;
     if (wasPlaying) {

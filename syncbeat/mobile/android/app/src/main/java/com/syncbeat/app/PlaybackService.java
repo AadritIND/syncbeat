@@ -17,6 +17,9 @@ import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.analytics.AnalyticsListener;
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy;
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaSessionService;
@@ -40,6 +43,51 @@ public class PlaybackService extends MediaSessionService {
     private ExoPlayer player;
     private MediaSession session;
 
+    private static boolean startupFailed(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof StreamStart.Failure) return true;
+        }
+        return false;
+    }
+
+    private final DefaultLoadErrorHandlingPolicy loadPolicy = new DefaultLoadErrorHandlingPolicy() {
+        @Override
+        public long getRetryDelayMsFor(LoadErrorHandlingPolicy.LoadErrorInfo info) {
+            return startupFailed(info.exception) ? C.TIME_UNSET : super.getRetryDelayMsFor(info);
+        }
+    };
+
+    private long startupAt;
+    private long readyAfter;
+    private Object startupTag;
+    private long lastStartupMs = -1;
+
+    long getLastStartupMs() {
+        return lastStartupMs;
+    }
+
+    void beginLoad(Object tag, long startedAt) {
+        retryHandler.removeCallbacks(retryRunnable);
+        hideErrorUntil = 0;
+        startupTag = tag;
+        startupAt = startedAt;
+        readyAfter = -1;
+    }
+
+    // Elapsed times only. No song, URL or user identifiers leave the device.
+    private final AnalyticsListener timings = new AnalyticsListener() {
+        @Override
+        public void onAudioPositionAdvancing(EventTime event, long playoutStartSystemTimeMs) {
+            if (startupTag == null || event.windowIndex < 0 || event.windowIndex >= event.timeline.getWindowCount()) return;
+            MediaItem item = event.timeline.getWindow(event.windowIndex, new androidx.media3.common.Timeline.Window()).mediaItem;
+            if (item.localConfiguration == null || item.localConfiguration.tag != startupTag) return;
+            long elapsed = SystemClock.elapsedRealtime() - startupAt;
+            lastStartupMs = elapsed;
+            android.util.Log.i("SyncBeatStartup", "readyMs=" + readyAfter + " audioAdvancingMs=" + elapsed);
+            startupTag = null;
+        }
+    };
+
     // Transient stream failures (dropped connection, expired upstream URL) get
     // two silent native retries before the web player re-resolves the song.
     private int nativeRetries = 0;
@@ -62,7 +110,7 @@ public class PlaybackService extends MediaSessionService {
     private final Player.Listener retryListener = new Player.Listener() {
         @Override
         public void onPlayerError(PlaybackException error) {
-            if (player == null || nativeRetries >= 2) return;
+            if (player == null || nativeRetries >= 2 || startupFailed(error)) return;
             if (!isTransient(error.errorCode)) return;
             nativeRetries += 1;
             retryPositionMs = Math.max(0, player.getCurrentPosition());
@@ -72,8 +120,14 @@ public class PlaybackService extends MediaSessionService {
         }
 
         @Override
+        public void onPlayWhenReadyChanged(boolean playWhenReady, int reason) {
+            if (!playWhenReady) startupTag = null;
+        }
+
+        @Override
         public void onPlaybackStateChanged(int playbackState) {
             if (playbackState == Player.STATE_READY) {
+                if (startupTag != null && readyAfter < 0) readyAfter = SystemClock.elapsedRealtime() - startupAt;
                 nativeRetries = 0;
                 hideErrorUntil = 0;
             }
@@ -188,12 +242,14 @@ public class PlaybackService extends MediaSessionService {
                 .build();
 
         player = new ExoPlayer.Builder(this)
-                .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)))
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http))
+                        .setLoadErrorHandlingPolicy(loadPolicy))
                 .setAudioAttributes(audioAttributes, true)
                 .setHandleAudioBecomingNoisy(true)
                 .setWakeMode(C.WAKE_MODE_NETWORK)
                 .setLoadControl(loadControl)
                 .build();
+        player.addAnalyticsListener(timings);
         player.addListener(listeningListener);
         player.addListener(retryListener);
         listeningHandler.postDelayed(listeningTick, 1000);

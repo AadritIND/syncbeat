@@ -629,6 +629,8 @@ export function InviteModal({ room, onClose }) {
 
 export function SettingsModal({ onClose }) {
   const app = useApp();
+  const [lastStartupMs, setLastStartupMs] = useState(app.player.lastStartupMs);
+  useEffect(() => app.player.on('startup', setLastStartupMs), [app.player]);
   const [name, setName] = useState(app.storeData.name || '');
   const [username, setUsername] = useState(app.storeData.username || '');
   const [avatar, setAvatar] = useState(app.storeData.avatar || '');
@@ -731,6 +733,17 @@ export function SettingsModal({ onClose }) {
             </div>
           </div>
         </div>
+
+        {app.api.platform === 'android' && (
+          <div className="field">
+            <b>Playback startup</b>
+            <p className="field-hint" aria-live="polite">
+              {Number.isFinite(lastStartupMs)
+                ? `Last start took ${lastStartupMs.toLocaleString()} ms from loading to audio output.`
+                : 'Play a track to measure how long audio takes to start.'}
+            </p>
+          </div>
+        )}
 
         <div className="about-block">
           <BrandMark className="brand-mark-md" />

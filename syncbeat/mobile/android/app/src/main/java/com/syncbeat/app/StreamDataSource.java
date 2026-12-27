@@ -67,10 +67,10 @@ final class StreamDataSource implements DataSource {
         long start = Math.max(0, dataSpec.position);
         prefix = start == 0 ? StreamPrefix.get(uri.toString()) : null;
         prefixPosition = 0;
+        if (prefix == null) openNetwork(start);
         if (prefix != null) {
             remaining = dataSpec.length == C.LENGTH_UNSET ? prefix.total : Math.min(prefix.total, dataSpec.length);
         } else {
-            openNetwork(start);
             remaining = body.contentLength();
             if (dataSpec.length != C.LENGTH_UNSET) {
                 remaining = remaining < 0 ? dataSpec.length : Math.min(remaining, dataSpec.length);
@@ -87,7 +87,16 @@ final class StreamDataSource implements DataSource {
                 .header("Accept-Encoding", "identity")
                 .header("Range", "bytes=" + start + "-" + (start + CHUNK - 1))
                 .build();
-        response = client.newCall(request).execute();
+        if (start == 0 && prefix == null) {
+            StreamStart result = StreamStart.open(client, request);
+            if (result.prefix != null) {
+                prefix = result.prefix;
+                return;
+            }
+            response = result.response;
+        } else {
+            response = client.newCall(request).execute();
+        }
         body = response.body();
         if (!response.isSuccessful() || body == null || (start > 0 && response.code() != 206)) {
             int code = response.code();

@@ -50,7 +50,8 @@ final class OfflineStore {
 
     static synchronized JSONObject get(Context context, String id) {
         if (id == null || id.isEmpty()) return null;
-        JSONArray tracks = list(context);
+        // The caller checks the selected file. Leave whole-library cleanup to list().
+        JSONArray tracks = readIndex(context);
         for (int index = 0; index < tracks.length(); index++) {
             JSONObject entry = tracks.optJSONObject(index);
             if (entry != null && id.equals(entry.optString("id", ""))) return entry;

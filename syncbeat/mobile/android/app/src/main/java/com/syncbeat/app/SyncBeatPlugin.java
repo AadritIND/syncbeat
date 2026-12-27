@@ -550,6 +550,8 @@ public class SyncBeatPlugin extends Plugin {
 
     @PluginMethod
     public void playerLoad(PluginCall call) {
+        long startedAt = android.os.SystemClock.elapsedRealtime()
+                - Math.max(0L, Math.round(call.getDouble("startupElapsedMs", 0.0)));
         String url = call.getString("url", "");
         if (url.isEmpty()) {
             call.reject("Missing stream URL");
@@ -579,7 +581,11 @@ public class SyncBeatPlugin extends Plugin {
             if (durationMs > 0) meta.setDurationMs(durationMs);
             if (!thumbnail.isEmpty()) meta.setArtworkUri(Uri.parse(thumbnail));
 
+            Object tag = new Object();
+            boolean measure = autoplay && Boolean.TRUE.equals(call.getBoolean("measureStartup", false));
+            PlaybackService.getInstance().beginLoad(measure ? tag : null, startedAt);
             MediaItem item = new MediaItem.Builder()
+                    .setTag(tag)
                     .setUri(url)
                     .setMediaId(id)
                     .setMimeType(mimeType.isEmpty() ? null : mimeType)
@@ -803,6 +809,9 @@ public class SyncBeatPlugin extends Plugin {
 
             PlaybackException error = player.getPlayerError();
             PlaybackService service = PlaybackService.getInstance();
+            if (service != null && service.getLastStartupMs() >= 0) {
+                state.put("lastStartupMs", service.getLastStartupMs());
+            }
             if (error != null && (service == null || !service.isRetrying())) {
                 String message = error.getMessage();
                 state.put("error", message == null || message.isEmpty()

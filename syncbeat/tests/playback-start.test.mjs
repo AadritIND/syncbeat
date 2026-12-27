@@ -119,3 +119,46 @@ test('Android prefers downloads, detects buffering without playing and clears th
   await player.poll();
   assert.equal(player.loading, false);
 });
+
+test('Android limits failed solo launches, allows manual retry and records native startup once', async t => {
+  let state = { error: 'network' };
+  const loads = [];
+  let stops = 0;
+  globalThis.window = {
+    addEventListener() {},
+    syncbeat: {
+      media: {
+        load: async data => { loads.push(data); },
+        getState: async () => state,
+        stop: async () => { stops++; },
+      },
+      offline: { get: async () => ({ url: 'file:///damaged.mp4' }) },
+    },
+  };
+  const player = new Player();
+  clearInterval(player.pollTimer);
+  t.after(() => { delete globalThis.window; });
+  const timings = [];
+  player.on('startup', ms => timings.push(ms));
+  await player.load({ id: videoId });
+  assert.equal(loads[0].measureStartup, true);
+  await player.poll();
+  await wait(5);
+  assert.equal(loads.length, 2);
+  assert.match(loads[1].url, /^https:/);
+  assert.ok(loads[1].startupElapsedMs >= loads[0].startupElapsedMs);
+  await player.poll();
+  assert.equal(stops, 1);
+  assert.equal(player.buffered, false);
+  assert.equal(player.givenUp, true);
+  await player.play();
+  await wait(5);
+  assert.equal(loads.length, 3);
+  assert.equal(player.givenUp, false);
+  state = { playing: true, ready: true, lastStartupMs: 321 };
+  await player.poll();
+  await player.poll();
+  assert.deepEqual(timings, [321]);
+  await player.load({ id: videoId }, { autoplay: false });
+  assert.equal(loads[3].measureStartup, false);
+});
