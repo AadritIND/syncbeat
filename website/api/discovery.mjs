@@ -18,7 +18,7 @@ async function chart(country) {
 
 // The model can only group existing chart entries. Never accept generated titles, links or copy.
 async function curate(songs) {
-  const key = process.env.GROQ_API_KEY;
+  const key = process.env.GROQ_API_KEY?.trim();
   if (!key) return false;
   const genres = ['Punjabi','Hindi','Hip-Hop','Pop','R&B','Rock','Electronic','K-Pop','Country','Latin','Indie','South Indian','Other'];
   const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {

@@ -42,7 +42,7 @@ Home builds a daily playlist on each device from plays, listening time, favorite
 
 The public `website/api/discovery.mjs` endpoint accepts a GET without query parameters. It caches the shared chart for four hours. Groq can classify and sequence public chart entries. The listener's history and profile stay out of the model request. If the model is unavailable, local genre matching and chart ranking still work.
 
-Set `GROQ_API_KEY` as a sensitive production variable on the linked syncbeatt Vercel project and redeploy. On Windows, `./syncbeat/scripts/configure-discovery.ps1` reads the Groq credential from an ignored `apikeys.txt` or `apikey.txt` in the project root and uses the authenticated Vercel CLI. Never add keys to a renderer, build artifact or tracked file. Check `curated` at `/api/discovery` after deployment.
+Run `./syncbeat/scripts/configure-discovery.ps1` on Windows with the authenticated Vercel CLI. It reads the Groq credential from an ignored `apikeys.txt` or `apikey.txt` in the project root, adds the sensitive production variable if absent, redeploys the current syncbeatt production build and checks for model picks. Alternatively, set `GROQ_API_KEY` in the Vercel project, redeploy and check `curated` at `/api/discovery`. Never add keys to a renderer, build artifact or tracked file.
 
 Run `node --test syncbeat/tests/discovery.test.mjs` to verify matching, playlist generation and the chart service.
 
