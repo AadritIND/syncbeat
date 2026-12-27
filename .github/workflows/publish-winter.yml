@@ -1,0 +1,52 @@
+name: Publish the winter update
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-winter.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52146963787
+          name: desktop-win
+          path: packages
+      - name: Retain the current Mac downloads until the new universal build completes
+        working-directory: packages
+        run: |
+          set -euo pipefail
+          gh release download v2.9.2 -p 'syncBeat-2.9.0-mac-universal.*' -p 'latest-mac.yml'
+          echo '1918cfa2fc7833bfbc7a4d4d40459a0c2d069162891eb8b15a5fb33d2ec2c425  syncBeat-2.9.0-mac-universal.dmg' | sha256sum -c -
+          test -s syncBeat-2.9.0-mac-universal.zip
+      - name: Verify existing Android release and new Windows files
+        working-directory: packages
+        run: |
+          set -euo pipefail
+          apk=syncbeat-android-2.9.2.apk
+          gh release download v2.9.2 -p "$apk" -p "$apk.sha256"
+          echo "e7a24eca173b3b772fe555089197d240761f58a0ae0f363193639667a3e3dabb  $apk" | sha256sum -c -
+          grep -q '^e7a24eca173b3b772fe555089197d240761f58a0ae0f363193639667a3e3dabb' "$apk.sha256"
+          for f in syncBeat-Setup-2.9.3.exe{,.blockmap} syncBeat-2.9.3-portable.exe; do test -s "$f"; done
+          grep -q '^version: 2.9.3' latest.yml
+          grep -Fq "$(openssl dgst -sha512 -binary syncBeat-Setup-2.9.3.exe | openssl base64 -A)" latest.yml
+          sha256sum *.exe *.dmg *.zip
+          stat -c '%n %s' *.exe *.dmg
+      - name: Release the verified downloads
+        working-directory: packages
+        run: |
+          set -euo pipefail
+          gh release create v2.9.3 --draft --target "$GITHUB_SHA" --title "syncBeat 2.9.3 · Winter nights" \
+            --notes "Winter now follows you through syncBeat on Windows and the web. Brush snow from the player, light the cabins and launch New Year fireworks. Use the cloud to pause snow or the snowflake to return to the classic theme.
+
+          Android remains on the signed 2.9.2 build with background queue playback. Mac remains on 2.9.0. Windows and Mac packages are unsigned." ./*
+          gh release edit v2.9.3 --draft=false --latest
+          gh release view v2.9.3 --json url,isDraft,assets --jq '{url,isDraft,files:[.assets[].name]}'
