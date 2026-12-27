@@ -36,7 +36,7 @@ jobs:
           npm ci
           npm run build:web
           npx --no-install cap copy android
-          sdkmanager "platforms;android-37" "build-tools;37.0.0"
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
           cd android
           chmod +x gradlew
           ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
