@@ -5,18 +5,25 @@ on:
     branches: [main]
     paths: ['.github/workflows/check-update-feeds.yml', 'website/index.html', 'website/features.html']
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: website
       - name: Check Windows and Android feeds and universal Mac downloads
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          curl -fsSL --retry 2 --max-time 20 "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" > release.json
+          curl -fsS --retry 3 --max-time 20 -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" > release.json
           curl -fsSL --retry 2 --max-time 20 "https://syncbeat-downloads.aadritchandravanci23.workers.dev/latest.yml" > latest.yml
           python3 - <<'PY'
           import hashlib, json, re, pathlib, os
@@ -24,9 +31,7 @@ jobs:
           from urllib.request import urlopen
           release = json.loads(pathlib.Path('release.json').read_text())
           # The app source can be ahead of the public downloads during a staged rollout.
-          url = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{os.environ['GITHUB_SHA']}/website/index.html"
-          with urlopen(url, timeout=15) as response:
-              home = response.read().decode()
+          home = pathlib.Path('website/index.html').read_text()
           def advertised(platform):
               return re.search(r'<b>' + platform + r'</b> (\d+\.\d+\.\d+)</span>', home)[1]
           version, android = advertised('Windows'), advertised('Android')
@@ -98,5 +103,4 @@ jobs:
           bundle=$(grep -oE 'bundle/index-[a-zA-Z0-9_-]+\.js' app.html | head -1)
           test -n "$bundle"
           curl -fsSL --max-time 20 "https://syncbeatt.vercel.app/app/$bundle" > live.js
-          curl -fsSL --max-time 20 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/website/app/$bundle" > built.js
-          cmp live.js built.js
+          cmp live.js "website/app/$bundle"
