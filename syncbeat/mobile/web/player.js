@@ -1,3 +1,31 @@
+// Keep the original positions so two occurrences of one song stay distinct.
+// Media3 owns all transitions until the queue changes, even if JS is suspended.
+function planQueue(solo, revision) {
+  const { queue, index, repeat, shuffle } = solo;
+  const order = queue.map((_, i) => i).slice(index + 1);
+  if (repeat === 'all' || shuffle) {
+    for (let i = 0; i < index; i++) order.push(i);
+  }
+  if (shuffle) {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+  }
+  const upcoming = order.map(i => {
+    const { id, title, author, durationSec, thumbnail } = queue[i];
+    return { id, title, author, durationSec, thumbnail };
+  });
+  return {
+    queue, order: [index, ...order], cursor: 0, repeat, shuffle,
+    payload: { upcoming, repeat, queueRevision: String(revision) },
+  };
+}
+
+function snapshot(solo) {
+  return solo && { ...solo, queue: [...solo.queue] };
+}
+
 const MAX_RECOVERIES = 6;
 const STREAM_RELAY = 'https://syncbeat-web.aadritchandravanci23.workers.dev';
 
@@ -25,6 +53,8 @@ export class Player {
     this.track = null;
     this.source = 'solo';
     this.generation = 0;
+    // A reopened WebView can attach to a service that still has an old queue.
+    this.revision = Date.now();
     this.pending = null;
     this.loading = false;
     this.handlers = new Map();
@@ -143,10 +173,86 @@ export class Player {
     }
   }
 
-  async load(track, { startAt = 0, autoplay = true, source = 'solo' } = {}) {
+  async loadNative(payload, token) {
+    const plan = this.solo && planQueue(this.solo, ++this.revision);
+    await this.media().load({ ...payload, ...plan?.payload });
+    if (token !== this.generation) return;
+    this.plan = plan;
+    if (plan) this.flushQueue();
+  }
+
+  setSoloQueue(solo) {
+    if (this.source !== 'solo' || !this.solo || solo.queue[solo.index]?.id !== this.track?.id) return;
+    this.solo = snapshot(solo);
+    this.flushQueue();
+  }
+
+  async flushQueue() {
+    if (this.editing || !this.plan || !this.solo || !this.media()?.queue) return;
+    const token = this.generation;
+    this.editing = true;
+    try {
+      // Coalesce edits made while the bridge is busy. Never reload the playing item.
+      while (this.plan && this.solo && this.plan.queue !== this.solo.queue) {
+        const previous = this.plan;
+        const next = planQueue(this.solo, ++this.revision);
+        const result = await this.media().queue({
+          ...next.payload,
+          previousRevision: previous.payload.queueRevision,
+          expectedIndex: previous.cursor,
+        });
+        if (token !== this.generation || this.plan !== previous || !result?.accepted) break;
+        this.plan = next;
+      }
+    } catch (error) {
+      console.warn('Could not update the Android queue', error);
+    } finally {
+      if (token === this.generation) this.editing = false;
+    }
+  }
+
+  adoptQueue(state) {
+    const plan = this.plan;
+    if (!plan) return true;
+    const cursor = state.queueIndex;
+    if (state.queueRevision !== plan.payload.queueRevision || !Number.isInteger(cursor) ||
+        cursor < 0 || cursor >= plan.order.length) return false;
+    if (cursor === plan.cursor) return true;
+
+    const current = plan.order[cursor];
+    const played = cursor > plan.cursor ? plan.order.slice(plan.cursor + 1, cursor + 1) : [current];
+    const consumed = new Set(plan.repeat === 'off' ? plan.order.slice(0, cursor) : []);
+    const queue = plan.queue.filter((_, i) => !consumed.has(i));
+    const index = current - [...consumed].filter(i => i < current).length;
+    plan.cursor = cursor;
+    this.solo = { queue, index, repeat: plan.repeat, shuffle: plan.shuffle };
+    this.track = plan.queue[current];
+    this.hasPlayed = false;
+    this.wantsPlay = Boolean(state.playWhenReady);
+    this.readyEmitted = false;
+    this.endedEmitted = false;
+    this.loading = Boolean(state.buffering);
+    this.lastError = '';
+    this.recoveries = 0;
+    this.skipOffline = false;
+    this.startupAt = null;
+    this.progressAt = Date.now();
+    this.lastPosition = this.pollPosition = Math.max(0, Number(state.position) || 0);
+    this.lastPositionAt = performance.now();
+    this.nativeDuration = Math.max(0, Number(state.duration) || 0);
+    this.emit('queueAdvance', { queue: [...queue], index, played: played.map(i => plan.queue[i]) });
+    this.emit('track', { track: this.track, source: 'solo', token: this.generation });
+    this.emit('loading', this.loading);
+    return true;
+  }
+
+  async load(track, { startAt = 0, autoplay = true, source = 'solo', solo = null } = {}) {
     if (!track?.id) return;
     this.startupAt = autoplay ? performance.now() : null;
     const token = ++this.generation;
+    this.plan = null;
+    this.editing = false;
+    this.solo = source === 'solo' ? snapshot(solo) : null;
     this.track = track;
     this.source = source;
     this.loading = true;
@@ -192,7 +298,7 @@ export class Player {
     if (token !== this.generation) return;
 
     try {
-      await this.media().load({
+      await this.loadNative({
         startupElapsedMs: this.startupAt == null ? 0 : performance.now() - this.startupAt,
         measureStartup: this.startupAt != null,
         url: info.url,
@@ -209,7 +315,7 @@ export class Player {
           thumbnail: track.thumbnail || '',
           durationSec: Number(track.durationSec) || 0,
         },
-      });
+      }, token);
       if (token !== this.generation) return;
       this.nativeLoaded = true;
       this.lastPositionAt = performance.now();
@@ -281,7 +387,7 @@ export class Player {
       if (typeof console !== 'undefined' && this.recoveries > 1) {
         console.warn(`[player] stream recovery ${this.recoveries} (${reason})`);
       }
-      await this.media().load({
+      await this.loadNative({
         startupElapsedMs: this.startupAt == null || this.hasPlayed ? 0 : performance.now() - this.startupAt,
         measureStartup: this.startupAt != null && !this.hasPlayed,
         url: info.url,
@@ -298,7 +404,7 @@ export class Player {
           thumbnail: track.thumbnail || '',
           durationSec: Number(track.durationSec) || 0,
         },
-      });
+      }, token);
       if (token !== this.generation) return;
       this.nativeLoaded = true;
       this.lastError = '';
@@ -330,6 +436,8 @@ export class Player {
       return;
     }
     if (!state || !this.nativeLoaded || token !== this.generation || this.recovering) return;
+
+    if (this.editing || !this.adoptQueue(state)) return;
 
     if (Number.isFinite(state.lastStartupMs) && state.lastStartupMs !== this.lastStartupMs) {
       this.lastStartupMs = state.lastStartupMs;
@@ -473,6 +581,8 @@ export class Player {
 
   stop() {
     this.generation += 1;
+    this.plan = this.solo = null;
+    this.editing = false;
     this.pending = null;
     this.loading = false;
     this.nativeLoaded = false;

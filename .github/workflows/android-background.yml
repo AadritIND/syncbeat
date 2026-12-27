@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/android-background.yml'
       - 'syncbeat/mobile/android/app/src/androidTest/**'
+      - 'syncbeat/mobile/web/player.js'
+      - 'syncbeat/mobile/android/app/src/main/java/com/syncbeat/app/PlaybackQueue.java'
 permissions:
   contents: read
 jobs:
@@ -23,6 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: android-actions/setup-android@v3
       - name: Prepare Android test build
         run: |
           npm ci --prefix syncbeat --ignore-scripts

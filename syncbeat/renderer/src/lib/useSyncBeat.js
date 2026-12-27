@@ -242,11 +242,16 @@ export function useSyncBeat() {
   /* Solo queue + radio                                                  */
   /* ------------------------------------------------------------------ */
 
+  function updateSoloQueue() {
+    player.setSoloQueue?.(soloRef.current);
+    bumpSolo();
+  }
+
   function loadSoloCurrent() {
     const solo = soloRef.current;
     const track = solo.queue[solo.index];
     if (!track) return;
-    player.load(track, { source: 'solo', autoplay: true, startAt: 0 });
+    player.load(track, { source: 'solo', autoplay: true, startAt: 0, solo });
     store.addHistory(track);
     bumpSolo();
     // Warm the next song while this one plays, so queue changes start fast.
@@ -285,7 +290,7 @@ export function useSyncBeat() {
       const fresh = tracks.filter((item) => item?.id && !known.has(item.id)).slice(0, 20);
       if (!fresh.length) return 0;
       queueRef.push(...fresh);
-      bumpSolo();
+      updateSoloQueue();
       return fresh.length;
     } catch {
       return 0;
@@ -495,7 +500,7 @@ export function useSyncBeat() {
     const solo = soloRef.current;
     solo.queue.push(track);
     if (solo.index < 0) solo.index = 0;
-    bumpSolo();
+    updateSoloQueue();
     toast('Added to your queue');
   }
 
@@ -515,7 +520,7 @@ export function useSyncBeat() {
     if (index < solo.index) solo.index -= 1;
     if (solo.index >= solo.queue.length) solo.index = solo.queue.length - 1;
     if (wasCurrent) loadSoloCurrent();
-    else bumpSolo();
+    else updateSoloQueue();
     toast('Removed from queue');
   }
 
@@ -552,21 +557,21 @@ export function useSyncBeat() {
     if (solo.index === oldIndex) solo.index = newIndex;
     else if (oldIndex < solo.index && newIndex >= solo.index) solo.index -= 1;
     else if (oldIndex > solo.index && newIndex <= solo.index) solo.index += 1;
-    bumpSolo();
+    updateSoloQueue();
     toast('Queue reordered');
   }
 
   function setShuffle(next) {
     soloRef.current.shuffle = next;
     store.set({ shuffle: next });
-    bumpSolo();
+    updateSoloQueue();
     toast(next ? 'Shuffle on' : 'Shuffle off');
   }
 
   function setRepeat(next) {
     soloRef.current.repeat = next;
     store.set({ repeat: next });
-    bumpSolo();
+    updateSoloQueue();
     toast(`Repeat: ${next === 'off' ? 'off' : next === 'all' ? 'queue' : 'track'}`);
   }
 
@@ -882,6 +887,17 @@ export function useSyncBeat() {
   useEffect(() => {
     attachListeningTracker(player, store, api);
     const offs = [];
+
+    offs.push(player.on('queueAdvance', ({ queue, index, played }) => {
+      // Media3 may have played several songs while the WebView was asleep.
+      // Reflect its current position without loading or starting the track again.
+      if (roomRef.current?.room || player.source !== 'solo') return;
+      const solo = soloRef.current;
+      solo.queue.splice(0, solo.queue.length, ...queue);
+      solo.index = index;
+      for (const track of played) store.addHistory(track);
+      bumpSolo();
+    }));
 
     offs.push(
       player.on('ready', ({ track }) => {
