@@ -1,0 +1,35 @@
+name: Build winter update on macOS 15
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/winter-mac.yml']
+permissions:
+  contents: read
+jobs:
+  universal:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8689b5c8e8cf5c9f760f7340b85930cd7ad0fd95
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: syncbeat
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm ci
+          npm run ui:build
+          npx --no-install electron-builder --mac --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-mac
+          if-no-files-found: error
+          path: |
+            syncbeat/dist/*.dmg
+            syncbeat/dist/*.zip
+            syncbeat/dist/*.blockmap
+            syncbeat/dist/latest-mac.yml
