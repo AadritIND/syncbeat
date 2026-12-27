@@ -48,5 +48,5 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
-            cd syncbeat/mobile/android && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.syncbeat.app.BackgroundQueueTest
-            grep -h 'tests="1".*skipped="0"' syncbeat/mobile/android/app/build/outputs/androidTest-results/connected/debug/*xml
+            cd syncbeat/mobile/android && ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.package=com.syncbeat.app
+            grep -h 'tests="2".*skipped="0"' syncbeat/mobile/android/app/build/outputs/androidTest-results/connected/debug/*xml
