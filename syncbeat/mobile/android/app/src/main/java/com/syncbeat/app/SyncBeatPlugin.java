@@ -15,8 +15,6 @@ import android.provider.Settings;
 import android.util.Base64;
 import android.view.View;
 
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -34,6 +32,8 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.EncodeHintType;
 import com.google.zxing.common.BitMatrix;
@@ -61,7 +61,9 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 
 @UnstableApi
-@CapacitorPlugin(name = "SyncBeat")
+@CapacitorPlugin(name = "SyncBeat", permissions = {
+    @Permission(alias = "musicAlerts", strings = { Manifest.permission.POST_NOTIFICATIONS })
+})
 public class SyncBeatPlugin extends Plugin {
 
     static volatile SyncBeatPlugin instance;
@@ -354,24 +356,30 @@ public class SyncBeatPlugin extends Plugin {
         return result;
     }
 
+    static void notifyDailyPick() {
+        SyncBeatPlugin plugin = instance;
+        if (plugin != null) plugin.notifyListeners("dailyPick", new JSObject(), true);
+    }
+
     @PluginMethod
-    public void requestNotifications(PluginCall call) {
-        if (Build.VERSION.SDK_INT < 33) {
-            call.resolve();
-            return;
-        }
-        if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS)
-                == PackageManager.PERMISSION_GRANTED) {
-            call.resolve();
-            return;
-        }
-        if (getActivity() != null) {
-            ActivityCompat.requestPermissions(
-                    getActivity(),
-                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                    7101
-            );
-        }
+    public void setDailyPicks(PluginCall call) {
+        if (call.getBoolean("enabled", false) && Build.VERSION.SDK_INT >= 33 && !DailyPicks.allowed(getContext())) {
+            requestPermissionForAlias("musicAlerts", call, "finishDailyPicks");
+        } else finishDailyPicks(call);
+    }
+
+    @PermissionCallback
+    private void finishDailyPicks(PluginCall call) {
+        boolean enabled = call.getBoolean("enabled", false) && DailyPicks.allowed(getContext());
+        DailyPicks.configure(getContext(), enabled);
+        JSObject result = new JSObject();
+        result.put("enabled", enabled);
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void updateDailyPicks(PluginCall call) {
+        DailyPicks.update(getContext(), call.getData().optJSONArray("picks"), call.getString("genre", ""));
         call.resolve();
     }
 

@@ -54,6 +54,10 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void handleIntent(Intent intent) {
+        if (intent != null && DailyPicks.OPEN.equals(intent.getAction())) {
+            SyncBeatPlugin.notifyDailyPick();
+            return;
+        }
         if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
         Uri data = intent.getData();
         if (data == null) return;

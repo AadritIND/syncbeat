@@ -109,7 +109,7 @@ export default function MusicPlayer() {
             ) : (
               <div className="pb-title is-idle">Nothing playing</div>
             )}
-            <div className="pb-artist">{track ? track.author || 'YouTube' : 'Pick a track or start a room.'}</div>
+            <div className="pb-artist">{track ? track.author || 'YouTube' : 'Pick a track to get started.'}</div>
           </div>
           {track ? (
             <Tooltip label={favorite ? 'Remove from liked songs' : 'Like this song'}>

@@ -1,0 +1,77 @@
+name: Package discovery release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/discovery-release.yml']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+          - os: macos-15
+            target: mac
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: syncbeat
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run ui:build
+      - name: Package desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx --no-install electron-builder --${{ matrix.target }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            syncbeat/dist/*.exe
+            syncbeat/dist/*.blockmap
+            syncbeat/dist/*.dmg
+            syncbeat/dist/*.zip
+            syncbeat/dist/latest*.yml
+  stage:
+    needs: desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: packages
+      - name: Validate staged packages
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for f in syncBeat-Setup-2.9.4.exe{,.blockmap} syncBeat-2.9.4-portable.exe syncBeat-2.9.4-mac-universal.{dmg,zip} latest.yml; do
+            test -s "$f"
+          done
+          grep -q '^version: 2.9.4' latest.yml
+          grep -Fq "$(openssl dgst -sha512 -binary syncBeat-Setup-2.9.4.exe | openssl base64 -A)" latest.yml
+          sha256sum *.exe *.dmg *.zip
+          stat -c '%n %s' *.exe *.dmg
+          apk=syncbeat-android-2.9.3.apk
+          gh release download v2.9.3 -p "$apk" -p "$apk.sha256"
+          echo "74347506481688d7d1f08124dd53d175367621323143679b45edb89ba1d9bc3c  $apk" | sha256sum -c -
+          gh release create v2.9.4 --draft --target "$GITHUB_SHA" --title "syncBeat 2.9.4 · Made for you" \
+            --notes "Home now opens with a personalized playlist. Explore chart hits by genre, save a mix or refresh it. Room controls live on the Rooms page. Windows and universal Mac builds are unsigned. The signed Android download remains at 2.9.3 until the new APK is uploaded." ./*

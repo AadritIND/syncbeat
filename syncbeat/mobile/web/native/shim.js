@@ -2,7 +2,7 @@ import { search, suggestions, related, resolveAudio, warmUp } from './youtube.js
 import { DEFAULT_ROOM_SERVER, RoomClient } from './roomClient.js';
 import { createAndroidUpdater } from './updater.js';
 
-const APP_VERSION = '2.9.3';
+const APP_VERSION = '2.9.4';
 const FRIENDS_SERVER = 'https://syncbeat-friends.onrender.com';
 
 // Get the YouTube visitor token ready while the app boots so the first song
@@ -127,6 +127,10 @@ function normalizeDeepLink(raw) {
 
 const api = {
   platform: 'android',
+  dailyPicks: {
+    enable: enabled => callNative('setDailyPicks', { enabled }),
+    update: payload => callNative('updateDailyPicks', payload),
+  },
 
   appInfo: async () => ({
     version: APP_VERSION,
@@ -394,6 +398,7 @@ function installNativeListeners() {
     window.dispatchEvent(new CustomEvent('syncbeat:join', { detail: { url } }));
   });
 
+  cap.addListener('SyncBeat', 'dailyPick', () => window.dispatchEvent(new Event('syncbeat:daily-pick')));
   cap.addListener('SyncBeat', 'backButton', () => {
     window.dispatchEvent(new Event('syncbeat:back'));
   });
@@ -465,12 +470,6 @@ applyInsets();
 
 document.addEventListener('DOMContentLoaded', applyInsets);
 window.addEventListener('resize', applyInsets);
-
-// Media notifications need POST_NOTIFICATIONS on Android 13+. Asking after
-// boot keeps the first paint calm and gives the dialog context.
-setTimeout(() => {
-  callNative('requestNotifications', {}).catch(() => {});
-}, 1800);
 
 // Look for a new APK on launch, then every hour, and when the app comes back
 // to the foreground. No manual check is needed.

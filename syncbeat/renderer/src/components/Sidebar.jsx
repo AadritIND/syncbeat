@@ -60,7 +60,7 @@ export default function Sidebar({ mobileOpen = false, onNavigate }) {
     >
       <div className="sidebar-scroll">
         <div className="sidebar-top">
-          <Tooltip label={collapsed ? 'Start a room' : null} side="right">
+          {app.view === 'room' && !room && <Tooltip label={collapsed ? 'Start a room' : null} side="right">
             <button
               type="button"
               className="sidebar-primary"
@@ -73,7 +73,7 @@ export default function Sidebar({ mobileOpen = false, onNavigate }) {
               <Plus size={16} strokeWidth={2.2} />
               {!collapsed ? <span>Start a room</span> : null}
             </button>
-          </Tooltip>
+          </Tooltip>}
 
           <nav className="nav" id="nav">
             {GROUPS.map((group) => (
@@ -135,7 +135,7 @@ export default function Sidebar({ mobileOpen = false, onNavigate }) {
 
         {app.storeData.winterTheme && !collapsed && <Cabin />}
         <div className="sidebar-bottom">
-          {room && !collapsed ? (
+          {room && app.view === 'room' && !collapsed ? (
             <button
               type="button"
               className="side-room-card"
@@ -153,7 +153,7 @@ export default function Sidebar({ mobileOpen = false, onNavigate }) {
               </span>
             </button>
           ) : null}
-          {room && collapsed ? (
+          {room && app.view === 'room' && collapsed ? (
             <Tooltip label={`Room ${room.code} · live`} side="right">
               <button
                 type="button"

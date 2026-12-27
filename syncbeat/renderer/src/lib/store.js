@@ -12,6 +12,7 @@ const DEFAULTS = {
   darkMode: false,
   winterLights: true,
   winterSnow: true,
+  dailyPicks: false,
   volume: 0.8,
   muted: false,
   favorites: [],
@@ -40,7 +41,7 @@ function normalize(raw) {
   data.name = typeof data.name === 'string' ? data.name.slice(0, 24) : '';
   data.username = cleanUsername(data.username);
   data.avatar = cleanAvatar(data.avatar);
-  for (const key of ['darkMode', 'winterTheme', 'winterLights', 'winterSnow']) {
+  for (const key of ['darkMode', 'winterTheme', 'winterLights', 'winterSnow', 'dailyPicks']) {
     if (typeof data[key] !== 'boolean') data[key] = DEFAULTS[key];
   }
   data.accent = ['ember', 'cobalt', 'moss'].includes(data.accent) ? data.accent : 'ember';

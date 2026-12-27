@@ -57,6 +57,17 @@ export default function App() {
   const { darkMode, winterTheme, winterLights, winterSnow } = app.storeData;
   const winter = winterTheme;
 
+  useEffect(() => {
+    const openMix = () => {
+      app.closeNowPlaying();
+      app.setQueueOpen(false);
+      app.navigate('home');
+      scrollRef.current?.scrollTo({ top: 0 });
+    };
+    window.addEventListener('syncbeat:daily-pick', openMix);
+    return () => window.removeEventListener('syncbeat:daily-pick', openMix);
+  }, [app.navigate]);
+
   useLayoutEffect(() => {
     document.documentElement.dataset.mode = darkMode ? 'dark' : 'light';
   }, [darkMode]);

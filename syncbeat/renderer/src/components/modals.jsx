@@ -635,6 +635,21 @@ export function SettingsModal({ onClose }) {
   const [username, setUsername] = useState(app.storeData.username || '');
   const [avatar, setAvatar] = useState(app.storeData.avatar || '');
   const [checking, setChecking] = useState(false);
+  const [changingPicks, setChangingPicks] = useState(false);
+  const toggleDailyPicks = async () => {
+    const requested = !app.storeData.dailyPicks;
+    setChangingPicks(true);
+    try {
+      const { enabled } = await app.api.dailyPicks.enable(requested);
+      app.store.set({ dailyPicks: Boolean(enabled) });
+      if (requested && !enabled) app.toast('Allow notifications for syncBeat in Android settings.', 'error');
+      else if (enabled) {
+        const picks = [...app.storeData.history, ...app.storeData.favorites].slice(0, 15);
+        await app.api.dailyPicks.update({ picks, genre: '' });
+      }
+    } catch { app.toast('Could not change music notifications.', 'error'); }
+    finally { setChangingPicks(false); }
+  };
   const version = app.appInfo?.version || '2.0.0';
 
   const save = (event) => {
@@ -708,6 +723,14 @@ export function SettingsModal({ onClose }) {
           </div>
         </div>
 
+        {app.api.dailyPicks && <div className="field">
+          <label>Daily music picks</label>
+          <p className="field-hint">Five playful song suggestions a day, around 9 am, noon, 3 pm, 6 pm and 8 pm. Track titles can appear in notifications.</p>
+          <button type="button" className="btn btn-secondary" disabled={changingPicks}
+            aria-pressed={app.storeData.dailyPicks} onClick={toggleDailyPicks}>
+            {app.storeData.dailyPicks ? 'Turn off daily picks' : 'Enable five daily picks'}
+          </button>
+        </div>}
         <div className="field">
           <label>Shortcuts</label>
           <div className="kbd-list">
