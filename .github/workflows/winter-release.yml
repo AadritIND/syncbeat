@@ -1,0 +1,72 @@
+name: Package winter update
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/winter-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+          - os: macos-latest
+            target: mac
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: syncbeat
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run ui:build
+      - name: Package desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx --no-install electron-builder --${{ matrix.target }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            syncbeat/dist/*.exe
+            syncbeat/dist/*.blockmap
+            syncbeat/dist/*.dmg
+            syncbeat/dist/*.zip
+            syncbeat/dist/latest*.yml
+  stage:
+    needs: desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: packages
+      - name: Verify files and stage the release
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for f in syncBeat-Setup-2.9.3.exe{,.blockmap} syncBeat-2.9.3-portable.exe syncBeat-2.9.3-mac-universal.{dmg,zip} latest.yml; do
+            test -s "$f"
+          done
+          sha256sum *.exe *.dmg *.zip
+          stat -c '%n %s' *.exe *.dmg
+          gh release create v2.9.3 --draft --target "$GITHUB_SHA" --title "syncBeat 2.9.3 · Winter nights" \
+            --notes "Brush snow off the player, light the cabins and launch New Year fireworks. Winter now follows you through the whole app, including chat and your library. Use the snowflake to switch back to the classic theme. Windows and Mac builds are unsigned." ./*

@@ -1,3 +1,4 @@
+import { Cabin } from './WinterVillage.jsx';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BarChart3,
@@ -132,6 +133,7 @@ export default function Sidebar({ mobileOpen = false, onNavigate }) {
           </nav>
         </div>
 
+        {app.storeData.winterTheme && !collapsed && <Cabin />}
         <div className="sidebar-bottom">
           {room && !collapsed ? (
             <button

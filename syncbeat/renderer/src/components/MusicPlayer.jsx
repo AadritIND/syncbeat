@@ -1,3 +1,4 @@
+import { Snowman } from './WinterVillage.jsx';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -71,6 +72,7 @@ export default function MusicPlayer() {
   return (
     <>
       <footer className={`playerbar ${track ? 'has-track' : ''} ${app.playerState.loading ? 'is-loading' : ''}`} id="playerbar">
+        {app.storeData.winterTheme && <Snowman />}
         <div
           className="pb-left"
           onContextMenu={(event) => {

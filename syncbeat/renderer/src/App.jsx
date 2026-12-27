@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import WinterVillage from './components/WinterVillage.jsx';
+import Snowfall from './components/Snowfall.jsx';
 import { AnimatePresence, motion } from 'motion/react';
 import { useSyncBeat } from './lib/useSyncBeat.js';
 import { AppContext } from './lib/AppContext.jsx';
@@ -35,8 +35,6 @@ const PAGES = {
   room: RoomPage,
 };
 
-const WINTER_PAGES = new Set(['home', 'search', 'library', 'playlists', 'liked', 'listening', 'room']);
-
 const TITLES = {
   home: 'Home',
   search: 'Search',
@@ -57,7 +55,7 @@ export default function App() {
   const Page = PAGES[app.view] || HomePage;
   const roomCode = app.room?.code || '';
   const { darkMode, winterTheme, winterLights, winterSnow } = app.storeData;
-  const winter = winterTheme && WINTER_PAGES.has(app.view);
+  const winter = winterTheme;
 
   useLayoutEffect(() => {
     document.documentElement.dataset.mode = darkMode ? 'dark' : 'light';
@@ -153,11 +151,11 @@ export default function App() {
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.19, ease: [0.22, 1, 0.36, 1] }}
             >
-              {winter && <WinterVillage />}
               <Page />
             </motion.div>
           </AnimatePresence>
         </div>
+        {winter && <Snowfall snow={winterSnow} dark={darkMode} />}
         <MusicPlayer />
         <MobileTabs />
         <NowPlayingOverlay />

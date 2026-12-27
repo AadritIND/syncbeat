@@ -1,3 +1,4 @@
+import { Garland, WinterControls } from './WinterVillage.jsx';
 import { useEffect, useState } from 'react';
 import { Copy, Menu, Minus, Moon, Search, Snowflake, Square, Sun, X } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
@@ -70,7 +71,8 @@ export default function TopBar({ onMenu }) {
         <kbd>Ctrl K</kbd>
       </form>
 
-      <div className="topbar-drag" />
+      <div className="topbar-drag">{storeData.winterTheme && <Garland />}</div>
+      {storeData.winterTheme && <WinterControls />}
 
       <button
         type="button"

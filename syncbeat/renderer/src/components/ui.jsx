@@ -75,6 +75,21 @@ export function EmptyState({ icon: Icon = Music, title, text, children, classNam
   return (
     <div className={`empty-state ${className}`.trim()}>
       <div className="empty-state-icon">
+        <svg className="frost-gift" viewBox="0 0 144 72" aria-hidden="true">
+          <path fill="#b2ddef" d="M0 66Q30 58 54 65T102 64Q123 62 144 68Q70 74 0 66"/>
+          <path stroke="#9e6545" strokeWidth="4" d="M29 65V50"/>
+          <path fill="#236978" d="M29 9 17 32l5-1-11 17 7-1-11 15h42L39 46l6 1-10-16 5 1z"/>
+          <path fill="#ebfbff" d="m29 9-10 20 7-3 4 4 3-4 6 3zM13 45l9-9 5 3 6-4 9 9-9-4-6 4-5-3z"/>
+          <path fill="var(--bulb)" d="m29 1 2 5 6 1-5 4 1 6-4-3-5 3 1-6-5-4 6-1Z"/>
+          <circle fill="var(--berry)" cx="22" cy="51" r="3"/><circle fill="var(--bulb)" cx="34" cy="47" r="2"/>
+          <path fill="#b33b55" d="M98 48h26v19H98z"/>
+          <path fill="#ffcb63" d="M108 48h5v19h-5z"/>
+          <g className="parcel-lid">
+            <path fill="#e95762" d="M95 44h32v8H95z"/>
+            <path stroke="#ffd77c" fill="none" strokeWidth="3" d="M111 52v-8c-22-3-8-19 0 0 7-17 21-5 0 0"/>
+          </g>
+          <path stroke="#f8fdff" strokeWidth="5" strokeLinecap="round" d="M53 26q6-6 14-3t14 0"/>
+        </svg>
         <Icon size={24} strokeWidth={1.6} />
       </div>
       {title ? <h3>{title}</h3> : null}
