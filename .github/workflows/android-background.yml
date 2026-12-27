@@ -26,8 +26,11 @@ jobs:
         with:
           node-version: 24
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
       - name: Prepare Android test build
         run: |
+          node --test syncbeat/mobile/background-queue.test.mjs
           npm ci --prefix syncbeat --ignore-scripts
           cd syncbeat/mobile
           npm ci
