@@ -26,14 +26,14 @@ deleted from the relay immediately and its code is released.
 
 - **App downloads:** https://syncbeatt.vercel.app/#download
 - **Web app (no install):** https://syncbeatt.vercel.app/app/
-- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.9.3/syncbeat-android-2.9.3.apk
+- **Android APK:** https://github.com/AadritIND/syncbeat/releases/download/v2.9.4/syncbeat-android-2.9.4.apk
 - **GitHub:** https://github.com/AadritIND/syncbeat
 - **Room relay:** https://syncbeat-rooms.aadritchandravanci23.workers.dev
 - **Friends server:** https://syncbeat-friends.onrender.com
 - **Web relay:** https://syncbeat-web.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 
-**Windows, Mac and web are on 2.9.4. The public Android APK is 2.9.3.**
+**Current builds: Windows, Mac, web and Android 2.9.4.**
 Windows and Android offer updates in the app. Mac users can download the DMG.
 
 ## Music discovery
@@ -48,7 +48,7 @@ Run `node --test syncbeat/tests/discovery.test.mjs` to verify matching, playlist
 
 ## Android playback startup
 
-Android 2.9.3 adds the winter theme and keeps a solo queue playing when you switch apps or lock the phone.
+Android 2.9.4 adds the Recommended Playlist, chart picks and five optional daily music reminders. It keeps a solo queue playing when you switch apps or lock the phone.
 The next queued song starts without the app on screen, and the player shows the
 current song when you return. Android 2.9.1 reuses in-progress preloads and starts
 a fallback request when the first response stalls. Open **Profile & preferences**
