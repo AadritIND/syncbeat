@@ -2,7 +2,7 @@ name: Verify discovery service
 on:
   push:
     branches: [main]
-    paths: ['website/api/discovery.mjs', '.github/workflows/discovery.yml']
+    paths: ['website/api/discovery.mjs', 'website/index.html', '.github/workflows/discovery.yml']
   workflow_dispatch:
 permissions: {}
 jobs:

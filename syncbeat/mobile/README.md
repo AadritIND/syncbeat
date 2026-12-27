@@ -45,10 +45,16 @@ absent, Gradle produces an unsigned release APK.
 ## Install
 
 ```powershell
-adb install -r dist/syncbeat-android-2.9.3.apk
+adb install -r dist/syncbeat-android-2.9.4.apk
 ```
 
 Or open the APK on the phone and allow install from unknown sources.
+
+## Daily music picks
+
+In 2.9.4, open **Profile & preferences** and choose **Enable five daily picks**. Allow notifications when prompted. The Home mix supplies up to 15 song titles and a genre label for local reminders. Tapping a reminder opens Home.
+
+Android schedules five inexact alarms at 09:00, 12:00, 15:00, 18:00 and 20:00 in local time. Power management can delay delivery. Expired slots are skipped to avoid a burst of old notifications. Turning off daily picks cancels the alarms and removes the stored suggestions.
 
 ## In-app updates
 

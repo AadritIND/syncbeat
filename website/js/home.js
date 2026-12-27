@@ -461,7 +461,7 @@ if (winterPreview) {
     choice.addEventListener('click', () => {
       const mode = choice.dataset.preview;
       winterPreview.src = 'assets/shots/winter-' + mode + '.png';
-      winterPreview.alt = 'The syncBeat winter theme in ' + mode + ' mode';
+      winterPreview.alt = 'Recommended Playlist with sample tracks in ' + mode + ' mode';
       for (const button of choices) {
         button.setAttribute('aria-pressed', String(button === choice));
         button.querySelector('span').classList.toggle('is-on', button === choice);

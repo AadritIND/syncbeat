@@ -33,8 +33,18 @@ deleted from the relay immediately and its code is released.
 - **Web relay:** https://syncbeat-web.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 
-Current builds: **Windows, Mac, web and Android 2.9.3**.
+**Windows, Mac and web are on 2.9.4. The public Android APK is 2.9.3.**
 Windows and Android offer updates in the app. Mac users can download the DMG.
+
+## Music discovery
+
+Home builds a daily playlist on each device from plays, listening time, favorites and saved music. It mixes related songs with picks from the Apple Music most-played charts for India, the US and the UK. Use Rooms to create or join a room.
+
+The public `website/api/discovery.mjs` endpoint accepts a GET without query parameters. It caches the shared chart for four hours. Groq can classify and sequence public chart entries. The listener's history and profile stay out of the model request. If the model is unavailable, local genre matching and chart ranking still work.
+
+Set `GROQ_API_KEY` as a sensitive production variable on the linked syncbeatt Vercel project and redeploy. On Windows, `./syncbeat/scripts/configure-discovery.ps1` reads the Groq credential from an ignored `apikeys.txt` or `apikey.txt` in the project root and uses the authenticated Vercel CLI. Never add keys to a renderer, build artifact or tracked file. Check `curated` at `/api/discovery` after deployment.
+
+Run `node --test syncbeat/tests/discovery.test.mjs` to verify matching, playlist generation and the chart service.
 
 ## Android playback startup
 
@@ -79,9 +89,9 @@ npm run icons           # regenerate assets/icon.ico from the source mark
 
 The artifacts are:
 
-- `syncBeat-Setup-2.9.3.exe` — NSIS installer, start menu entry, desktop
+- `syncBeat-Setup-2.9.4.exe` - NSIS installer, start menu entry, desktop
   shortcut, uninstaller.
-- `syncBeat-2.9.3-portable.exe` — a single executable, no installation.
+- `syncBeat-2.9.4-portable.exe` - a single executable, no installation.
 
 The desktop source lives in `electron/` (main process, preload bridge, room
 WebSocket client, YouTube resolution helpers, config) and `src/` (renderer:
@@ -150,7 +160,7 @@ cd android && ./gradlew.bat assembleRelease
 
 The signed APK is written to
 `syncbeat/mobile/android/app/build/outputs/apk/release/app-release.apk`. The
-publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.9.3.apk`.
+publishable copy is `syncbeat/mobile/dist/syncbeat-android-2.9.4.apk`.
 
 ### Android updates
 
