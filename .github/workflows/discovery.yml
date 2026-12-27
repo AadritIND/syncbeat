@@ -1,0 +1,24 @@
+name: Verify discovery service
+on:
+  push:
+    branches: [main]
+    paths: ['website/api/discovery.mjs', '.github/workflows/discovery.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check public music catalogue and CORS
+        run: |
+          for i in {1..12}; do
+            if curl -fsSL --max-time 22 -D headers https://syncbeatt.vercel.app/api/discovery > result.json &&
+              grep -iq 'access-control-allow-origin: \*' headers &&
+              jq -e '.songs | length > 10' result.json; then
+              jq '{updated,curated,count:(.songs|length),regions:([.songs[].country]|unique),genres:([.songs[].genre]|unique)}' result.json
+              exit 0
+            fi
+            sleep 6
+          done
+          exit 1

@@ -28,6 +28,8 @@ downloads-worker/.wrangler/
 Thumbs.db
 
 # environment
+apikey.txt
+apikeys.txt
 .env
 .env.*
 !.env.example
