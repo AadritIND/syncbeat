@@ -90,6 +90,7 @@ contextBridge.exposeInMainWorld('syncbeat', {
       mediaKeyHandler = handler;
     },
     prewarm: (videoId) => ipcRenderer.send('media:prewarm', videoId),
+    setNowPlaying: (payload) => ipcRenderer.send('tray:state', payload),
   },
 
   store: {

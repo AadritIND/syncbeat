@@ -1,7 +1,7 @@
 {
   "name": "syncbeat",
   "productName": "syncBeat",
-  "version": "2.9.4",
+  "version": "2.9.5",
   "description": "Listen together, perfectly in sync.",
   "author": "syncBeat",
   "license": "MIT",
@@ -12,11 +12,12 @@
     "start:app": "electron .",
     "icons": "node scripts/make-icons.mjs",
     "dist": "npm run ui:build && electron-builder --win portable nsis",
-    "dist:mac": "npm run ui:build && electron-builder --mac",
+    "dist:mac": "npm run ui:build && npm run mac:helper && electron-builder --mac",
     "dist:portable": "electron-builder --win portable",
     "backend:dev": "npx wrangler dev --config backend/wrangler.toml",
     "backend:deploy": "npx wrangler deploy --config backend/wrangler.toml",
-    "backend:smoke": "node backend/scripts/smoke.mjs"
+    "backend:smoke": "node backend/scripts/smoke.mjs",
+    "mac:helper": "node scripts/build-mac-helper.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
@@ -100,7 +101,13 @@
       "artifactName": "syncBeat-${version}-mac-${arch}.${ext}",
       "extendInfo": {
         "LSMinimumSystemVersion": "11.0"
-      }
+      },
+      "extraResources": [
+        {
+          "from": "native/NowPlayingBridge.app",
+          "to": "nowplaying/NowPlayingBridge.app"
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,

@@ -120,6 +120,32 @@ not use the Windows update feed; a new DMG is the update.
 An iPhone build is not included. It needs a Mac with Xcode, a native AVPlayer
 bridge and an Apple Developer account to sign and install.
 
+### Tray and background playback
+
+On Windows and macOS, syncBeat keeps playing when you close its window.
+The app stays in the system tray (the menu bar on macOS). Its menu shows the
+current track and has Play/Pause, Next track, Previous track, Open/Hide and
+Quit syncBeat. Left-click the Windows tray icon to show or hide the window.
+The keyboard media keys also work while another app has focus. Use **Quit
+syncBeat** in the tray menu (or Cmd+Q on macOS) to fully exit.
+
+### System media controls
+
+While a track plays, syncBeat shows in the Windows media overlay (the panel that
+opens from the media keys, the taskbar and the lock screen) and in the macOS
+Now Playing panel (Control Center). The panel shows the track title, artist and
+artwork. Play/pause, next and previous work from the panel, the lock screen and
+the keyboard media keys, even when syncBeat is hidden to the tray and another
+app has focus.
+
+Windows uses Chromium's built-in Media Session (`navigator.mediaSession`), so
+the app does not register the hardware media keys itself there. On macOS a
+small native helper (`native/NowPlayingBridge.app`) owns the Now Playing
+session. Build it with `npm run mac:helper` before `npm run dist:mac`; the Mac
+build workflow runs this step automatically. Without the helper, macOS falls
+back to the global media key shortcuts. The helper is based on
+`@kud/macos-nowplaying-bridge` (MIT, see `native/LICENSE-nowplaying-bridge.txt`).
+
 ### Desktop updates
 
 Packaged builds check a static feed eight seconds after launch and every hour

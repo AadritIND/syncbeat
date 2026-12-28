@@ -5,10 +5,12 @@ const {
   BrowserWindow,
   clipboard,
   ipcMain,
+  Menu,
   shell,
   globalShortcut,
   nativeImage,
   screen,
+  Tray,
 } = require('electron');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -20,6 +22,7 @@ const QRCode = require('qrcode');
 const youtube = require('./youtube');
 const { createOffline } = require('./offline');
 const updater = require('./updater');
+const systemMedia = require('./systemMedia');
 const { RoomClient } = require('./roomClient');
 const { DEFAULT_ROOM_SERVER, DEFAULT_FRIENDS_SERVER } = require('./config');
 
@@ -52,6 +55,9 @@ let roomClient = null;
 let appOrigin = '';
 let storeCache = null;
 let offlineStore = null;
+let tray = null;
+let isQuitting = false;
+let trayState = { title: '', artist: '', playing: false };
 
 /* ------------------------------------------------------------------ */
 /* Persistent store                                                    */
@@ -792,10 +798,19 @@ function createWindow() {
   // registered its listener, so send it once the page is ready too.
   mainWindow.webContents.on('did-finish-load', emitWindowState);
 
-  mainWindow.on('close', () => {
+  mainWindow.on('show', refreshTrayMenu);
+  mainWindow.on('hide', refreshTrayMenu);
+
+  mainWindow.on('close', (event) => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     const { width, height, x, y } = mainWindow.getNormalBounds();
     writeStore({ window: { width, height, x, y, maximized: mainWindow.isMaximized() } });
+    // Closing the window keeps syncBeat running in the tray and playing music.
+    // Quit from the tray menu, or with Cmd+Q on macOS.
+    if (!isQuitting && tray) {
+      event.preventDefault();
+      mainWindow.hide();
+    }
   });
 
   mainWindow.on('closed', () => {
@@ -994,13 +1009,123 @@ function registerIpc() {
       win.setFullScreen(!win.isFullScreen());
     }
   });
+
+  ipcMain.on('tray:state', (_event, payload) => {
+    const title = String(payload?.title || '').slice(0, 120);
+    const artist = String(payload?.artist || '').slice(0, 80);
+    const playing = Boolean(payload?.playing);
+    const artworkUrl = String(payload?.artworkUrl || '');
+    systemMedia.update({
+      title,
+      artist,
+      artworkUrl: /^https:\/\//.test(artworkUrl) ? artworkUrl.slice(0, 500) : '',
+      duration: Math.max(0, Number(payload?.duration) || 0),
+      elapsed: Math.max(0, Number(payload?.elapsed) || 0),
+      state: playing ? 'playing' : 'paused',
+    });
+    if (title === trayState.title && artist === trayState.artist && playing === trayState.playing) return;
+    trayState = { title, artist, playing };
+    refreshTrayMenu();
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Tray and background running                                         */
+/* ------------------------------------------------------------------ */
+
+function showMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    if (app.isReady()) createWindow();
+    return;
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function toggleMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    showMainWindow();
+    return;
+  }
+  if (mainWindow.isVisible() && !mainWindow.isMinimized()) mainWindow.hide();
+  else showMainWindow();
+}
+
+function trayTooltip() {
+  const { title, artist, playing } = trayState;
+  if (!title) return 'syncBeat';
+  return `syncBeat · ${playing ? 'Playing' : 'Paused'} · ${artist ? `${title} — ${artist}` : title}`.slice(0, 120);
+}
+
+function refreshTrayMenu() {
+  if (!tray || tray.isDestroyed()) return;
+  const { title, artist, playing } = trayState;
+  const hasTrack = Boolean(title);
+  const label = title ? (artist ? `${title} — ${artist}` : title) : 'Nothing playing';
+  const visible = Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible());
+  const template = [
+    { label: label.length > 64 ? `${label.slice(0, 63)}…` : label, enabled: false },
+    { type: 'separator' },
+    { label: playing ? 'Pause' : 'Play', enabled: hasTrack, click: () => sendToWindow('media:key', 'playpause') },
+    { label: 'Next track', enabled: hasTrack, click: () => sendToWindow('media:key', 'next') },
+    { label: 'Previous track', enabled: hasTrack, click: () => sendToWindow('media:key', 'previous') },
+    { type: 'separator' },
+    { label: visible ? 'Hide syncBeat' : 'Open syncBeat', click: () => toggleMainWindow() },
+    { type: 'separator' },
+    {
+      label: 'Quit syncBeat',
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      },
+    },
+  ];
+  tray.setContextMenu(Menu.buildFromTemplate(template));
+  tray.setToolTip(trayTooltip());
+}
+
+function createTray() {
+  if (tray) return;
+  try {
+    const iconFile = path.join(ASSETS_DIR, 'icon.ico');
+    const icon = process.platform === 'win32'
+      ? (fs.existsSync(iconFile) ? iconFile : ICON_PATH)
+      : nativeImage.createFromPath(ICON_PATH).resize({ width: 18, height: 18 });
+    tray = new Tray(icon);
+    tray.setToolTip('syncBeat');
+    refreshTrayMenu();
+    if (process.platform !== 'darwin') {
+      tray.on('click', () => toggleMainWindow());
+      tray.on('double-click', () => showMainWindow());
+    }
+  } catch (error) {
+    console.error('Tray unavailable:', error);
+    tray = null;
+  }
 }
 
 /* ------------------------------------------------------------------ */
 /* Media keys                                                          */
 /* ------------------------------------------------------------------ */
 
+function startSystemMedia() {
+  if (!systemMedia.start()) return;
+  systemMedia.on('play', () => sendToWindow('media:key', 'play'));
+  systemMedia.on('pause', () => sendToWindow('media:key', 'pause'));
+  systemMedia.on('toggle', () => sendToWindow('media:key', 'playpause'));
+  systemMedia.on('next', () => sendToWindow('media:key', 'next'));
+  systemMedia.on('previous', () => sendToWindow('media:key', 'previous'));
+}
+
 function registerMediaKeys() {
+  // Windows: the Chromium Media Session (navigator.mediaSession) owns the media
+  // keys and the system media overlay. Registering the same keys here would
+  // toggle playback twice on Windows 11.
+  if (process.platform === 'win32') return;
+  // macOS: the Now Playing helper receives the media keys. Keep the shortcuts
+  // only as a fallback when the helper is not running.
+  if (process.platform === 'darwin' && systemMedia.isAvailable()) return;
   const bind = (accelerator, channel) => {
     try {
       globalShortcut.register(accelerator, () => sendToWindow('media:key', channel));
@@ -1053,10 +1178,7 @@ if (!gotLock) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.focus();
-    }
+    showMainWindow();
   });
 
   app.whenReady().then(async () => {
@@ -1071,6 +1193,8 @@ if (!gotLock) {
       attachRoomClient();
       registerIpc();
       createWindow();
+      createTray();
+      startSystemMedia();
       registerMediaKeys();
       updater.start({ getWindow: () => mainWindow });
     } catch (error) {
@@ -1079,8 +1203,13 @@ if (!gotLock) {
     }
 
     app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) createWindow();
+      if (!mainWindow || mainWindow.isDestroyed()) createWindow();
+      else showMainWindow();
     });
+  });
+
+  app.on('before-quit', () => {
+    isQuitting = true;
   });
 
   app.on('window-all-closed', () => {
@@ -1089,6 +1218,9 @@ if (!gotLock) {
 
   app.on('will-quit', () => {
     globalShortcut.unregisterAll();
+    systemMedia.stop();
+    if (tray && !tray.isDestroyed()) tray.destroy();
+    tray = null;
     roomClient?.leave();
     clearTimeout(streamCacheTimer);
     try {

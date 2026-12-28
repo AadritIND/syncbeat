@@ -35,3 +35,6 @@ apikeys.txt
 !.env.example
 
 syncbeat/ui-dist/
+
+syncbeat/native/NowPlayingBridge.app/
+syncbeat/native/.build/

@@ -3,7 +3,7 @@ import { store } from './store.js';
 import { Player } from './player.js';
 import { attachListeningTracker } from './listening.js';
 import { usePlayerSnapshot, useStoreData } from './hooks.js';
-import { clamp, cleanAvatar, cleanUsername, parseJoinTarget } from './util.js';
+import { art, clamp, cleanAvatar, cleanUsername, parseJoinTarget } from './util.js';
 import { useFriends } from './friends.js';
 
 export const api = window.syncbeat;
@@ -977,11 +977,109 @@ export function useSyncBeat() {
     api.room.onError(onRoomError);
     api.room.onPinRequired(onPinRequired);
 
+    const systemPlay = () => {
+      const room = roomRef.current?.room;
+      const playing = room ? room.isPlaying : player.playing;
+      const ready = room ? Boolean(room.currentTrack) : Boolean(player.track);
+      if (ready && !playing) actionsRef.current.togglePlayback();
+    };
+    const systemPause = () => {
+      const room = roomRef.current?.room;
+      const playing = room ? room.isPlaying : player.playing;
+      if (playing) actionsRef.current.togglePlayback();
+    };
     api.media.onKey((key) => {
       if (key === 'playpause') actionsRef.current.togglePlayback();
+      if (key === 'play') systemPlay();
+      if (key === 'pause') systemPause();
       if (key === 'next') actionsRef.current.nextTrack();
       if (key === 'previous') actionsRef.current.previousTrack();
     });
+
+    // System media controls: the tray, the Windows media overlay and the macOS
+    // Now Playing panel. They keep working while the window is hidden.
+    const mediaSession = typeof navigator !== 'undefined' ? navigator.mediaSession : null;
+    if (mediaSession?.setActionHandler) {
+      const bind = (action, handler) => {
+        try {
+          mediaSession.setActionHandler(action, handler);
+        } catch {
+          /* action unsupported on this platform */
+        }
+      };
+      bind('play', () => systemPlay());
+      bind('pause', () => systemPause());
+      bind('nexttrack', () => actionsRef.current.nextTrack());
+      bind('previoustrack', () => actionsRef.current.previousTrack());
+      bind('seekto', (details) => {
+        if (details && Number.isFinite(details.seekTime)) actionsRef.current.seekTo(details.seekTime);
+      });
+    }
+
+    let lastMetaKey = '';
+    let lastPlayback = '';
+    const syncSystemMedia = () => {
+      const track = player.track;
+      const title = track?.title || '';
+      const artist = track?.author || track?.artist || '';
+      const artworkUrl = art(track);
+      const playing = Boolean(player.playing);
+      const duration = Number(player.getDuration()) || 0;
+      const elapsed = Math.max(0, Number(player.getPosition()) || 0);
+      api.media?.setNowPlaying?.({
+        title,
+        artist,
+        artworkUrl,
+        playing,
+        duration,
+        elapsed,
+      });
+      if (!mediaSession) return;
+      try {
+        if (!title) {
+          if (lastMetaKey) {
+            lastMetaKey = '';
+            lastPlayback = '';
+            mediaSession.metadata = null;
+            mediaSession.playbackState = 'none';
+          }
+          return;
+        }
+        const metaKey = `${title}\n${artist}\n${artworkUrl}`;
+        if (metaKey !== lastMetaKey) {
+          lastMetaKey = metaKey;
+          const metadata = { title, artist, album: 'syncBeat' };
+          if (artworkUrl) metadata.artwork = [{ src: artworkUrl, sizes: '480x360', type: 'image/jpeg' }];
+          mediaSession.metadata = new window.MediaMetadata(metadata);
+        }
+        const playback = playing ? 'playing' : 'paused';
+        if (playback !== lastPlayback) {
+          lastPlayback = playback;
+          mediaSession.playbackState = playback;
+        }
+        if (mediaSession.setPositionState && duration > 0) {
+          mediaSession.setPositionState({
+            duration,
+            playbackRate: 1,
+            position: Math.min(elapsed, duration),
+          });
+        }
+      } catch {
+        /* metadata is best-effort */
+      }
+    };
+    let lastMediaSync = 0;
+    const syncSystemMediaSoon = () => {
+      const now = Date.now();
+      if (now - lastMediaSync < 900) return;
+      lastMediaSync = now;
+      syncSystemMedia();
+    };
+    offs.push(player.on('state', syncSystemMedia));
+    offs.push(player.on('track', syncSystemMedia));
+    offs.push(player.on('ready', syncSystemMedia));
+    offs.push(player.on('time', syncSystemMediaSoon));
+    syncSystemMedia();
 
     const onJoinEvent = (event) => {
       const target = event.detail?.url || event.detail?.code || '';
