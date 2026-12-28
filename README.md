@@ -33,8 +33,8 @@ deleted from the relay immediately and its code is released.
 - **Web relay:** https://syncbeat-web.aadritchandravanci23.workers.dev
 - **Download relay:** https://syncbeat-downloads.aadritchandravanci23.workers.dev
 
-**Current builds: Windows, Mac, web and Android 2.9.4.**
-Windows and Android offer updates in the app. Mac users can download the DMG.
+**Current builds: Windows, Mac and web 2.9.5, Android 2.9.4.**
+Windows and Mac 2.9.5 add background playback, a system tray menu (menu bar on Mac) and system media controls for play, pause, next and previous. Windows and Android offer updates in the app. Mac users can download the DMG.
 
 ## Music discovery
 
@@ -89,9 +89,9 @@ npm run icons           # regenerate assets/icon.ico from the source mark
 
 The artifacts are:
 
-- `syncBeat-Setup-2.9.4.exe` - NSIS installer, start menu entry, desktop
+- `syncBeat-Setup-2.9.5.exe` - NSIS installer, start menu entry, desktop
   shortcut, uninstaller.
-- `syncBeat-2.9.4-portable.exe` - a single executable, no installation.
+- `syncBeat-2.9.5-portable.exe` - a single executable, no installation.
 
 The desktop source lives in `electron/` (main process, preload bridge, room
 WebSocket client, YouTube resolution helpers, config) and `src/` (renderer:
@@ -329,8 +329,13 @@ and Bing Webmaster Tools after a domain or URL change.
 2. Create a GitHub Release tagged `v<version>` at
    https://github.com/AadritIND/syncbeat/releases and attach:
    `syncBeat-Setup-<version>.exe`, `syncBeat-<version>-portable.exe`,
-   `syncBeat-Setup-<version>.exe.blockmap` and `latest.yml`. Attach
-   `syncbeat-android-<android-version>.apk` when the phone build changes.
+   `syncBeat-Setup-<version>.exe.blockmap` and `latest.yml`. For a desktop
+   release that keeps the Mac build in the same release, also attach
+   `syncBeat-<version>-mac-universal.dmg`, the `.dmg.blockmap`, the `.zip`, the
+   `.zip.blockmap` and `latest-mac.yml` from the `mac-build.yml` run (that
+   workflow builds the Now Playing helper first). Keep the current
+   `syncbeat-android-<android-version>.apk` and its `.sha256` in the release so
+   the download check and Android updates keep working.
 3. Windows and Android can ship different versions. For an Android-only
    release, bump `syncbeat/mobile/package.json`, the Gradle `versionCode` and
    `versionName`, then tag the release with the Android version. Attach the APK
